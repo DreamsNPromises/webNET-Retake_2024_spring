@@ -180,28 +180,20 @@ namespace IO.Swagger.Controllers
         [SwaggerOperation("ApiDoctorRegisterPost")]
         [SwaggerResponse(statusCode: 200, type: typeof(TokenResponseModel), description: "Doctor was registered")]
         [SwaggerResponse(statusCode: 500, type: typeof(ResponseModel), description: "InternalServerError")]
-        public virtual IActionResult ApiDoctorRegisterPost([FromBody]DoctorRegisterModel body)
+        public virtual async Task<IActionResult> ApiDoctorRegisterPost([FromBody]DoctorRegisterModel body)
         {
-            /*var newDoctor = await _doctorService.Register(registrationModel);
-
-            if (newDoctor != null)
+            try
             {
-                return Ok(new { message = "Пользователь зарегистрирован" });
+                var doctor = await _doctorService.RegisterDoctorAsync(body);
+
+                return Ok(new TokenResponseModel { Token = "your_token_here" });
             }
-            else
+            catch (Exception ex)
             {
-                return BadRequest(new { message = "Регистрация не удалась" });
-            }*/
-
-            return null;
-
-            /*string exampleJson = null;
-            exampleJson = "{\n  \"token\" : \"token\"\n}";
-            
-                        var example = exampleJson != null
-                        ? JsonConvert.DeserializeObject<TokenResponseModel>(exampleJson)
-                        : default(TokenResponseModel);            //TODO: Change the data returned
-            return new ObjectResult(example);*/
+                // Обработайте исключение, если регистрация доктора не удалась
+                // Здесь вы можете вернуть соответствующий HTTP-статус и сообщение об ошибке
+                return StatusCode(500, new ResponseModel { Status = "error", Message = "Internal Server Error"});
+            }
         }
     }
 }
