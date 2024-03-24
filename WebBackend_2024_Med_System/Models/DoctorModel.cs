@@ -17,66 +17,42 @@ using System.Collections.ObjectModel;
 using System.ComponentModel.DataAnnotations;
 using System.Runtime.Serialization;
 using Newtonsoft.Json;
+using System.ComponentModel.DataAnnotations.Schema;
 
 namespace IO.Swagger.Models
 {
-    /// <summary>
-    /// 
-    /// </summary>
     [DataContract]
     public partial class DoctorModel : IEquatable<DoctorModel>
     { 
-        /// <summary>
-        /// Gets or Sets Id
-        /// </summary>
-        [Required]
-
-        [DataMember(Name="id")]
+        [Key]
+        [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
+        [DataMember(Name = "id")]
         public Guid? Id { get; set; }
 
-        /// <summary>
-        /// Gets or Sets CreateTime
-        /// </summary>
         [Required]
-
         [DataMember(Name="createTime")]
         public DateTime? CreateTime { get; set; }
 
-        /// <summary>
-        /// Gets or Sets Name
-        /// </summary>
         [Required]
-
         [MinLength(1)]
         [DataMember(Name="name")]
         public string Name { get; set; }
 
-        /// <summary>
-        /// Gets or Sets Birthday
-        /// </summary>
+        [Required]
+        [DataMember(Name = "password")]
+        public string Password { get; set; }
 
         [DataMember(Name="birthday")]
         public DateTime? Birthday { get; set; }
 
-        /// <summary>
-        /// Gets or Sets Gender
-        /// </summary>
         [Required]
 
         [DataMember(Name="gender")]
         public Gender Gender { get; set; }
 
-        /// <summary>
-        /// Gets or Sets Email
-        /// </summary>
         [Required]
-
         [DataMember(Name="email")]
         public string Email { get; set; }
-
-        /// <summary>
-        /// Gets or Sets Phone
-        /// </summary>
 
         [DataMember(Name="phone")]
         public string Phone { get; set; }

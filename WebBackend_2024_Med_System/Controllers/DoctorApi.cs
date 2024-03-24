@@ -21,7 +21,7 @@ using IO.Swagger.Models;
 using WebBackend_2024_Med_System.Services;
 
 namespace IO.Swagger.Controllers
-{ 
+{
     [ApiController]
     public class DoctorApiController : ControllerBase
     {
@@ -45,8 +45,8 @@ namespace IO.Swagger.Controllers
         [SwaggerOperation("ApiDoctorLoginPost")]
         [SwaggerResponse(statusCode: 200, type: typeof(TokenResponseModel), description: "Doctor was registered")]
         [SwaggerResponse(statusCode: 500, type: typeof(ResponseModel), description: "InternalServerError")]
-        public virtual IActionResult ApiDoctorLoginPost([FromBody]LoginCredentialsModel body)
-        { 
+        public virtual IActionResult ApiDoctorLoginPost([FromBody] LoginCredentialsModel body)
+        {
             //TODO: Uncomment the next line to return response 200 or use other options such as return this.NotFound(), return this.BadRequest(..), ...
             // return StatusCode(200, default(TokenResponseModel));
 
@@ -57,10 +57,10 @@ namespace IO.Swagger.Controllers
             // return StatusCode(500, default(ResponseModel));
             string exampleJson = null;
             exampleJson = "{\n  \"token\" : \"token\"\n}";
-            
-                        var example = exampleJson != null
-                        ? JsonConvert.DeserializeObject<TokenResponseModel>(exampleJson)
-                        : default(TokenResponseModel);            //TODO: Change the data returned
+
+            var example = exampleJson != null
+            ? JsonConvert.DeserializeObject<TokenResponseModel>(exampleJson)
+            : default(TokenResponseModel);            //TODO: Change the data returned
             return new ObjectResult(example);
         }
 
@@ -78,7 +78,7 @@ namespace IO.Swagger.Controllers
         [SwaggerResponse(statusCode: 200, type: typeof(ResponseModel), description: "Success")]
         [SwaggerResponse(statusCode: 500, type: typeof(ResponseModel), description: "InternalServerError")]
         public virtual IActionResult ApiDoctorLogoutPost()
-        { 
+        {
             //TODO: Uncomment the next line to return response 200 or use other options such as return this.NotFound(), return this.BadRequest(..), ...
             // return StatusCode(200, default(ResponseModel));
 
@@ -89,10 +89,10 @@ namespace IO.Swagger.Controllers
             // return StatusCode(500, default(ResponseModel));
             string exampleJson = null;
             exampleJson = "{\n  \"message\" : \"message\",\n  \"status\" : \"status\"\n}";
-            
-                        var example = exampleJson != null
-                        ? JsonConvert.DeserializeObject<ResponseModel>(exampleJson)
-                        : default(ResponseModel);            //TODO: Change the data returned
+
+            var example = exampleJson != null
+            ? JsonConvert.DeserializeObject<ResponseModel>(exampleJson)
+            : default(ResponseModel);            //TODO: Change the data returned
             return new ObjectResult(example);
         }
 
@@ -111,7 +111,7 @@ namespace IO.Swagger.Controllers
         [SwaggerResponse(statusCode: 200, type: typeof(DoctorModel), description: "Success")]
         [SwaggerResponse(statusCode: 500, type: typeof(ResponseModel), description: "InternalServerError")]
         public virtual IActionResult ApiDoctorProfileGet()
-        { 
+        {
             //TODO: Uncomment the next line to return response 200 or use other options such as return this.NotFound(), return this.BadRequest(..), ...
             // return StatusCode(200, default(DoctorModel));
 
@@ -125,10 +125,10 @@ namespace IO.Swagger.Controllers
             // return StatusCode(500, default(ResponseModel));
             string exampleJson = null;
             exampleJson = "{\n  \"birthday\" : \"2000-01-23T04:56:07.000+00:00\",\n  \"gender\" : \"Male\",\n  \"createTime\" : \"2000-01-23T04:56:07.000+00:00\",\n  \"phone\" : \"phone\",\n  \"name\" : \"name\",\n  \"id\" : \"046b6c7f-0b8a-43b9-b35d-6489e6daee91\",\n  \"email\" : \"\"\n}";
-            
-                        var example = exampleJson != null
-                        ? JsonConvert.DeserializeObject<DoctorModel>(exampleJson)
-                        : default(DoctorModel);            //TODO: Change the data returned
+
+            var example = exampleJson != null
+            ? JsonConvert.DeserializeObject<DoctorModel>(exampleJson)
+            : default(DoctorModel);            //TODO: Change the data returned
             return new ObjectResult(example);
         }
 
@@ -147,8 +147,8 @@ namespace IO.Swagger.Controllers
         [ValidateModelState]
         [SwaggerOperation("ApiDoctorProfilePut")]
         [SwaggerResponse(statusCode: 500, type: typeof(ResponseModel), description: "InternalServerError")]
-        public virtual IActionResult ApiDoctorProfilePut([FromBody]DoctorEditModel body)
-        { 
+        public virtual IActionResult ApiDoctorProfilePut([FromBody] DoctorEditModel body)
+        {
             //TODO: Uncomment the next line to return response 200 or use other options such as return this.NotFound(), return this.BadRequest(..), ...
             // return StatusCode(200);
 
@@ -180,20 +180,13 @@ namespace IO.Swagger.Controllers
         [SwaggerOperation("ApiDoctorRegisterPost")]
         [SwaggerResponse(statusCode: 200, type: typeof(TokenResponseModel), description: "Doctor was registered")]
         [SwaggerResponse(statusCode: 500, type: typeof(ResponseModel), description: "InternalServerError")]
-        public virtual async Task<IActionResult> ApiDoctorRegisterPost([FromBody]DoctorRegisterModel body)
+        public virtual async Task<IActionResult> ApiDoctorRegisterPost([FromBody] DoctorRegisterModel body)
         {
-            try
-            {
-                var doctor = await _doctorService.RegisterDoctorAsync(body);
+            Console.WriteLine(body);
 
-                return Ok(new TokenResponseModel { Token = "your_token_here" });
-            }
-            catch (Exception ex)
-            {
-                // Обработайте исключение, если регистрация доктора не удалась
-                // Здесь вы можете вернуть соответствующий HTTP-статус и сообщение об ошибке
-                return StatusCode(500, new ResponseModel { Status = "error", Message = "Internal Server Error"});
-            }
+            var doctor = await _doctorService.RegisterDoctorAsync(body);
+
+            return Ok(new TokenResponseModel { Token = "your_token_here" });
         }
     }
 }
