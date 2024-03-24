@@ -20,63 +20,33 @@ using Newtonsoft.Json;
 
 namespace IO.Swagger.Models
 {
-    /// <summary>
-    /// 
-    /// </summary>
     [DataContract]
     public partial class DoctorRegisterModel : IEquatable<DoctorRegisterModel>
     { 
-        /// <summary>
-        /// Gets or Sets Name
-        /// </summary>
         [Required]
-
         [StringLength(1000, MinimumLength=1)]
         [DataMember(Name="name")]
         public string Name { get; set; }
 
-        /// <summary>
-        /// Gets or Sets Password
-        /// </summary>
         [Required]
-
         [MinLength(6)]
         [DataMember(Name="password")]
         public string Password { get; set; }
 
-        /// <summary>
-        /// Gets or Sets Email
-        /// </summary>
         [Required]
-
         [DataMember(Name="email")]
         public string Email { get; set; }
-
-        /// <summary>
-        /// Gets or Sets Birthday
-        /// </summary>
 
         [DataMember(Name="birthday")]
         public DateTime? Birthday { get; set; }
 
-        /// <summary>
-        /// Gets or Sets Gender
-        /// </summary>
         [Required]
-
         [DataMember(Name="gender")]
         public Gender Gender { get; set; }
-
-        /// <summary>
-        /// Gets or Sets Phone
-        /// </summary>
 
         [DataMember(Name="phone")]
         public string Phone { get; set; }
 
-        /// <summary>
-        /// Gets or Sets Speciality
-        /// </summary>
         [Required]
 
         [DataMember(Name="speciality")]

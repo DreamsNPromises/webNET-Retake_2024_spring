@@ -18,15 +18,20 @@ using IO.Swagger.Attributes;
 using IO.Swagger.Security;
 using Microsoft.AspNetCore.Authorization;
 using IO.Swagger.Models;
+using WebBackend_2024_Med_System.Services;
 
 namespace IO.Swagger.Controllers
 { 
-    /// <summary>
-    /// 
-    /// </summary>
     [ApiController]
     public class DoctorApiController : ControllerBase
-    { 
+    {
+        private readonly IDoctorService _doctorService;
+
+        public DoctorApiController(IDoctorService doctorService)
+        {
+            _doctorService = doctorService;
+        }
+
         /// <summary>
         /// Log in to the system
         /// </summary>
@@ -176,22 +181,25 @@ namespace IO.Swagger.Controllers
         [SwaggerResponse(statusCode: 200, type: typeof(TokenResponseModel), description: "Doctor was registered")]
         [SwaggerResponse(statusCode: 500, type: typeof(ResponseModel), description: "InternalServerError")]
         public virtual IActionResult ApiDoctorRegisterPost([FromBody]DoctorRegisterModel body)
-        { 
-            //TODO: Uncomment the next line to return response 200 or use other options such as return this.NotFound(), return this.BadRequest(..), ...
-            // return StatusCode(200, default(TokenResponseModel));
+        {
+            var newDoctor = await _doctorService.Register(registrationModel);
 
-            //TODO: Uncomment the next line to return response 400 or use other options such as return this.NotFound(), return this.BadRequest(..), ...
-            // return StatusCode(400);
+            if (newDoctor != null)
+            {
+                return Ok(new { message = "Пользователь зарегистрирован" });
+            }
+            else
+            {
+                return BadRequest(new { message = "Регистрация не удалась" });
+            }
 
-            //TODO: Uncomment the next line to return response 500 or use other options such as return this.NotFound(), return this.BadRequest(..), ...
-            // return StatusCode(500, default(ResponseModel));
-            string exampleJson = null;
+            /*string exampleJson = null;
             exampleJson = "{\n  \"token\" : \"token\"\n}";
             
                         var example = exampleJson != null
                         ? JsonConvert.DeserializeObject<TokenResponseModel>(exampleJson)
                         : default(TokenResponseModel);            //TODO: Change the data returned
-            return new ObjectResult(example);
+            return new ObjectResult(example);*/
         }
     }
 }
