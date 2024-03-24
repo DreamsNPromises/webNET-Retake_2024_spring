@@ -182,7 +182,7 @@ namespace IO.Swagger.Controllers
         [SwaggerResponse(statusCode: 500, type: typeof(ResponseModel), description: "InternalServerError")]
         public virtual IActionResult ApiDoctorRegisterPost([FromBody]DoctorRegisterModel body)
         {
-            var newDoctor = await _doctorService.Register(registrationModel);
+            /*var newDoctor = await _doctorService.Register(registrationModel);
 
             if (newDoctor != null)
             {
@@ -191,7 +191,9 @@ namespace IO.Swagger.Controllers
             else
             {
                 return BadRequest(new { message = "Регистрация не удалась" });
-            }
+            }*/
+
+            return null;
 
             /*string exampleJson = null;
             exampleJson = "{\n  \"token\" : \"token\"\n}";
