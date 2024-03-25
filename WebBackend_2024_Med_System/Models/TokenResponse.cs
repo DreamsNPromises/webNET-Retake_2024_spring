@@ -24,16 +24,14 @@ namespace IO.Swagger.Models
     /// 
     /// </summary>
     [DataContract]
-    public partial class TokenResponseModel : IEquatable<TokenResponseModel>
+    public partial class TokenResponse : IEquatable<TokenResponse>
     { 
-        /// <summary>
-        /// Gets or Sets Token
-        /// </summary>
-        [Required]
-
+        [Required(ErrorMessage = "Token required")]
         [MinLength(1)]
         [DataMember(Name="token")]
         public string Token { get; set; }
+
+        public TokenResponse(string token) { Token = token; }
 
         /// <summary>
         /// Returns the string presentation of the object
@@ -42,7 +40,7 @@ namespace IO.Swagger.Models
         public override string ToString()
         {
             var sb = new StringBuilder();
-            sb.Append("class TokenResponseModel {\n");
+            sb.Append("class TokenResponse {\n");
             sb.Append("  Token: ").Append(Token).Append("\n");
             sb.Append("}\n");
             return sb.ToString();
@@ -66,15 +64,15 @@ namespace IO.Swagger.Models
         {
             if (ReferenceEquals(null, obj)) return false;
             if (ReferenceEquals(this, obj)) return true;
-            return obj.GetType() == GetType() && Equals((TokenResponseModel)obj);
+            return obj.GetType() == GetType() && Equals((TokenResponse)obj);
         }
 
         /// <summary>
-        /// Returns true if TokenResponseModel instances are equal
+        /// Returns true if TokenResponse instances are equal
         /// </summary>
-        /// <param name="other">Instance of TokenResponseModel to be compared</param>
+        /// <param name="other">Instance of TokenResponse to be compared</param>
         /// <returns>Boolean</returns>
-        public bool Equals(TokenResponseModel other)
+        public bool Equals(TokenResponse other)
         {
             if (ReferenceEquals(null, other)) return false;
             if (ReferenceEquals(this, other)) return true;
@@ -106,12 +104,12 @@ namespace IO.Swagger.Models
         #region Operators
         #pragma warning disable 1591
 
-        public static bool operator ==(TokenResponseModel left, TokenResponseModel right)
+        public static bool operator ==(TokenResponse left, TokenResponse right)
         {
             return Equals(left, right);
         }
 
-        public static bool operator !=(TokenResponseModel left, TokenResponseModel right)
+        public static bool operator !=(TokenResponse left, TokenResponse right)
         {
             return !Equals(left, right);
         }

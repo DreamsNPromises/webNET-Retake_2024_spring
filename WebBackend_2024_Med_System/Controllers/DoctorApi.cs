@@ -19,6 +19,8 @@ using IO.Swagger.Security;
 using Microsoft.AspNetCore.Authorization;
 using IO.Swagger.Models;
 using WebBackend_2024_Med_System.Services;
+using Microsoft.EntityFrameworkCore;
+using WebBackend_2024_Med_System.Helpers;
 
 namespace IO.Swagger.Controllers
 {
@@ -43,25 +45,25 @@ namespace IO.Swagger.Controllers
         [Route("/api/doctor/login")]
         [ValidateModelState]
         [SwaggerOperation("ApiDoctorLoginPost")]
-        [SwaggerResponse(statusCode: 200, type: typeof(TokenResponseModel), description: "Doctor was registered")]
+        [SwaggerResponse(statusCode: 200, type: typeof(TokenResponse), description: "Doctor was registered")]
         [SwaggerResponse(statusCode: 500, type: typeof(ResponseModel), description: "InternalServerError")]
-        public virtual IActionResult ApiDoctorLoginPost([FromBody] LoginCredentialsModel body)
+        public virtual async Task<IActionResult> ApiDoctorLoginPostAsync([FromBody] LoginCredentialsModel body)
         {
-            //TODO: Uncomment the next line to return response 200 or use other options such as return this.NotFound(), return this.BadRequest(..), ...
-            // return StatusCode(200, default(TokenResponseModel));
+            try
+            {
+                var token = await _doctorService.AuthenticateDoctorAsync(body);
 
-            //TODO: Uncomment the next line to return response 400 or use other options such as return this.NotFound(), return this.BadRequest(..), ...
-            // return StatusCode(400);
+                if (token == null)
+                {
+                    return Unauthorized(new ResponseModel { Status = "error", Message = "Invalid email or password." });
+                }
 
-            //TODO: Uncomment the next line to return response 500 or use other options such as return this.NotFound(), return this.BadRequest(..), ...
-            // return StatusCode(500, default(ResponseModel));
-            string exampleJson = null;
-            exampleJson = "{\n  \"token\" : \"token\"\n}";
-
-            var example = exampleJson != null
-            ? JsonConvert.DeserializeObject<TokenResponseModel>(exampleJson)
-            : default(TokenResponseModel);            //TODO: Change the data returned
-            return new ObjectResult(example);
+                return Ok(token);
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, new ResponseModel { Status = "error", Message = "Internal Server Error" });
+            }
         }
 
         /// <summary>
@@ -178,15 +180,13 @@ namespace IO.Swagger.Controllers
         [Route("/api/doctor/register")]
         [ValidateModelState]
         [SwaggerOperation("ApiDoctorRegisterPost")]
-        [SwaggerResponse(statusCode: 200, type: typeof(TokenResponseModel), description: "Doctor was registered")]
+        [SwaggerResponse(statusCode: 200, type: typeof(TokenResponse), description: "Doctor was registered")]
         [SwaggerResponse(statusCode: 500, type: typeof(ResponseModel), description: "InternalServerError")]
         public virtual async Task<IActionResult> ApiDoctorRegisterPost([FromBody] DoctorRegisterModel body)
         {
-            Console.WriteLine(body);
+            var token = await _doctorService.RegisterDoctorAsync(body);
 
-            var doctor = await _doctorService.RegisterDoctorAsync(body);
-
-            return Ok(new TokenResponseModel { Token = "your_token_here" });
+            return Ok(token);
         }
     }
 }

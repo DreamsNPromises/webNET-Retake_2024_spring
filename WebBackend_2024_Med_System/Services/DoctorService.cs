@@ -1,37 +1,49 @@
 ﻿using AutoMapper;
 using IO.Swagger.Models;
+using Microsoft.EntityFrameworkCore;
 using WebBackend_2024_Med_System.Data;
+using WebBackend_2024_Med_System.Helpers;
 
 namespace WebBackend_2024_Med_System.Services
 {
     public interface IDoctorService
     {
-        Task<DoctorModel> RegisterDoctorAsync(DoctorRegisterModel model);
+        Task<TokenResponse> RegisterDoctorAsync(DoctorRegisterModel model);
+        Task<TokenResponse> AuthenticateDoctorAsync(LoginCredentialsModel credentials);
     }
 
     public class DoctorService : IDoctorService
     {
         private readonly ApplicationDBContext _dbContext;
         private readonly IMapper _mapper;
+        private readonly JwtService _jwtService;
 
-        public DoctorService(ApplicationDBContext dbContext, IMapper mapper)
+        public DoctorService(ApplicationDBContext dbContext, IMapper mapper, JwtService jwtService)
         {
             _dbContext = dbContext;
             _mapper = mapper;
+            _jwtService = jwtService;
         }
 
-        public async Task<DoctorModel> RegisterDoctorAsync(DoctorRegisterModel model)
+        public async Task<TokenResponse> AuthenticateDoctorAsync(LoginCredentialsModel credentials)
         {
+            var doctor = await _dbContext.Doctors.FirstOrDefaultAsync(d => d.Email == credentials.Email && d.Password == credentials.Password);
 
-/*          var doctor = new DoctorModel
+            if (doctor == null)
             {
-                Name = model.Name,
-                Password = model.Password,
-                Email = model.Email,
-                Birthday = model.Birthday,
-                Gender = model.Gender,
-                Phone = model.Phone,
-            };*/
+                return null;
+            }
+
+            var token = new TokenResponse(_jwtService.GenerateToken(credentials));
+            return token;
+        }
+
+        public async Task<TokenResponse> RegisterDoctorAsync(DoctorRegisterModel model)
+        {
+            if (await _dbContext.Doctors.AnyAsync(d => d.Email == model.Email))
+            {
+                throw new InvalidOperationException("User with this email already exists.");
+            }
 
             var doctor = _mapper.Map<DoctorModel>(model);
             doctor.CreateTime = DateTime.UtcNow;
@@ -39,9 +51,9 @@ namespace WebBackend_2024_Med_System.Services
             _dbContext.Doctors.Add(doctor);
             await _dbContext.SaveChangesAsync();
 
-            Console.WriteLine(doctor);
+            var token = new TokenResponse(_jwtService.GenerateToken(new LoginCredentialsModel { Email = model.Email }));
 
-            return doctor;
+            return token;
         }
     }
 }
