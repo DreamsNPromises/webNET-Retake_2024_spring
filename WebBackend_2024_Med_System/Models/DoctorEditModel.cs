@@ -26,41 +26,21 @@ namespace IO.Swagger.Models
     [DataContract]
     public partial class DoctorEditModel : IEquatable<DoctorEditModel>
     { 
-        /// <summary>
-        /// Gets or Sets Email
-        /// </summary>
         [Required]
-
         [DataMember(Name="email")]
         public string Email { get; set; }
 
-        /// <summary>
-        /// Gets or Sets Name
-        /// </summary>
         [Required]
-
         [StringLength(1000, MinimumLength=1)]
         [DataMember(Name="name")]
         public string Name { get; set; }
 
-        /// <summary>
-        /// Gets or Sets Birthday
-        /// </summary>
-
         [DataMember(Name="birthday")]
         public DateTime? Birthday { get; set; }
 
-        /// <summary>
-        /// Gets or Sets Gender
-        /// </summary>
         [Required]
-
         [DataMember(Name="gender")]
         public Gender Gender { get; set; }
-
-        /// <summary>
-        /// Gets or Sets Phone
-        /// </summary>
 
         [DataMember(Name="phone")]
         public string Phone { get; set; }

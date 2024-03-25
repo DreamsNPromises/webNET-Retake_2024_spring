@@ -1,6 +1,7 @@
 ﻿using AutoMapper;
 using IO.Swagger.Models;
 using Microsoft.EntityFrameworkCore;
+using System.Security.Claims;
 using WebBackend_2024_Med_System.Data;
 using WebBackend_2024_Med_System.Helpers;
 
@@ -10,6 +11,7 @@ namespace WebBackend_2024_Med_System.Services
     {
         Task<TokenResponse> RegisterDoctorAsync(DoctorRegisterModel model);
         Task<TokenResponse> AuthenticateDoctorAsync(LoginCredentialsModel credentials);
+        Task<DoctorModel> GetDoctorByIdAsync(string doctorId);
     }
 
     public class DoctorService : IDoctorService
@@ -42,7 +44,7 @@ namespace WebBackend_2024_Med_System.Services
         {
             if (await _dbContext.Doctors.AnyAsync(d => d.Email == model.Email))
             {
-                throw new InvalidOperationException("User with this email already exists.");
+                return null;
             }
 
             var doctor = _mapper.Map<DoctorModel>(model);
@@ -54,6 +56,42 @@ namespace WebBackend_2024_Med_System.Services
             var token = new TokenResponse(_jwtService.GenerateToken(new LoginCredentialsModel { Email = model.Email }));
 
             return token;
+        }
+
+        public async Task<DoctorEditModel> UpdateDoctorProfileAsync(Guid doctorId, DoctorEditModel model)
+        {
+            var doctor = await _dbContext.Doctors.FindAsync(doctorId);
+
+            if (doctor == null)
+            {
+                return null;
+            }
+
+            // Обновление данных профиля
+            doctor.Name = model.Name;
+            doctor.Birthday = model.Birthday;
+            doctor.Gender = model.Gender;
+            doctor.Phone = model.Phone;
+
+            // Сохранение изменений в БД
+            await _dbContext.SaveChangesAsync();
+
+            // Используйте AutoMapper для преобразования DoctorModel в DoctorResponse
+            var updatedDoctorResponse = _mapper.Map<DoctorEditModel>(doctor);
+
+            return updatedDoctorResponse;
+        }
+
+        public async Task<DoctorModel> GetDoctorByIdAsync(string userEmail)
+        {
+            var doctor = await _dbContext.Doctors.FirstOrDefaultAsync(d => d.Email == userEmail);
+
+            return doctor;
+        }
+
+        private bool isDoctorExist(string email)
+        {
+            return _dbContext.Doctors.SingleOrDefault(u => u.Email == email) != null;
         }
     }
 }

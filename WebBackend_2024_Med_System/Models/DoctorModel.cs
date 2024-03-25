@@ -51,6 +51,7 @@ namespace IO.Swagger.Models
         public Gender Gender { get; set; }
 
         [Required]
+        [EmailAddress]
         [DataMember(Name="email")]
         public string Email { get; set; }
 

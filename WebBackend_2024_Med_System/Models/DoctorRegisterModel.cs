@@ -34,6 +34,7 @@ namespace IO.Swagger.Models
         public string Password { get; set; }
 
         [Required]
+        [EmailAddress]
         [DataMember(Name="email")]
         public string Email { get; set; }
 

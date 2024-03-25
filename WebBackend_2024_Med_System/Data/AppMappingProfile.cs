@@ -9,6 +9,7 @@ namespace WebBackend_2024_Med_System.Data
         public AppMappingProfile()
         {
             CreateMap<DoctorRegisterModel, DoctorModel>();
+            CreateMap<DoctorEditModel, DoctorModel>();
         }
     }
 }
