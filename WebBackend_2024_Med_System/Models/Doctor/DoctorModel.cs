@@ -25,6 +25,7 @@ namespace WebBackend_2024_Med_System.Models.Doctor
     [DataContract]
     public partial class DoctorModel : IEquatable<DoctorModel>
     {
+
         [Key]
         [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
         [DataMember(Name = "id")]

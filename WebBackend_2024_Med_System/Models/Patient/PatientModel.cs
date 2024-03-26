@@ -16,15 +16,17 @@ using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.ComponentModel.DataAnnotations;
 using System.Runtime.Serialization;
-using Newtonsoft.Json;
 using IO.Swagger.Models;
 using System.ComponentModel.DataAnnotations.Schema;
+using System.Text.Json.Serialization;
+using Newtonsoft.Json;
 
 namespace WebBackend_2024_Med_System.Models.Patient
 {
     [DataContract]
     public partial class PatientModel : IEquatable<PatientModel>
     {
+
         [Required]
         [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
         [DataMember(Name = "id")]
@@ -46,7 +48,7 @@ namespace WebBackend_2024_Med_System.Models.Patient
         [DataMember(Name = "gender")]
         public Gender Gender { get; set; }
 
-        [JsonIgnore]
+        [System.Text.Json.Serialization.JsonIgnore]
         public List<InspectionModel> Inspections { get; set; }
 
         /// <summary>

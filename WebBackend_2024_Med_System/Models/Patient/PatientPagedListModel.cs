@@ -20,22 +20,12 @@ using Newtonsoft.Json;
 
 namespace WebBackend_2024_Med_System.Models.Patient
 {
-    /// <summary>
-    /// 
-    /// </summary>
     [DataContract]
     public partial class PatientPagedListModel : IEquatable<PatientPagedListModel>
     {
-        /// <summary>
-        /// Gets or Sets Patients
-        /// </summary>
 
         [DataMember(Name = "patients")]
         public List<PatientModel> Patients { get; set; }
-
-        /// <summary>
-        /// Gets or Sets Pagination
-        /// </summary>
 
         [DataMember(Name = "pagination")]
         public PageInfoModel Pagination { get; set; }

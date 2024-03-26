@@ -21,12 +21,10 @@ using IO.Swagger.Models;
 
 namespace WebBackend_2024_Med_System.Models.Doctor
 {
-    /// <summary>
-    /// 
-    /// </summary>
     [DataContract]
     public partial class DoctorEditModel : IEquatable<DoctorEditModel>
     {
+
         [Required]
         [DataMember(Name = "email")]
         public string Email { get; set; }

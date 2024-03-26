@@ -96,8 +96,8 @@ namespace IO.Swagger.Controllers
             {
                 var doctorEmail = HttpContext.User.FindFirst(ClaimTypes.Email)?.Value;
 
-                var patients = await _patientService.GetPatientsAsync(name, conclusions, sorting, scheduledVisits, onlyMine, page, size, doctorEmail);
-                return Ok(patients);
+                var patientsPage = await _patientService.GetPatientsAsync(name, conclusions, sorting, scheduledVisits, onlyMine, page, size, doctorEmail);
+                return Ok(patientsPage);
             }
             catch (Exception ex)
             {

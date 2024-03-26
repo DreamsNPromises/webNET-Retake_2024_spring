@@ -1,5 +1,6 @@
 ﻿using AutoMapper;
 using IO.Swagger.Models;
+using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.EntityFrameworkCore;
 using System.Drawing;
@@ -14,7 +15,7 @@ namespace WebBackend_2024_Med_System.Services
     public interface IPatientService
     {
         Task<PatientModel> CreatePatientAsync(PatientCreateModel model);
-        Task<List<PatientModel>> GetPatientsAsync(
+        Task<PatientPagedListModel> GetPatientsAsync(
             string? name,
             List<Conclusion>? conclusions,
             PatientSorting sorting,
@@ -54,7 +55,7 @@ namespace WebBackend_2024_Med_System.Services
         }
 
         //TODO сделать фильтрацию при выборе списка пациентов
-        public async Task<List<PatientModel>> GetPatientsAsync(
+        public async Task<PatientPagedListModel> GetPatientsAsync(
             string? name,
             List<Conclusion>? conclusions,
             PatientSorting sorting,
@@ -135,7 +136,22 @@ namespace WebBackend_2024_Med_System.Services
 
             var patients = await query.ToListAsync();
 
-            return _mapper.Map<List<PatientModel>>(patients);
+            var patientsCount = await query.CountAsync();
+
+            PageInfoModel pagination = new PageInfoModel
+            {
+                Size = size ?? patientsCount,
+                Count = patientsCount,
+                Current = page ?? 1
+            };
+
+            PatientPagedListModel response = new PatientPagedListModel
+            {
+                Patients = patients,
+                Pagination = pagination
+            };
+
+            return response;
         }
 
         //???
