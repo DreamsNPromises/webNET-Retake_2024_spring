@@ -1,5 +1,7 @@
 ﻿using IO.Swagger.Models;
 using Microsoft.EntityFrameworkCore;
+using WebBackend_2024_Med_System.Models.Doctor;
+using WebBackend_2024_Med_System.Models.Patient;
 
 namespace WebBackend_2024_Med_System.Data
 {
@@ -11,5 +13,7 @@ namespace WebBackend_2024_Med_System.Data
         }
 
         public DbSet<DoctorModel> Doctors { get; set; }
+        public DbSet<PatientModel> Patients { get; set; }
+        public DbSet<InspectionModel> Inspections { get; set; }
     }
 }

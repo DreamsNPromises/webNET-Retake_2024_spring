@@ -18,15 +18,50 @@ using IO.Swagger.Attributes;
 using IO.Swagger.Security;
 using Microsoft.AspNetCore.Authorization;
 using IO.Swagger.Models;
+using WebBackend_2024_Med_System.Models.Patient;
+using WebBackend_2024_Med_System.Services;
+using System.Security.Claims;
 
 namespace IO.Swagger.Controllers
-{ 
-    /// <summary>
-    /// 
-    /// </summary>
+{
     [ApiController]
     public class PatientApiController : ControllerBase
-    { 
+    {
+        private readonly IPatientService _patientService;
+
+        public PatientApiController(IPatientService patientService)
+        {
+            _patientService = patientService;
+        }
+
+        /// <summary>
+        /// Create new patient
+        /// </summary>
+        /// <param name="body"></param>
+        /// <response code="200">Patient was registered</response>
+        /// <response code="400">Invalid arguments</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">InternalServerError</response>
+        [HttpPost]
+        [Route("/api/patient")]
+        //[Authorize(AuthenticationSchemes = BearerAuthenticationHandler.SchemeName)]
+        [ValidateModelState]
+        [SwaggerOperation("ApiPatientPost")]
+        [SwaggerResponse(statusCode: 200, type: typeof(Guid?), description: "Patient was registered")]
+        [SwaggerResponse(statusCode: 500, type: typeof(ResponseModel), description: "InternalServerError")]
+        public virtual async Task<IActionResult> ApiPatientPost([FromBody] PatientCreateModel body)
+        {
+            try
+            {
+                var patient = await _patientService.CreatePatientAsync(body);
+                return Ok(patient);
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, new ResponseModel { Status = "error", Message = "Internal Server Error" });
+            }
+        }
+
         /// <summary>
         /// Get patients list
         /// </summary>
@@ -43,31 +78,31 @@ namespace IO.Swagger.Controllers
         /// <response code="500">InternalServerError</response>
         [HttpGet]
         [Route("/api/patient")]
-        [Authorize(AuthenticationSchemes = BearerAuthenticationHandler.SchemeName)]
+        //[Authorize(AuthenticationSchemes = BearerAuthenticationHandler.SchemeName)]
         [ValidateModelState]
         [SwaggerOperation("ApiPatientGet")]
         [SwaggerResponse(statusCode: 200, type: typeof(PatientPagedListModel), description: "Patients paged list retrieved")]
         [SwaggerResponse(statusCode: 500, type: typeof(ResponseModel), description: "InternalServerError")]
-        public virtual IActionResult ApiPatientGet([FromQuery] [MaxLength(255)]string name, [FromQuery]List<Conclusion> conclusions, [FromQuery]PatientSorting sorting, [FromQuery]bool? scheduledVisits, [FromQuery]bool? onlyMine, [FromQuery][Range(1, 2147483647)]int? page, [FromQuery][Range(1, 2147483647)]int? size)
-        { 
-            //TODO: Uncomment the next line to return response 200 or use other options such as return this.NotFound(), return this.BadRequest(..), ...
-            // return StatusCode(200, default(PatientPagedListModel));
+        public virtual async Task<IActionResult> ApiPatientGet([FromQuery] 
+            [MaxLength(255)]string? name,
+            [FromQuery]List<Conclusion>? conclusions,
+            [FromQuery]PatientSorting sorting,
+            [FromQuery]bool? scheduledVisits,
+            [FromQuery]bool? onlyMine,
+            [FromQuery][Range(1, 2147483647)]int? page,
+            [FromQuery][Range(1, 2147483647)]int? size)
+        {
+            try
+            {
+                var doctorEmail = HttpContext.User.FindFirst(ClaimTypes.Email)?.Value;
 
-            //TODO: Uncomment the next line to return response 400 or use other options such as return this.NotFound(), return this.BadRequest(..), ...
-            // return StatusCode(400);
-
-            //TODO: Uncomment the next line to return response 401 or use other options such as return this.NotFound(), return this.BadRequest(..), ...
-            // return StatusCode(401);
-
-            //TODO: Uncomment the next line to return response 500 or use other options such as return this.NotFound(), return this.BadRequest(..), ...
-            // return StatusCode(500, default(ResponseModel));
-            string exampleJson = null;
-            exampleJson = "{\n  \"pagination\" : {\n    \"current\" : 1,\n    \"size\" : 0,\n    \"count\" : 6\n  },\n  \"patients\" : [ {\n    \"birthday\" : \"2000-01-23T04:56:07.000+00:00\",\n    \"gender\" : \"Male\",\n    \"createTime\" : \"2000-01-23T04:56:07.000+00:00\",\n    \"name\" : \"name\",\n    \"id\" : \"046b6c7f-0b8a-43b9-b35d-6489e6daee91\"\n  }, {\n    \"birthday\" : \"2000-01-23T04:56:07.000+00:00\",\n    \"gender\" : \"Male\",\n    \"createTime\" : \"2000-01-23T04:56:07.000+00:00\",\n    \"name\" : \"name\",\n    \"id\" : \"046b6c7f-0b8a-43b9-b35d-6489e6daee91\"\n  } ]\n}";
-            
-                        var example = exampleJson != null
-                        ? JsonConvert.DeserializeObject<PatientPagedListModel>(exampleJson)
-                        : default(PatientPagedListModel);            //TODO: Change the data returned
-            return new ObjectResult(example);
+                var patients = await _patientService.GetPatientsAsync(name, conclusions, sorting, scheduledVisits, onlyMine, page, size, doctorEmail);
+                return Ok(patients);
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, new ResponseModel { Status = "error", Message = "Internal Server Error" });
+            }
         }
 
         /// <summary>
@@ -225,43 +260,6 @@ namespace IO.Swagger.Controllers
                         var example = exampleJson != null
                         ? JsonConvert.DeserializeObject<List<InspectionShortModel>>(exampleJson)
                         : default(List<InspectionShortModel>);            //TODO: Change the data returned
-            return new ObjectResult(example);
-        }
-
-        /// <summary>
-        /// Create new patient
-        /// </summary>
-        /// <param name="body"></param>
-        /// <response code="200">Patient was registered</response>
-        /// <response code="400">Invalid arguments</response>
-        /// <response code="401">Unauthorized</response>
-        /// <response code="500">InternalServerError</response>
-        [HttpPost]
-        [Route("/api/patient")]
-        [Authorize(AuthenticationSchemes = BearerAuthenticationHandler.SchemeName)]
-        [ValidateModelState]
-        [SwaggerOperation("ApiPatientPost")]
-        [SwaggerResponse(statusCode: 200, type: typeof(Guid?), description: "Patient was registered")]
-        [SwaggerResponse(statusCode: 500, type: typeof(ResponseModel), description: "InternalServerError")]
-        public virtual IActionResult ApiPatientPost([FromBody]PatientCreateModel body)
-        { 
-            //TODO: Uncomment the next line to return response 200 or use other options such as return this.NotFound(), return this.BadRequest(..), ...
-            // return StatusCode(200, default(Guid?));
-
-            //TODO: Uncomment the next line to return response 400 or use other options such as return this.NotFound(), return this.BadRequest(..), ...
-            // return StatusCode(400);
-
-            //TODO: Uncomment the next line to return response 401 or use other options such as return this.NotFound(), return this.BadRequest(..), ...
-            // return StatusCode(401);
-
-            //TODO: Uncomment the next line to return response 500 or use other options such as return this.NotFound(), return this.BadRequest(..), ...
-            // return StatusCode(500, default(ResponseModel));
-            string exampleJson = null;
-            exampleJson = "\"046b6c7f-0b8a-43b9-b35d-6489e6daee91\"";
-            
-                        var example = exampleJson != null
-                        ? JsonConvert.DeserializeObject<Guid?>(exampleJson)
-                        : default(Guid?);            //TODO: Change the data returned
             return new ObjectResult(example);
         }
     }

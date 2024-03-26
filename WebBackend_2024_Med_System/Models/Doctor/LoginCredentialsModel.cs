@@ -18,34 +18,30 @@ using System.ComponentModel.DataAnnotations;
 using System.Runtime.Serialization;
 using Newtonsoft.Json;
 
-namespace IO.Swagger.Models
+namespace WebBackend_2024_Med_System.Models.Doctor
 {
     /// <summary>
     /// 
     /// </summary>
     [DataContract]
-    public partial class PageInfoModel : IEquatable<PageInfoModel>
-    { 
+    public partial class LoginCredentialsModel : IEquatable<LoginCredentialsModel>
+    {
         /// <summary>
-        /// Gets or Sets Size
+        /// Gets or Sets Email
         /// </summary>
+        [Required]
 
-        [DataMember(Name="size")]
-        public int? Size { get; set; }
-
-        /// <summary>
-        /// Gets or Sets Count
-        /// </summary>
-
-        [DataMember(Name="count")]
-        public int? Count { get; set; }
+        [DataMember(Name = "email")]
+        public string Email { get; set; }
 
         /// <summary>
-        /// Gets or Sets Current
+        /// Gets or Sets Password
         /// </summary>
+        [Required]
 
-        [DataMember(Name="current")]
-        public int? Current { get; set; }
+        [MinLength(1)]
+        [DataMember(Name = "password")]
+        public string Password { get; set; }
 
         /// <summary>
         /// Returns the string presentation of the object
@@ -54,10 +50,9 @@ namespace IO.Swagger.Models
         public override string ToString()
         {
             var sb = new StringBuilder();
-            sb.Append("class PageInfoModel {\n");
-            sb.Append("  Size: ").Append(Size).Append("\n");
-            sb.Append("  Count: ").Append(Count).Append("\n");
-            sb.Append("  Current: ").Append(Current).Append("\n");
+            sb.Append("class LoginCredentialsModel {\n");
+            sb.Append("  Email: ").Append(Email).Append("\n");
+            sb.Append("  Password: ").Append(Password).Append("\n");
             sb.Append("}\n");
             return sb.ToString();
         }
@@ -80,34 +75,29 @@ namespace IO.Swagger.Models
         {
             if (ReferenceEquals(null, obj)) return false;
             if (ReferenceEquals(this, obj)) return true;
-            return obj.GetType() == GetType() && Equals((PageInfoModel)obj);
+            return obj.GetType() == GetType() && Equals((LoginCredentialsModel)obj);
         }
 
         /// <summary>
-        /// Returns true if PageInfoModel instances are equal
+        /// Returns true if LoginCredentialsModel instances are equal
         /// </summary>
-        /// <param name="other">Instance of PageInfoModel to be compared</param>
+        /// <param name="other">Instance of LoginCredentialsModel to be compared</param>
         /// <returns>Boolean</returns>
-        public bool Equals(PageInfoModel other)
+        public bool Equals(LoginCredentialsModel other)
         {
             if (ReferenceEquals(null, other)) return false;
             if (ReferenceEquals(this, other)) return true;
 
-            return 
+            return
                 (
-                    Size == other.Size ||
-                    Size != null &&
-                    Size.Equals(other.Size)
-                ) && 
+                    Email == other.Email ||
+                    Email != null &&
+                    Email.Equals(other.Email)
+                ) &&
                 (
-                    Count == other.Count ||
-                    Count != null &&
-                    Count.Equals(other.Count)
-                ) && 
-                (
-                    Current == other.Current ||
-                    Current != null &&
-                    Current.Equals(other.Current)
+                    Password == other.Password ||
+                    Password != null &&
+                    Password.Equals(other.Password)
                 );
         }
 
@@ -121,30 +111,28 @@ namespace IO.Swagger.Models
             {
                 var hashCode = 41;
                 // Suitable nullity checks etc, of course :)
-                    if (Size != null)
-                    hashCode = hashCode * 59 + Size.GetHashCode();
-                    if (Count != null)
-                    hashCode = hashCode * 59 + Count.GetHashCode();
-                    if (Current != null)
-                    hashCode = hashCode * 59 + Current.GetHashCode();
+                if (Email != null)
+                    hashCode = hashCode * 59 + Email.GetHashCode();
+                if (Password != null)
+                    hashCode = hashCode * 59 + Password.GetHashCode();
                 return hashCode;
             }
         }
 
         #region Operators
-        #pragma warning disable 1591
+#pragma warning disable 1591
 
-        public static bool operator ==(PageInfoModel left, PageInfoModel right)
+        public static bool operator ==(LoginCredentialsModel left, LoginCredentialsModel right)
         {
             return Equals(left, right);
         }
 
-        public static bool operator !=(PageInfoModel left, PageInfoModel right)
+        public static bool operator !=(LoginCredentialsModel left, LoginCredentialsModel right)
         {
             return !Equals(left, right);
         }
 
-        #pragma warning restore 1591
+#pragma warning restore 1591
         #endregion Operators
     }
 }

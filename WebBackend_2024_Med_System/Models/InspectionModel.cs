@@ -17,118 +17,57 @@ using System.Collections.ObjectModel;
 using System.ComponentModel.DataAnnotations;
 using System.Runtime.Serialization;
 using Newtonsoft.Json;
+using WebBackend_2024_Med_System.Models.Doctor;
+using WebBackend_2024_Med_System.Models.Patient;
 
 namespace IO.Swagger.Models
 {
-    /// <summary>
-    /// 
-    /// </summary>
     [DataContract]
     public partial class InspectionModel : IEquatable<InspectionModel>
     { 
-        /// <summary>
-        /// Gets or Sets Id
-        /// </summary>
         [Required]
-
         [DataMember(Name="id")]
         public Guid? Id { get; set; }
 
-        /// <summary>
-        /// Gets or Sets CreateTime
-        /// </summary>
         [Required]
-
         [DataMember(Name="createTime")]
         public DateTime? CreateTime { get; set; }
-
-        /// <summary>
-        /// Gets or Sets Date
-        /// </summary>
 
         [DataMember(Name="date")]
         public DateTime? Date { get; set; }
 
-        /// <summary>
-        /// Gets or Sets Anamnesis
-        /// </summary>
-
         [DataMember(Name="anamnesis")]
         public string Anamnesis { get; set; }
-
-        /// <summary>
-        /// Gets or Sets Complaints
-        /// </summary>
 
         [DataMember(Name="complaints")]
         public string Complaints { get; set; }
 
-        /// <summary>
-        /// Gets or Sets Treatment
-        /// </summary>
-
         [DataMember(Name="treatment")]
         public string Treatment { get; set; }
-
-        /// <summary>
-        /// Gets or Sets Conclusion
-        /// </summary>
 
         [DataMember(Name="conclusion")]
         public Conclusion Conclusion { get; set; }
 
-        /// <summary>
-        /// Gets or Sets NextVisitDate
-        /// </summary>
-
         [DataMember(Name="nextVisitDate")]
         public DateTime? NextVisitDate { get; set; }
-
-        /// <summary>
-        /// Gets or Sets DeathDate
-        /// </summary>
 
         [DataMember(Name="deathDate")]
         public DateTime? DeathDate { get; set; }
 
-        /// <summary>
-        /// Gets or Sets BaseInspectionId
-        /// </summary>
-
         [DataMember(Name="baseInspectionId")]
         public Guid? BaseInspectionId { get; set; }
-
-        /// <summary>
-        /// Gets or Sets PreviousInspectionId
-        /// </summary>
 
         [DataMember(Name="previousInspectionId")]
         public Guid? PreviousInspectionId { get; set; }
 
-        /// <summary>
-        /// Gets or Sets Patient
-        /// </summary>
-
         [DataMember(Name="patient")]
         public PatientModel Patient { get; set; }
-
-        /// <summary>
-        /// Gets or Sets Doctor
-        /// </summary>
 
         [DataMember(Name="doctor")]
         public DoctorModel Doctor { get; set; }
 
-        /// <summary>
-        /// Gets or Sets Diagnoses
-        /// </summary>
-
         [DataMember(Name="diagnoses")]
         public List<DiagnosisModel> Diagnoses { get; set; }
-
-        /// <summary>
-        /// Gets or Sets Consultations
-        /// </summary>
 
         [DataMember(Name="consultations")]
         public List<InspectionConsultationModel> Consultations { get; set; }

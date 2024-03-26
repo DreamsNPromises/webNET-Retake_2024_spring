@@ -15,8 +15,8 @@ using IO.Swagger.Security;
 using Microsoft.AspNetCore.Authorization;
 using IO.Swagger.Models;
 using WebBackend_2024_Med_System.Services;
-using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
+using WebBackend_2024_Med_System.Models.Doctor;
 
 namespace IO.Swagger.Controllers
 {
@@ -28,6 +28,31 @@ namespace IO.Swagger.Controllers
         public DoctorApiController(IDoctorService doctorService)
         {
             _doctorService = doctorService;
+        }
+
+        /// <summary>
+        /// Register new user
+        /// </summary>
+        /// <param name="body"></param>
+        /// <response code="200">Doctor was registered</response>
+        /// <response code="400">Invalid arguments</response>
+        /// <response code="500">InternalServerError</response>
+        [HttpPost]
+        [Route("/api/doctor/register")]
+        [ValidateModelState]
+        [SwaggerOperation("ApiDoctorRegisterPost")]
+        [SwaggerResponse(statusCode: 200, type: typeof(TokenResponse), description: "Doctor was registered")]
+        [SwaggerResponse(statusCode: 500, type: typeof(ResponseModel), description: "InternalServerError")]
+        public virtual async Task<IActionResult> ApiDoctorRegisterPost([FromBody] DoctorRegisterModel body)
+        {
+            var token = await _doctorService.RegisterDoctorAsync(body);
+
+            if (token == null)
+            {
+                return Unauthorized(new ResponseModel { Status = "error", Message = "Doctor with this email already exists." });
+            }
+
+            return Ok(token);
         }
 
         /// <summary>
@@ -112,12 +137,9 @@ namespace IO.Swagger.Controllers
         {
             try
             {
-                var userEmail = HttpContext.User.FindFirst(ClaimTypes.Email)?.Value;
+                var doctorEmail = HttpContext.User.FindFirst(ClaimTypes.Email)?.Value;
 
-                Console.WriteLine("USER EMAIL: " + userEmail);
-                Console.WriteLine(ClaimTypes.Email);
-
-                var doctor = await _doctorService.GetDoctorByIdAsync(userEmail);
+                var doctor = await _doctorService.GetDoctorByEmailAsync(doctorEmail);
 
                 if (doctor == null)
                 {
@@ -171,31 +193,6 @@ namespace IO.Swagger.Controllers
             {
                 return StatusCode(500, new ResponseModel { Status = "error", Message = "Internal Server Error" });
             }*/
-        }
-
-        /// <summary>
-        /// Register new user
-        /// </summary>
-        /// <param name="body"></param>
-        /// <response code="200">Doctor was registered</response>
-        /// <response code="400">Invalid arguments</response>
-        /// <response code="500">InternalServerError</response>
-        [HttpPost]
-        [Route("/api/doctor/register")]
-        [ValidateModelState]
-        [SwaggerOperation("ApiDoctorRegisterPost")]
-        [SwaggerResponse(statusCode: 200, type: typeof(TokenResponse), description: "Doctor was registered")]
-        [SwaggerResponse(statusCode: 500, type: typeof(ResponseModel), description: "InternalServerError")]
-        public virtual async Task<IActionResult> ApiDoctorRegisterPost([FromBody] DoctorRegisterModel body)
-        {
-            var token = await _doctorService.RegisterDoctorAsync(body);
-
-            if (token == null)
-            {
-                return Unauthorized(new ResponseModel { Status = "error", Message = "Doctor with this email already exists." });
-            }
-
-            return Ok(token);
         }
     }
 }

@@ -18,37 +18,27 @@ using System.ComponentModel.DataAnnotations;
 using System.Runtime.Serialization;
 using Newtonsoft.Json;
 
-namespace IO.Swagger.Models
+namespace WebBackend_2024_Med_System.Models.Patient
 {
     /// <summary>
     /// 
     /// </summary>
     [DataContract]
-    public partial class PatientCreateModel : IEquatable<PatientCreateModel>
-    { 
+    public partial class PatientPagedListModel : IEquatable<PatientPagedListModel>
+    {
         /// <summary>
-        /// Gets or Sets Name
-        /// </summary>
-        [Required]
-
-        [StringLength(1000, MinimumLength=1)]
-        [DataMember(Name="name")]
-        public string Name { get; set; }
-
-        /// <summary>
-        /// Gets or Sets Birthday
+        /// Gets or Sets Patients
         /// </summary>
 
-        [DataMember(Name="birthday")]
-        public DateTime? Birthday { get; set; }
+        [DataMember(Name = "patients")]
+        public List<PatientModel> Patients { get; set; }
 
         /// <summary>
-        /// Gets or Sets Gender
+        /// Gets or Sets Pagination
         /// </summary>
-        [Required]
 
-        [DataMember(Name="gender")]
-        public Gender Gender { get; set; }
+        [DataMember(Name = "pagination")]
+        public PageInfoModel Pagination { get; set; }
 
         /// <summary>
         /// Returns the string presentation of the object
@@ -57,10 +47,9 @@ namespace IO.Swagger.Models
         public override string ToString()
         {
             var sb = new StringBuilder();
-            sb.Append("class PatientCreateModel {\n");
-            sb.Append("  Name: ").Append(Name).Append("\n");
-            sb.Append("  Birthday: ").Append(Birthday).Append("\n");
-            sb.Append("  Gender: ").Append(Gender).Append("\n");
+            sb.Append("class PatientPagedListModel {\n");
+            sb.Append("  Patients: ").Append(Patients).Append("\n");
+            sb.Append("  Pagination: ").Append(Pagination).Append("\n");
             sb.Append("}\n");
             return sb.ToString();
         }
@@ -83,34 +72,29 @@ namespace IO.Swagger.Models
         {
             if (ReferenceEquals(null, obj)) return false;
             if (ReferenceEquals(this, obj)) return true;
-            return obj.GetType() == GetType() && Equals((PatientCreateModel)obj);
+            return obj.GetType() == GetType() && Equals((PatientPagedListModel)obj);
         }
 
         /// <summary>
-        /// Returns true if PatientCreateModel instances are equal
+        /// Returns true if PatientPagedListModel instances are equal
         /// </summary>
-        /// <param name="other">Instance of PatientCreateModel to be compared</param>
+        /// <param name="other">Instance of PatientPagedListModel to be compared</param>
         /// <returns>Boolean</returns>
-        public bool Equals(PatientCreateModel other)
+        public bool Equals(PatientPagedListModel other)
         {
             if (ReferenceEquals(null, other)) return false;
             if (ReferenceEquals(this, other)) return true;
 
-            return 
+            return
                 (
-                    Name == other.Name ||
-                    Name != null &&
-                    Name.Equals(other.Name)
-                ) && 
+                    Patients == other.Patients ||
+                    Patients != null &&
+                    Patients.SequenceEqual(other.Patients)
+                ) &&
                 (
-                    Birthday == other.Birthday ||
-                    Birthday != null &&
-                    Birthday.Equals(other.Birthday)
-                ) && 
-                (
-                    Gender == other.Gender ||
-                    Gender != null &&
-                    Gender.Equals(other.Gender)
+                    Pagination == other.Pagination ||
+                    Pagination != null &&
+                    Pagination.Equals(other.Pagination)
                 );
         }
 
@@ -124,30 +108,28 @@ namespace IO.Swagger.Models
             {
                 var hashCode = 41;
                 // Suitable nullity checks etc, of course :)
-                    if (Name != null)
-                    hashCode = hashCode * 59 + Name.GetHashCode();
-                    if (Birthday != null)
-                    hashCode = hashCode * 59 + Birthday.GetHashCode();
-                    if (Gender != null)
-                    hashCode = hashCode * 59 + Gender.GetHashCode();
+                if (Patients != null)
+                    hashCode = hashCode * 59 + Patients.GetHashCode();
+                if (Pagination != null)
+                    hashCode = hashCode * 59 + Pagination.GetHashCode();
                 return hashCode;
             }
         }
 
         #region Operators
-        #pragma warning disable 1591
+#pragma warning disable 1591
 
-        public static bool operator ==(PatientCreateModel left, PatientCreateModel right)
+        public static bool operator ==(PatientPagedListModel left, PatientPagedListModel right)
         {
             return Equals(left, right);
         }
 
-        public static bool operator !=(PatientCreateModel left, PatientCreateModel right)
+        public static bool operator !=(PatientPagedListModel left, PatientPagedListModel right)
         {
             return !Equals(left, right);
         }
 
-        #pragma warning restore 1591
+#pragma warning restore 1591
         #endregion Operators
     }
 }

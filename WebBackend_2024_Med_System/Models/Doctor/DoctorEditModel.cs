@@ -17,45 +17,33 @@ using System.Collections.ObjectModel;
 using System.ComponentModel.DataAnnotations;
 using System.Runtime.Serialization;
 using Newtonsoft.Json;
-using System.ComponentModel.DataAnnotations.Schema;
+using IO.Swagger.Models;
 
-namespace IO.Swagger.Models
+namespace WebBackend_2024_Med_System.Models.Doctor
 {
+    /// <summary>
+    /// 
+    /// </summary>
     [DataContract]
-    public partial class DoctorModel : IEquatable<DoctorModel>
-    { 
-        [Key]
-        [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
-        [DataMember(Name = "id")]
-        public Guid? Id { get; set; }
+    public partial class DoctorEditModel : IEquatable<DoctorEditModel>
+    {
+        [Required]
+        [DataMember(Name = "email")]
+        public string Email { get; set; }
 
         [Required]
-        [DataMember(Name="createTime")]
-        public DateTime? CreateTime { get; set; }
-
-        [Required]
-        [MinLength(1)]
-        [DataMember(Name="name")]
+        [StringLength(1000, MinimumLength = 1)]
+        [DataMember(Name = "name")]
         public string Name { get; set; }
 
-        [Required]
-        [DataMember(Name = "password")]
-        public string Password { get; set; }
-
-        [DataMember(Name="birthday")]
+        [DataMember(Name = "birthday")]
         public DateTime? Birthday { get; set; }
 
         [Required]
-
-        [DataMember(Name="gender")]
+        [DataMember(Name = "gender")]
         public Gender Gender { get; set; }
 
-        [Required]
-        [EmailAddress]
-        [DataMember(Name="email")]
-        public string Email { get; set; }
-
-        [DataMember(Name="phone")]
+        [DataMember(Name = "phone")]
         public string Phone { get; set; }
 
         /// <summary>
@@ -65,13 +53,11 @@ namespace IO.Swagger.Models
         public override string ToString()
         {
             var sb = new StringBuilder();
-            sb.Append("class DoctorModel {\n");
-            sb.Append("  Id: ").Append(Id).Append("\n");
-            sb.Append("  CreateTime: ").Append(CreateTime).Append("\n");
+            sb.Append("class DoctorEditModel {\n");
+            sb.Append("  Email: ").Append(Email).Append("\n");
             sb.Append("  Name: ").Append(Name).Append("\n");
             sb.Append("  Birthday: ").Append(Birthday).Append("\n");
             sb.Append("  Gender: ").Append(Gender).Append("\n");
-            sb.Append("  Email: ").Append(Email).Append("\n");
             sb.Append("  Phone: ").Append(Phone).Append("\n");
             sb.Append("}\n");
             return sb.ToString();
@@ -95,50 +81,40 @@ namespace IO.Swagger.Models
         {
             if (ReferenceEquals(null, obj)) return false;
             if (ReferenceEquals(this, obj)) return true;
-            return obj.GetType() == GetType() && Equals((DoctorModel)obj);
+            return obj.GetType() == GetType() && Equals((DoctorEditModel)obj);
         }
 
         /// <summary>
-        /// Returns true if DoctorModel instances are equal
+        /// Returns true if DoctorEditModel instances are equal
         /// </summary>
-        /// <param name="other">Instance of DoctorModel to be compared</param>
+        /// <param name="other">Instance of DoctorEditModel to be compared</param>
         /// <returns>Boolean</returns>
-        public bool Equals(DoctorModel other)
+        public bool Equals(DoctorEditModel other)
         {
             if (ReferenceEquals(null, other)) return false;
             if (ReferenceEquals(this, other)) return true;
 
-            return 
-                (
-                    Id == other.Id ||
-                    Id != null &&
-                    Id.Equals(other.Id)
-                ) && 
-                (
-                    CreateTime == other.CreateTime ||
-                    CreateTime != null &&
-                    CreateTime.Equals(other.CreateTime)
-                ) && 
-                (
-                    Name == other.Name ||
-                    Name != null &&
-                    Name.Equals(other.Name)
-                ) && 
-                (
-                    Birthday == other.Birthday ||
-                    Birthday != null &&
-                    Birthday.Equals(other.Birthday)
-                ) && 
-                (
-                    Gender == other.Gender ||
-                    Gender != null &&
-                    Gender.Equals(other.Gender)
-                ) && 
+            return
                 (
                     Email == other.Email ||
                     Email != null &&
                     Email.Equals(other.Email)
-                ) && 
+                ) &&
+                (
+                    Name == other.Name ||
+                    Name != null &&
+                    Name.Equals(other.Name)
+                ) &&
+                (
+                    Birthday == other.Birthday ||
+                    Birthday != null &&
+                    Birthday.Equals(other.Birthday)
+                ) &&
+                (
+                    Gender == other.Gender ||
+                    Gender != null &&
+                    Gender.Equals(other.Gender)
+                ) &&
                 (
                     Phone == other.Phone ||
                     Phone != null &&
@@ -156,38 +132,34 @@ namespace IO.Swagger.Models
             {
                 var hashCode = 41;
                 // Suitable nullity checks etc, of course :)
-                    if (Id != null)
-                    hashCode = hashCode * 59 + Id.GetHashCode();
-                    if (CreateTime != null)
-                    hashCode = hashCode * 59 + CreateTime.GetHashCode();
-                    if (Name != null)
-                    hashCode = hashCode * 59 + Name.GetHashCode();
-                    if (Birthday != null)
-                    hashCode = hashCode * 59 + Birthday.GetHashCode();
-                    if (Gender != null)
-                    hashCode = hashCode * 59 + Gender.GetHashCode();
-                    if (Email != null)
+                if (Email != null)
                     hashCode = hashCode * 59 + Email.GetHashCode();
-                    if (Phone != null)
+                if (Name != null)
+                    hashCode = hashCode * 59 + Name.GetHashCode();
+                if (Birthday != null)
+                    hashCode = hashCode * 59 + Birthday.GetHashCode();
+                if (Gender != null)
+                    hashCode = hashCode * 59 + Gender.GetHashCode();
+                if (Phone != null)
                     hashCode = hashCode * 59 + Phone.GetHashCode();
                 return hashCode;
             }
         }
 
         #region Operators
-        #pragma warning disable 1591
+#pragma warning disable 1591
 
-        public static bool operator ==(DoctorModel left, DoctorModel right)
+        public static bool operator ==(DoctorEditModel left, DoctorEditModel right)
         {
             return Equals(left, right);
         }
 
-        public static bool operator !=(DoctorModel left, DoctorModel right)
+        public static bool operator !=(DoctorEditModel left, DoctorEditModel right)
         {
             return !Equals(left, right);
         }
 
-        #pragma warning restore 1591
+#pragma warning restore 1591
         #endregion Operators
     }
 }

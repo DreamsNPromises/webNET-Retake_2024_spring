@@ -1,7 +1,7 @@
-﻿using IO.Swagger.Models;
-using Microsoft.IdentityModel.Tokens;
+﻿using Microsoft.IdentityModel.Tokens;
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
+using WebBackend_2024_Med_System.Models.Doctor;
 
 namespace WebBackend_2024_Med_System.Helpers
 {

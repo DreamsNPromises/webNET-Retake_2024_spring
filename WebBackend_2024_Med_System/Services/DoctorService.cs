@@ -4,6 +4,7 @@ using Microsoft.EntityFrameworkCore;
 using System.Security.Claims;
 using WebBackend_2024_Med_System.Data;
 using WebBackend_2024_Med_System.Helpers;
+using WebBackend_2024_Med_System.Models.Doctor;
 
 namespace WebBackend_2024_Med_System.Services
 {
@@ -11,7 +12,7 @@ namespace WebBackend_2024_Med_System.Services
     {
         Task<TokenResponse> RegisterDoctorAsync(DoctorRegisterModel model);
         Task<TokenResponse> AuthenticateDoctorAsync(LoginCredentialsModel credentials);
-        Task<DoctorModel> GetDoctorByIdAsync(string doctorId);
+        Task<DoctorModel> GetDoctorByEmailAsync(string doctorId);
     }
 
     public class DoctorService : IDoctorService
@@ -67,24 +68,21 @@ namespace WebBackend_2024_Med_System.Services
                 return null;
             }
 
-            // Обновление данных профиля
             doctor.Name = model.Name;
             doctor.Birthday = model.Birthday;
             doctor.Gender = model.Gender;
             doctor.Phone = model.Phone;
 
-            // Сохранение изменений в БД
             await _dbContext.SaveChangesAsync();
 
-            // Используйте AutoMapper для преобразования DoctorModel в DoctorResponse
             var updatedDoctorResponse = _mapper.Map<DoctorEditModel>(doctor);
 
             return updatedDoctorResponse;
         }
 
-        public async Task<DoctorModel> GetDoctorByIdAsync(string userEmail)
+        public async Task<DoctorModel> GetDoctorByEmailAsync(string doctorEmail)
         {
-            var doctor = await _dbContext.Doctors.FirstOrDefaultAsync(d => d.Email == userEmail);
+            var doctor = await _dbContext.Doctors.FirstOrDefaultAsync(d => d.Email == doctorEmail);
 
             return doctor;
         }
