@@ -20,53 +20,30 @@ using Newtonsoft.Json;
 
 namespace IO.Swagger.Models
 {
-    /// <summary>
-    /// 
-    /// </summary>
     [DataContract]
     public partial class InspectionCreateModel : IEquatable<InspectionCreateModel>
     { 
-        /// <summary>
-        /// Date and time of the inspection (UTC)
-        /// </summary>
-        /// <value>Date and time of the inspection (UTC)</value>
-        [Required]
 
+        [Required]
         [DataMember(Name="date")]
         public DateTime? Date { get; set; }
 
-        /// <summary>
-        /// Gets or Sets Anamnesis
-        /// </summary>
         [Required]
-
         [StringLength(5000, MinimumLength=1)]
         [DataMember(Name="anamnesis")]
         public string Anamnesis { get; set; }
 
-        /// <summary>
-        /// Gets or Sets Complaints
-        /// </summary>
         [Required]
-
         [StringLength(5000, MinimumLength=1)]
         [DataMember(Name="complaints")]
         public string Complaints { get; set; }
 
-        /// <summary>
-        /// Gets or Sets Treatment
-        /// </summary>
         [Required]
-
         [StringLength(5000, MinimumLength=1)]
         [DataMember(Name="treatment")]
         public string Treatment { get; set; }
 
-        /// <summary>
-        /// Gets or Sets Conclusion
-        /// </summary>
         [Required]
-
         [DataMember(Name="conclusion")]
         public Conclusion Conclusion { get; set; }
 
@@ -97,7 +74,6 @@ namespace IO.Swagger.Models
         /// Gets or Sets Diagnoses
         /// </summary>
         [Required]
-
         [DataMember(Name="diagnoses")]
         public List<DiagnosisCreateModel> Diagnoses { get; set; }
 

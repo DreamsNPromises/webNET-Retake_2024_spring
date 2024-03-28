@@ -21,6 +21,7 @@ using IO.Swagger.Models;
 using WebBackend_2024_Med_System.Models.Patient;
 using WebBackend_2024_Med_System.Services;
 using System.Security.Claims;
+using Microsoft.EntityFrameworkCore;
 
 namespace IO.Swagger.Controllers
 {
@@ -92,6 +93,8 @@ namespace IO.Swagger.Controllers
             [FromQuery][Range(1, 2147483647)]int? page,
             [FromQuery][Range(1, 2147483647)]int? size)
         {
+            //TODO: обработать 
+
             try
             {
                 var doctorEmail = HttpContext.User.FindFirst(ClaimTypes.Email)?.Value;
@@ -120,26 +123,23 @@ namespace IO.Swagger.Controllers
         [SwaggerOperation("ApiPatientIdGet")]
         [SwaggerResponse(statusCode: 200, type: typeof(PatientModel), description: "Success")]
         [SwaggerResponse(statusCode: 500, type: typeof(ResponseModel), description: "InternalServerError")]
-        public virtual IActionResult ApiPatientIdGet([FromRoute][Required]Guid? id)
-        { 
-            //TODO: Uncomment the next line to return response 200 or use other options such as return this.NotFound(), return this.BadRequest(..), ...
-            // return StatusCode(200, default(PatientModel));
+        public virtual IActionResult ApiPatientIdGet([FromRoute][Required]Guid id)
+        {
+            try
+            {
+                var patient = _patientService.GetPatientCardAsync(id);
 
-            //TODO: Uncomment the next line to return response 401 or use other options such as return this.NotFound(), return this.BadRequest(..), ...
-            // return StatusCode(401);
+                if (patient == null)
+                {
+                    return NotFound(new ResponseModel { Status = "error", Message = "Patient with this id not found" });
+                }
 
-            //TODO: Uncomment the next line to return response 404 or use other options such as return this.NotFound(), return this.BadRequest(..), ...
-            // return StatusCode(404);
-
-            //TODO: Uncomment the next line to return response 500 or use other options such as return this.NotFound(), return this.BadRequest(..), ...
-            // return StatusCode(500, default(ResponseModel));
-            string exampleJson = null;
-            exampleJson = "{\n  \"birthday\" : \"2000-01-23T04:56:07.000+00:00\",\n  \"gender\" : \"Male\",\n  \"createTime\" : \"2000-01-23T04:56:07.000+00:00\",\n  \"name\" : \"name\",\n  \"id\" : \"046b6c7f-0b8a-43b9-b35d-6489e6daee91\"\n}";
-            
-                        var example = exampleJson != null
-                        ? JsonConvert.DeserializeObject<PatientModel>(exampleJson)
-                        : default(PatientModel);            //TODO: Change the data returned
-            return new ObjectResult(example);
+                return Ok(patient);
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, new ResponseModel { Status = "error", Message = "Internal Server Error" });
+            }
         }
 
         /// <summary>
@@ -204,25 +204,20 @@ namespace IO.Swagger.Controllers
         [SwaggerResponse(statusCode: 200, type: typeof(Guid?), description: "Success")]
         [SwaggerResponse(statusCode: 500, type: typeof(ResponseModel), description: "InternalServerError")]
         public virtual IActionResult ApiPatientIdInspectionsPost([FromRoute][Required]Guid? id, [FromBody]InspectionCreateModel body)
-        { 
-            //TODO: Uncomment the next line to return response 200 or use other options such as return this.NotFound(), return this.BadRequest(..), ...
-            // return StatusCode(200, default(Guid?));
-
-            //TODO: Uncomment the next line to return response 400 or use other options such as return this.NotFound(), return this.BadRequest(..), ...
-            // return StatusCode(400);
-
-            //TODO: Uncomment the next line to return response 401 or use other options such as return this.NotFound(), return this.BadRequest(..), ...
-            // return StatusCode(401);
-
-            //TODO: Uncomment the next line to return response 500 or use other options such as return this.NotFound(), return this.BadRequest(..), ...
-            // return StatusCode(500, default(ResponseModel));
-            string exampleJson = null;
-            exampleJson = "\"046b6c7f-0b8a-43b9-b35d-6489e6daee91\"";
-            
-                        var example = exampleJson != null
-                        ? JsonConvert.DeserializeObject<Guid?>(exampleJson)
-                        : default(Guid?);            //TODO: Change the data returned
-            return new ObjectResult(example);
+        {
+            try
+            {
+                var newInspectionId = _patientService.CreateInspectionAsync(id, body);
+                return Ok(newInspectionId);
+            }
+            catch (ArgumentException ex)
+            {
+                return BadRequest(new ResponseModel { Status = "error", Message = ex.Message });
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, new ResponseModel { Status = "error", Message = "Internal Server Error" });
+            }
         }
 
         /// <summary>
