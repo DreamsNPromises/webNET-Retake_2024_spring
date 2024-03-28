@@ -18,45 +18,37 @@ using System.ComponentModel.DataAnnotations;
 using System.Runtime.Serialization;
 using Newtonsoft.Json;
 
-namespace IO.Swagger.Models
+namespace WebBackend_2024_Med_System.Models.Diagnose
 {
-    /// <summary>
-    /// 
-    /// </summary>
     [DataContract]
-    public partial class InspectionShortModel : IEquatable<InspectionShortModel>
-    { 
-        /// <summary>
-        /// Gets or Sets Id
-        /// </summary>
-        [Required]
+    public partial class DiagnosisModel : IEquatable<DiagnosisModel>
+    {
 
-        [DataMember(Name="id")]
+        [Required]
+        [DataMember(Name = "id")]
         public Guid? Id { get; set; }
 
-        /// <summary>
-        /// Gets or Sets CreateTime
-        /// </summary>
         [Required]
-
-        [DataMember(Name="createTime")]
+        [DataMember(Name = "createTime")]
         public DateTime? CreateTime { get; set; }
 
-        /// <summary>
-        /// Gets or Sets Date
-        /// </summary>
+        //Code - по факту код диагноза в ICD-10 (МКБ-10)
         [Required]
+        [MinLength(1)]
+        [DataMember(Name = "code")]
+        public string Code { get; set; }
 
-        [DataMember(Name="date")]
-        public DateTime? Date { get; set; }
-
-        /// <summary>
-        /// Gets or Sets Diagnosis
-        /// </summary>
         [Required]
+        [MinLength(1)]
+        [DataMember(Name = "name")]
+        public string Name { get; set; }
 
-        [DataMember(Name="diagnosis")]
-        public DiagnosisModel Diagnosis { get; set; }
+        [DataMember(Name = "description")]
+        public string Description { get; set; }
+
+        [Required]
+        [DataMember(Name = "type")]
+        public DiagnosisType Type { get; set; }
 
         /// <summary>
         /// Returns the string presentation of the object
@@ -65,11 +57,13 @@ namespace IO.Swagger.Models
         public override string ToString()
         {
             var sb = new StringBuilder();
-            sb.Append("class InspectionShortModel {\n");
+            sb.Append("class DiagnosisModel {\n");
             sb.Append("  Id: ").Append(Id).Append("\n");
             sb.Append("  CreateTime: ").Append(CreateTime).Append("\n");
-            sb.Append("  Date: ").Append(Date).Append("\n");
-            sb.Append("  Diagnosis: ").Append(Diagnosis).Append("\n");
+            sb.Append("  Code: ").Append(Code).Append("\n");
+            sb.Append("  Name: ").Append(Name).Append("\n");
+            sb.Append("  Description: ").Append(Description).Append("\n");
+            sb.Append("  Type: ").Append(Type).Append("\n");
             sb.Append("}\n");
             return sb.ToString();
         }
@@ -92,39 +86,49 @@ namespace IO.Swagger.Models
         {
             if (ReferenceEquals(null, obj)) return false;
             if (ReferenceEquals(this, obj)) return true;
-            return obj.GetType() == GetType() && Equals((InspectionShortModel)obj);
+            return obj.GetType() == GetType() && Equals((DiagnosisModel)obj);
         }
 
         /// <summary>
-        /// Returns true if InspectionShortModel instances are equal
+        /// Returns true if DiagnosisModel instances are equal
         /// </summary>
-        /// <param name="other">Instance of InspectionShortModel to be compared</param>
+        /// <param name="other">Instance of DiagnosisModel to be compared</param>
         /// <returns>Boolean</returns>
-        public bool Equals(InspectionShortModel other)
+        public bool Equals(DiagnosisModel other)
         {
             if (ReferenceEquals(null, other)) return false;
             if (ReferenceEquals(this, other)) return true;
 
-            return 
+            return
                 (
                     Id == other.Id ||
                     Id != null &&
                     Id.Equals(other.Id)
-                ) && 
+                ) &&
                 (
                     CreateTime == other.CreateTime ||
                     CreateTime != null &&
                     CreateTime.Equals(other.CreateTime)
-                ) && 
+                ) &&
                 (
-                    Date == other.Date ||
-                    Date != null &&
-                    Date.Equals(other.Date)
-                ) && 
+                    Code == other.Code ||
+                    Code != null &&
+                    Code.Equals(other.Code)
+                ) &&
                 (
-                    Diagnosis == other.Diagnosis ||
-                    Diagnosis != null &&
-                    Diagnosis.Equals(other.Diagnosis)
+                    Name == other.Name ||
+                    Name != null &&
+                    Name.Equals(other.Name)
+                ) &&
+                (
+                    Description == other.Description ||
+                    Description != null &&
+                    Description.Equals(other.Description)
+                ) &&
+                (
+                    Type == other.Type ||
+                    Type != null &&
+                    Type.Equals(other.Type)
                 );
         }
 
@@ -138,32 +142,36 @@ namespace IO.Swagger.Models
             {
                 var hashCode = 41;
                 // Suitable nullity checks etc, of course :)
-                    if (Id != null)
+                if (Id != null)
                     hashCode = hashCode * 59 + Id.GetHashCode();
-                    if (CreateTime != null)
+                if (CreateTime != null)
                     hashCode = hashCode * 59 + CreateTime.GetHashCode();
-                    if (Date != null)
-                    hashCode = hashCode * 59 + Date.GetHashCode();
-                    if (Diagnosis != null)
-                    hashCode = hashCode * 59 + Diagnosis.GetHashCode();
+                if (Code != null)
+                    hashCode = hashCode * 59 + Code.GetHashCode();
+                if (Name != null)
+                    hashCode = hashCode * 59 + Name.GetHashCode();
+                if (Description != null)
+                    hashCode = hashCode * 59 + Description.GetHashCode();
+                if (Type != null)
+                    hashCode = hashCode * 59 + Type.GetHashCode();
                 return hashCode;
             }
         }
 
         #region Operators
-        #pragma warning disable 1591
+#pragma warning disable 1591
 
-        public static bool operator ==(InspectionShortModel left, InspectionShortModel right)
+        public static bool operator ==(DiagnosisModel left, DiagnosisModel right)
         {
             return Equals(left, right);
         }
 
-        public static bool operator !=(InspectionShortModel left, InspectionShortModel right)
+        public static bool operator !=(DiagnosisModel left, DiagnosisModel right)
         {
             return !Equals(left, right);
         }
 
-        #pragma warning restore 1591
+#pragma warning restore 1591
         #endregion Operators
     }
 }

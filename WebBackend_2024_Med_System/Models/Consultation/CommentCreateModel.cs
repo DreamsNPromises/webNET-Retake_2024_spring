@@ -18,22 +18,29 @@ using System.ComponentModel.DataAnnotations;
 using System.Runtime.Serialization;
 using Newtonsoft.Json;
 
-namespace IO.Swagger.Models
+namespace WebBackend_2024_Med_System.Models.Consultation
 {
     /// <summary>
     /// 
     /// </summary>
     [DataContract]
-    public partial class InspectionCommentCreateModel : IEquatable<InspectionCommentCreateModel>
-    { 
+    public partial class CommentCreateModel : IEquatable<CommentCreateModel>
+    {
         /// <summary>
         /// Gets or Sets Content
         /// </summary>
         [Required]
 
-        [StringLength(1000, MinimumLength=1)]
-        [DataMember(Name="content")]
+        [StringLength(1000, MinimumLength = 1)]
+        [DataMember(Name = "content")]
         public string Content { get; set; }
+
+        /// <summary>
+        /// Gets or Sets ParentId
+        /// </summary>
+
+        [DataMember(Name = "parentId")]
+        public Guid? ParentId { get; set; }
 
         /// <summary>
         /// Returns the string presentation of the object
@@ -42,8 +49,9 @@ namespace IO.Swagger.Models
         public override string ToString()
         {
             var sb = new StringBuilder();
-            sb.Append("class InspectionCommentCreateModel {\n");
+            sb.Append("class CommentCreateModel {\n");
             sb.Append("  Content: ").Append(Content).Append("\n");
+            sb.Append("  ParentId: ").Append(ParentId).Append("\n");
             sb.Append("}\n");
             return sb.ToString();
         }
@@ -66,24 +74,29 @@ namespace IO.Swagger.Models
         {
             if (ReferenceEquals(null, obj)) return false;
             if (ReferenceEquals(this, obj)) return true;
-            return obj.GetType() == GetType() && Equals((InspectionCommentCreateModel)obj);
+            return obj.GetType() == GetType() && Equals((CommentCreateModel)obj);
         }
 
         /// <summary>
-        /// Returns true if InspectionCommentCreateModel instances are equal
+        /// Returns true if CommentCreateModel instances are equal
         /// </summary>
-        /// <param name="other">Instance of InspectionCommentCreateModel to be compared</param>
+        /// <param name="other">Instance of CommentCreateModel to be compared</param>
         /// <returns>Boolean</returns>
-        public bool Equals(InspectionCommentCreateModel other)
+        public bool Equals(CommentCreateModel other)
         {
             if (ReferenceEquals(null, other)) return false;
             if (ReferenceEquals(this, other)) return true;
 
-            return 
+            return
                 (
                     Content == other.Content ||
                     Content != null &&
                     Content.Equals(other.Content)
+                ) &&
+                (
+                    ParentId == other.ParentId ||
+                    ParentId != null &&
+                    ParentId.Equals(other.ParentId)
                 );
         }
 
@@ -97,26 +110,28 @@ namespace IO.Swagger.Models
             {
                 var hashCode = 41;
                 // Suitable nullity checks etc, of course :)
-                    if (Content != null)
+                if (Content != null)
                     hashCode = hashCode * 59 + Content.GetHashCode();
+                if (ParentId != null)
+                    hashCode = hashCode * 59 + ParentId.GetHashCode();
                 return hashCode;
             }
         }
 
         #region Operators
-        #pragma warning disable 1591
+#pragma warning disable 1591
 
-        public static bool operator ==(InspectionCommentCreateModel left, InspectionCommentCreateModel right)
+        public static bool operator ==(CommentCreateModel left, CommentCreateModel right)
         {
             return Equals(left, right);
         }
 
-        public static bool operator !=(InspectionCommentCreateModel left, InspectionCommentCreateModel right)
+        public static bool operator !=(CommentCreateModel left, CommentCreateModel right)
         {
             return !Equals(left, right);
         }
 
-        #pragma warning restore 1591
+#pragma warning restore 1591
         #endregion Operators
     }
 }

@@ -20,6 +20,7 @@ using IO.Swagger.Models;
 using System.ComponentModel.DataAnnotations.Schema;
 using System.Text.Json.Serialization;
 using Newtonsoft.Json;
+using WebBackend_2024_Med_System.Models.Inspection;
 
 namespace WebBackend_2024_Med_System.Models.Patient
 {

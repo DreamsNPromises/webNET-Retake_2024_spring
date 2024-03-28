@@ -19,57 +19,59 @@ using System.Runtime.Serialization;
 using Newtonsoft.Json;
 using WebBackend_2024_Med_System.Models.Doctor;
 using WebBackend_2024_Med_System.Models.Patient;
+using System.ComponentModel.DataAnnotations.Schema;
 
-namespace IO.Swagger.Models
+namespace WebBackend_2024_Med_System.Models.Inspection
 {
     [DataContract]
     public partial class InspectionModel : IEquatable<InspectionModel>
-    { 
+    {
         [Required]
-        [DataMember(Name="id")]
+        [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
+        [DataMember(Name = "id")]
         public Guid? Id { get; set; }
 
         [Required]
-        [DataMember(Name="createTime")]
+        [DataMember(Name = "createTime")]
         public DateTime? CreateTime { get; set; }
 
-        [DataMember(Name="date")]
+        [DataMember(Name = "date")]
         public DateTime? Date { get; set; }
 
-        [DataMember(Name="anamnesis")]
+        [DataMember(Name = "anamnesis")]
         public string Anamnesis { get; set; }
 
-        [DataMember(Name="complaints")]
+        [DataMember(Name = "complaints")]
         public string Complaints { get; set; }
 
-        [DataMember(Name="treatment")]
+        [DataMember(Name = "treatment")]
         public string Treatment { get; set; }
 
-        [DataMember(Name="conclusion")]
+        [DataMember(Name = "conclusion")]
         public Conclusion Conclusion { get; set; }
 
-        [DataMember(Name="nextVisitDate")]
+        [DataMember(Name = "nextVisitDate")]
         public DateTime? NextVisitDate { get; set; }
 
-        [DataMember(Name="deathDate")]
+        [DataMember(Name = "deathDate")]
         public DateTime? DeathDate { get; set; }
 
-        [DataMember(Name="baseInspectionId")]
+        [DataMember(Name = "baseInspectionId")]
         public Guid? BaseInspectionId { get; set; }
 
-        [DataMember(Name="previousInspectionId")]
+        [DataMember(Name = "previousInspectionId")]
         public Guid? PreviousInspectionId { get; set; }
 
-        [DataMember(Name="patient")]
+        [DataMember(Name = "patient")]
         public PatientModel Patient { get; set; }
 
-        [DataMember(Name="doctor")]
-        public DoctorModel Doctor { get; set; }
+        [DataMember(Name = "doctor")]
+        public DoctorModel? Doctor { get; set; }
 
-        [DataMember(Name="diagnoses")]
+        [DataMember(Name = "diagnoses")]
         public List<DiagnosisModel> Diagnoses { get; set; }
 
-        [DataMember(Name="consultations")]
+        [DataMember(Name = "consultations")]
         public List<InspectionConsultationModel> Consultations { get; set; }
 
         /// <summary>
@@ -130,77 +132,77 @@ namespace IO.Swagger.Models
             if (ReferenceEquals(null, other)) return false;
             if (ReferenceEquals(this, other)) return true;
 
-            return 
+            return
                 (
                     Id == other.Id ||
                     Id != null &&
                     Id.Equals(other.Id)
-                ) && 
+                ) &&
                 (
                     CreateTime == other.CreateTime ||
                     CreateTime != null &&
                     CreateTime.Equals(other.CreateTime)
-                ) && 
+                ) &&
                 (
                     Date == other.Date ||
                     Date != null &&
                     Date.Equals(other.Date)
-                ) && 
+                ) &&
                 (
                     Anamnesis == other.Anamnesis ||
                     Anamnesis != null &&
                     Anamnesis.Equals(other.Anamnesis)
-                ) && 
+                ) &&
                 (
                     Complaints == other.Complaints ||
                     Complaints != null &&
                     Complaints.Equals(other.Complaints)
-                ) && 
+                ) &&
                 (
                     Treatment == other.Treatment ||
                     Treatment != null &&
                     Treatment.Equals(other.Treatment)
-                ) && 
+                ) &&
                 (
                     Conclusion == other.Conclusion ||
                     Conclusion != null &&
                     Conclusion.Equals(other.Conclusion)
-                ) && 
+                ) &&
                 (
                     NextVisitDate == other.NextVisitDate ||
                     NextVisitDate != null &&
                     NextVisitDate.Equals(other.NextVisitDate)
-                ) && 
+                ) &&
                 (
                     DeathDate == other.DeathDate ||
                     DeathDate != null &&
                     DeathDate.Equals(other.DeathDate)
-                ) && 
+                ) &&
                 (
                     BaseInspectionId == other.BaseInspectionId ||
                     BaseInspectionId != null &&
                     BaseInspectionId.Equals(other.BaseInspectionId)
-                ) && 
+                ) &&
                 (
                     PreviousInspectionId == other.PreviousInspectionId ||
                     PreviousInspectionId != null &&
                     PreviousInspectionId.Equals(other.PreviousInspectionId)
-                ) && 
+                ) &&
                 (
                     Patient == other.Patient ||
                     Patient != null &&
                     Patient.Equals(other.Patient)
-                ) && 
+                ) &&
                 (
                     Doctor == other.Doctor ||
                     Doctor != null &&
                     Doctor.Equals(other.Doctor)
-                ) && 
+                ) &&
                 (
                     Diagnoses == other.Diagnoses ||
                     Diagnoses != null &&
                     Diagnoses.SequenceEqual(other.Diagnoses)
-                ) && 
+                ) &&
                 (
                     Consultations == other.Consultations ||
                     Consultations != null &&
@@ -218,42 +220,42 @@ namespace IO.Swagger.Models
             {
                 var hashCode = 41;
                 // Suitable nullity checks etc, of course :)
-                    if (Id != null)
+                if (Id != null)
                     hashCode = hashCode * 59 + Id.GetHashCode();
-                    if (CreateTime != null)
+                if (CreateTime != null)
                     hashCode = hashCode * 59 + CreateTime.GetHashCode();
-                    if (Date != null)
+                if (Date != null)
                     hashCode = hashCode * 59 + Date.GetHashCode();
-                    if (Anamnesis != null)
+                if (Anamnesis != null)
                     hashCode = hashCode * 59 + Anamnesis.GetHashCode();
-                    if (Complaints != null)
+                if (Complaints != null)
                     hashCode = hashCode * 59 + Complaints.GetHashCode();
-                    if (Treatment != null)
+                if (Treatment != null)
                     hashCode = hashCode * 59 + Treatment.GetHashCode();
-                    if (Conclusion != null)
+                if (Conclusion != null)
                     hashCode = hashCode * 59 + Conclusion.GetHashCode();
-                    if (NextVisitDate != null)
+                if (NextVisitDate != null)
                     hashCode = hashCode * 59 + NextVisitDate.GetHashCode();
-                    if (DeathDate != null)
+                if (DeathDate != null)
                     hashCode = hashCode * 59 + DeathDate.GetHashCode();
-                    if (BaseInspectionId != null)
+                if (BaseInspectionId != null)
                     hashCode = hashCode * 59 + BaseInspectionId.GetHashCode();
-                    if (PreviousInspectionId != null)
+                if (PreviousInspectionId != null)
                     hashCode = hashCode * 59 + PreviousInspectionId.GetHashCode();
-                    if (Patient != null)
+                if (Patient != null)
                     hashCode = hashCode * 59 + Patient.GetHashCode();
-                    if (Doctor != null)
+                if (Doctor != null)
                     hashCode = hashCode * 59 + Doctor.GetHashCode();
-                    if (Diagnoses != null)
+                if (Diagnoses != null)
                     hashCode = hashCode * 59 + Diagnoses.GetHashCode();
-                    if (Consultations != null)
+                if (Consultations != null)
                     hashCode = hashCode * 59 + Consultations.GetHashCode();
                 return hashCode;
             }
         }
 
         #region Operators
-        #pragma warning disable 1591
+#pragma warning disable 1591
 
         public static bool operator ==(InspectionModel left, InspectionModel right)
         {
@@ -265,7 +267,7 @@ namespace IO.Swagger.Models
             return !Equals(left, right);
         }
 
-        #pragma warning restore 1591
+#pragma warning restore 1591
         #endregion Operators
     }
 }

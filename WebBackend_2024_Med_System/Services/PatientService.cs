@@ -1,5 +1,4 @@
 ﻿using AutoMapper;
-using IO.Swagger.Models;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.EntityFrameworkCore;
@@ -7,7 +6,9 @@ using System.Drawing;
 using System.Security.Claims;
 using System.Xml.Linq;
 using WebBackend_2024_Med_System.Data;
+using WebBackend_2024_Med_System.Models.Diagnose;
 using WebBackend_2024_Med_System.Models.Doctor;
+using WebBackend_2024_Med_System.Models.Inspection;
 using WebBackend_2024_Med_System.Models.Patient;
 
 namespace WebBackend_2024_Med_System.Services
@@ -25,7 +26,12 @@ namespace WebBackend_2024_Med_System.Services
             int? size,
             string doctorEmail);
         Task<InspectionModel> CreateInspectionAsync(Guid? patientId, InspectionCreateModel model);
-        //Task<List<InspectionModel>> GetInspectionsAsync(Guid patientId);
+        Task<InspectionPagedListModel> GetInspectionsAsync(
+            Guid? patientId,
+            bool? grouped,
+            List<Guid?> icdRoots,
+            int? page,
+            int? size);
         Task<PatientModel> GetPatientCardAsync(Guid patientId);
         //Task<List<InspectionModel>> SearchInspectionsAsync(Guid patientId, InspectionSearchCriteriaModel criteria);
     }
@@ -143,8 +149,7 @@ namespace WebBackend_2024_Med_System.Services
             return response;
         }
 
-        //???
-        public async Task<InspectionModel> CreateInspectionAsync(Guid? patientId, InspectionCreateModel model)
+        public async Task<Guid?> CreateInspectionAsync(Guid? patientId, InspectionCreateModel model)
         {
             var patient = await _dbContext.Patients.FindAsync(patientId);
 
@@ -155,23 +160,85 @@ namespace WebBackend_2024_Med_System.Services
             inspection.Patient = patient;
             inspection.CreateTime = DateTime.UtcNow;
 
+            //Вначале мы передаём код IcdDiagnosisId
+            //Затем по нему заполняются поля в DiagnosisModel
+            var diagnoses = new List<DiagnosisModel>();
+
+            foreach (var diagnose in model.Diagnoses)
+            {
+                var diagnoseCreateModel = new DiagnosisCreateModel
+                {
+                    //CreateTime = DateTime.UtcNow,
+                    IcdDiagnosisId = diagnose.IcdDiagnosisId,
+                    Description = diagnose.Description,
+                    Type = diagnose.Type
+                };
+
+                //Метод по нахождению Code, Name в DiagnosisModel
+
+                var diagnoseModel = _mapper.Map<DiagnosisModel>(diagnoseCreateModel);
+                diagnoseModel.CreateTime = DateTime.UtcNow;
+
+                diagnoses.Add(diagnoseModel);
+                _dbContext.Diagnoses.Add(diagnoseModel);
+            }
+
             _dbContext.Inspections.Add(inspection);
             await _dbContext.SaveChangesAsync();
 
-            return _mapper.Map<InspectionModel>(inspection);
+            //return _mapper.Map<InspectionModel>(inspection);
+
+            return inspection.Id;
         }
 
-            //???
-            /*        public async Task<List<InspectionModel>> GetInspectionsAsync(Guid patientId)
-                    {
-                        var inspections = await _dbContext.Inspections
-                            .Where(i => i.PatientId == patientId)
-                            .ToListAsync();
+        //???
+        public async Task<InspectionPagedListModel> GetInspectionsAsync(
+            Guid? patientId,
+            bool? grouped,
+            List<Guid?> icdRoots,
+            int? page,
+            int? size)
+        {
+/*            var inspections = await _dbContext.Inspections
+                .Where(i => i.Patient.Id == patientId)
+                .ToListAsync();
 
-                        return _mapper.Map<List<InspectionModel>>(inspections);
-                    }*/
+            return _mapper.Map<List<InspectionModel>>(inspections);*/
 
-            public async Task<PatientModel> GetPatientCardAsync(Guid id)
+            IQueryable<InspectionModel> query = _dbContext.Inspections;
+
+            if (patientId.HasValue)
+            {
+                query = query.Where(i => i.Patient.Id == patientId.Value);
+            }
+
+            // Добавляем остальные фильтры и сортировку...
+
+            // Применяем пагинацию
+            if (page.HasValue && size.HasValue)
+            {
+                query = query.Skip((page.Value - 1) * size.Value).Take(size.Value);
+            }
+
+            var inspections = await query.ToListAsync();
+
+            var inspectionPreviewModels = _mapper.Map<List<InspectionPreviewModel>>(inspections);
+
+            var responseModel = new InspectionPagedListModel
+            {
+                Inspections = inspectionPreviewModels,
+                Pagination = new PageInfoModel
+                {
+                    Size = size ?? 0,
+                    Count = inspectionPreviewModels.Count,
+                    Current = page ?? 0
+                }
+            };
+
+            return responseModel;
+        }
+
+        public async Task<PatientModel> GetPatientCardAsync(Guid id)
         {
             var patient = await _dbContext.Patients.FindAsync(id);
             if (patient == null) return null;

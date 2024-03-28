@@ -17,21 +17,22 @@ using System.Collections.ObjectModel;
 using System.ComponentModel.DataAnnotations;
 using System.Runtime.Serialization;
 using Newtonsoft.Json;
+using WebBackend_2024_Med_System.Models.Diagnose;
 
-namespace IO.Swagger.Models
+namespace WebBackend_2024_Med_System.Models.Inspection
 {
     /// <summary>
     /// 
     /// </summary>
     [DataContract]
     public partial class InspectionPreviewModel : IEquatable<InspectionPreviewModel>
-    { 
+    {
         /// <summary>
         /// Gets or Sets Id
         /// </summary>
         [Required]
 
-        [DataMember(Name="id")]
+        [DataMember(Name = "id")]
         public Guid? Id { get; set; }
 
         /// <summary>
@@ -39,14 +40,14 @@ namespace IO.Swagger.Models
         /// </summary>
         [Required]
 
-        [DataMember(Name="createTime")]
+        [DataMember(Name = "createTime")]
         public DateTime? CreateTime { get; set; }
 
         /// <summary>
         /// Gets or Sets PreviousId
         /// </summary>
 
-        [DataMember(Name="previousId")]
+        [DataMember(Name = "previousId")]
         public Guid? PreviousId { get; set; }
 
         /// <summary>
@@ -54,7 +55,7 @@ namespace IO.Swagger.Models
         /// </summary>
         [Required]
 
-        [DataMember(Name="date")]
+        [DataMember(Name = "date")]
         public DateTime? Date { get; set; }
 
         /// <summary>
@@ -62,7 +63,7 @@ namespace IO.Swagger.Models
         /// </summary>
         [Required]
 
-        [DataMember(Name="conclusion")]
+        [DataMember(Name = "conclusion")]
         public Conclusion Conclusion { get; set; }
 
         /// <summary>
@@ -70,7 +71,7 @@ namespace IO.Swagger.Models
         /// </summary>
         [Required]
 
-        [DataMember(Name="doctorId")]
+        [DataMember(Name = "doctorId")]
         public Guid? DoctorId { get; set; }
 
         /// <summary>
@@ -79,7 +80,7 @@ namespace IO.Swagger.Models
         [Required]
 
         [MinLength(1)]
-        [DataMember(Name="doctor")]
+        [DataMember(Name = "doctor")]
         public string Doctor { get; set; }
 
         /// <summary>
@@ -87,7 +88,7 @@ namespace IO.Swagger.Models
         /// </summary>
         [Required]
 
-        [DataMember(Name="patientId")]
+        [DataMember(Name = "patientId")]
         public Guid? PatientId { get; set; }
 
         /// <summary>
@@ -96,7 +97,7 @@ namespace IO.Swagger.Models
         [Required]
 
         [MinLength(1)]
-        [DataMember(Name="patient")]
+        [DataMember(Name = "patient")]
         public string Patient { get; set; }
 
         /// <summary>
@@ -104,21 +105,21 @@ namespace IO.Swagger.Models
         /// </summary>
         [Required]
 
-        [DataMember(Name="diagnosis")]
+        [DataMember(Name = "diagnosis")]
         public DiagnosisModel Diagnosis { get; set; }
 
         /// <summary>
         /// Gets or Sets HasChain
         /// </summary>
 
-        [DataMember(Name="hasChain")]
+        [DataMember(Name = "hasChain")]
         public bool? HasChain { get; set; }
 
         /// <summary>
         /// Gets or Sets HasNested
         /// </summary>
 
-        [DataMember(Name="hasNested")]
+        [DataMember(Name = "hasNested")]
         public bool? HasNested { get; set; }
 
         /// <summary>
@@ -176,62 +177,62 @@ namespace IO.Swagger.Models
             if (ReferenceEquals(null, other)) return false;
             if (ReferenceEquals(this, other)) return true;
 
-            return 
+            return
                 (
                     Id == other.Id ||
                     Id != null &&
                     Id.Equals(other.Id)
-                ) && 
+                ) &&
                 (
                     CreateTime == other.CreateTime ||
                     CreateTime != null &&
                     CreateTime.Equals(other.CreateTime)
-                ) && 
+                ) &&
                 (
                     PreviousId == other.PreviousId ||
                     PreviousId != null &&
                     PreviousId.Equals(other.PreviousId)
-                ) && 
+                ) &&
                 (
                     Date == other.Date ||
                     Date != null &&
                     Date.Equals(other.Date)
-                ) && 
+                ) &&
                 (
                     Conclusion == other.Conclusion ||
                     Conclusion != null &&
                     Conclusion.Equals(other.Conclusion)
-                ) && 
+                ) &&
                 (
                     DoctorId == other.DoctorId ||
                     DoctorId != null &&
                     DoctorId.Equals(other.DoctorId)
-                ) && 
+                ) &&
                 (
                     Doctor == other.Doctor ||
                     Doctor != null &&
                     Doctor.Equals(other.Doctor)
-                ) && 
+                ) &&
                 (
                     PatientId == other.PatientId ||
                     PatientId != null &&
                     PatientId.Equals(other.PatientId)
-                ) && 
+                ) &&
                 (
                     Patient == other.Patient ||
                     Patient != null &&
                     Patient.Equals(other.Patient)
-                ) && 
+                ) &&
                 (
                     Diagnosis == other.Diagnosis ||
                     Diagnosis != null &&
                     Diagnosis.Equals(other.Diagnosis)
-                ) && 
+                ) &&
                 (
                     HasChain == other.HasChain ||
                     HasChain != null &&
                     HasChain.Equals(other.HasChain)
-                ) && 
+                ) &&
                 (
                     HasNested == other.HasNested ||
                     HasNested != null &&
@@ -249,36 +250,36 @@ namespace IO.Swagger.Models
             {
                 var hashCode = 41;
                 // Suitable nullity checks etc, of course :)
-                    if (Id != null)
+                if (Id != null)
                     hashCode = hashCode * 59 + Id.GetHashCode();
-                    if (CreateTime != null)
+                if (CreateTime != null)
                     hashCode = hashCode * 59 + CreateTime.GetHashCode();
-                    if (PreviousId != null)
+                if (PreviousId != null)
                     hashCode = hashCode * 59 + PreviousId.GetHashCode();
-                    if (Date != null)
+                if (Date != null)
                     hashCode = hashCode * 59 + Date.GetHashCode();
-                    if (Conclusion != null)
+                if (Conclusion != null)
                     hashCode = hashCode * 59 + Conclusion.GetHashCode();
-                    if (DoctorId != null)
+                if (DoctorId != null)
                     hashCode = hashCode * 59 + DoctorId.GetHashCode();
-                    if (Doctor != null)
+                if (Doctor != null)
                     hashCode = hashCode * 59 + Doctor.GetHashCode();
-                    if (PatientId != null)
+                if (PatientId != null)
                     hashCode = hashCode * 59 + PatientId.GetHashCode();
-                    if (Patient != null)
+                if (Patient != null)
                     hashCode = hashCode * 59 + Patient.GetHashCode();
-                    if (Diagnosis != null)
+                if (Diagnosis != null)
                     hashCode = hashCode * 59 + Diagnosis.GetHashCode();
-                    if (HasChain != null)
+                if (HasChain != null)
                     hashCode = hashCode * 59 + HasChain.GetHashCode();
-                    if (HasNested != null)
+                if (HasNested != null)
                     hashCode = hashCode * 59 + HasNested.GetHashCode();
                 return hashCode;
             }
         }
 
         #region Operators
-        #pragma warning disable 1591
+#pragma warning disable 1591
 
         public static bool operator ==(InspectionPreviewModel left, InspectionPreviewModel right)
         {
@@ -290,7 +291,7 @@ namespace IO.Swagger.Models
             return !Equals(left, right);
         }
 
-        #pragma warning restore 1591
+#pragma warning restore 1591
         #endregion Operators
     }
 }

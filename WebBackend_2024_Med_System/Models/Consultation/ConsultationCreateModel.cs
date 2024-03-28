@@ -17,30 +17,21 @@ using System.Collections.ObjectModel;
 using System.ComponentModel.DataAnnotations;
 using System.Runtime.Serialization;
 using Newtonsoft.Json;
+using WebBackend_2024_Med_System.Models.Inspection;
 
-namespace IO.Swagger.Models
+namespace WebBackend_2024_Med_System.Models.Consultation
 {
-    /// <summary>
-    /// 
-    /// </summary>
     [DataContract]
-    public partial class CommentCreateModel : IEquatable<CommentCreateModel>
-    { 
-        /// <summary>
-        /// Gets or Sets Content
-        /// </summary>
+    public partial class ConsultationCreateModel : IEquatable<ConsultationCreateModel>
+    {
+
         [Required]
+        [DataMember(Name = "specialityId")]
+        public Guid? SpecialityId { get; set; }
 
-        [StringLength(1000, MinimumLength=1)]
-        [DataMember(Name="content")]
-        public string Content { get; set; }
-
-        /// <summary>
-        /// Gets or Sets ParentId
-        /// </summary>
-
-        [DataMember(Name="parentId")]
-        public Guid? ParentId { get; set; }
+        [Required]
+        [DataMember(Name = "comment")]
+        public InspectionCommentCreateModel Comment { get; set; }
 
         /// <summary>
         /// Returns the string presentation of the object
@@ -49,9 +40,9 @@ namespace IO.Swagger.Models
         public override string ToString()
         {
             var sb = new StringBuilder();
-            sb.Append("class CommentCreateModel {\n");
-            sb.Append("  Content: ").Append(Content).Append("\n");
-            sb.Append("  ParentId: ").Append(ParentId).Append("\n");
+            sb.Append("class ConsultationCreateModel {\n");
+            sb.Append("  SpecialityId: ").Append(SpecialityId).Append("\n");
+            sb.Append("  Comment: ").Append(Comment).Append("\n");
             sb.Append("}\n");
             return sb.ToString();
         }
@@ -74,29 +65,29 @@ namespace IO.Swagger.Models
         {
             if (ReferenceEquals(null, obj)) return false;
             if (ReferenceEquals(this, obj)) return true;
-            return obj.GetType() == GetType() && Equals((CommentCreateModel)obj);
+            return obj.GetType() == GetType() && Equals((ConsultationCreateModel)obj);
         }
 
         /// <summary>
-        /// Returns true if CommentCreateModel instances are equal
+        /// Returns true if ConsultationCreateModel instances are equal
         /// </summary>
-        /// <param name="other">Instance of CommentCreateModel to be compared</param>
+        /// <param name="other">Instance of ConsultationCreateModel to be compared</param>
         /// <returns>Boolean</returns>
-        public bool Equals(CommentCreateModel other)
+        public bool Equals(ConsultationCreateModel other)
         {
             if (ReferenceEquals(null, other)) return false;
             if (ReferenceEquals(this, other)) return true;
 
-            return 
+            return
                 (
-                    Content == other.Content ||
-                    Content != null &&
-                    Content.Equals(other.Content)
-                ) && 
+                    SpecialityId == other.SpecialityId ||
+                    SpecialityId != null &&
+                    SpecialityId.Equals(other.SpecialityId)
+                ) &&
                 (
-                    ParentId == other.ParentId ||
-                    ParentId != null &&
-                    ParentId.Equals(other.ParentId)
+                    Comment == other.Comment ||
+                    Comment != null &&
+                    Comment.Equals(other.Comment)
                 );
         }
 
@@ -110,28 +101,28 @@ namespace IO.Swagger.Models
             {
                 var hashCode = 41;
                 // Suitable nullity checks etc, of course :)
-                    if (Content != null)
-                    hashCode = hashCode * 59 + Content.GetHashCode();
-                    if (ParentId != null)
-                    hashCode = hashCode * 59 + ParentId.GetHashCode();
+                if (SpecialityId != null)
+                    hashCode = hashCode * 59 + SpecialityId.GetHashCode();
+                if (Comment != null)
+                    hashCode = hashCode * 59 + Comment.GetHashCode();
                 return hashCode;
             }
         }
 
         #region Operators
-        #pragma warning disable 1591
+#pragma warning disable 1591
 
-        public static bool operator ==(CommentCreateModel left, CommentCreateModel right)
+        public static bool operator ==(ConsultationCreateModel left, ConsultationCreateModel right)
         {
             return Equals(left, right);
         }
 
-        public static bool operator !=(CommentCreateModel left, CommentCreateModel right)
+        public static bool operator !=(ConsultationCreateModel left, ConsultationCreateModel right)
         {
             return !Equals(left, right);
         }
 
-        #pragma warning restore 1591
+#pragma warning restore 1591
         #endregion Operators
     }
 }

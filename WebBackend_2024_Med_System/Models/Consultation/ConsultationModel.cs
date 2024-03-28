@@ -17,21 +17,22 @@ using System.Collections.ObjectModel;
 using System.ComponentModel.DataAnnotations;
 using System.Runtime.Serialization;
 using Newtonsoft.Json;
+using IO.Swagger.Models;
 
-namespace IO.Swagger.Models
+namespace WebBackend_2024_Med_System.Models.Consultation
 {
     /// <summary>
     /// 
     /// </summary>
     [DataContract]
-    public partial class CommentModel : IEquatable<CommentModel>
-    { 
+    public partial class ConsultationModel : IEquatable<ConsultationModel>
+    {
         /// <summary>
         /// Gets or Sets Id
         /// </summary>
         [Required]
 
-        [DataMember(Name="id")]
+        [DataMember(Name = "id")]
         public Guid? Id { get; set; }
 
         /// <summary>
@@ -39,48 +40,29 @@ namespace IO.Swagger.Models
         /// </summary>
         [Required]
 
-        [DataMember(Name="createTime")]
+        [DataMember(Name = "createTime")]
         public DateTime? CreateTime { get; set; }
 
         /// <summary>
-        /// Gets or Sets ModifiedDate
+        /// Gets or Sets InspectionId
         /// </summary>
 
-        [DataMember(Name="modifiedDate")]
-        public DateTime? ModifiedDate { get; set; }
+        [DataMember(Name = "inspectionId")]
+        public Guid? InspectionId { get; set; }
 
         /// <summary>
-        /// Gets or Sets Content
+        /// Gets or Sets Speciality
         /// </summary>
-        [Required]
 
-        [MinLength(1)]
-        [DataMember(Name="content")]
-        public string Content { get; set; }
+        [DataMember(Name = "speciality")]
+        public SpecialityModel Speciality { get; set; }
 
         /// <summary>
-        /// Gets or Sets AuthorId
-        /// </summary>
-        [Required]
-
-        [DataMember(Name="authorId")]
-        public Guid? AuthorId { get; set; }
-
-        /// <summary>
-        /// Gets or Sets Author
-        /// </summary>
-        [Required]
-
-        [MinLength(1)]
-        [DataMember(Name="author")]
-        public string Author { get; set; }
-
-        /// <summary>
-        /// Gets or Sets ParentId
+        /// Gets or Sets Comments
         /// </summary>
 
-        [DataMember(Name="parentId")]
-        public Guid? ParentId { get; set; }
+        [DataMember(Name = "comments")]
+        public List<CommentModel> Comments { get; set; }
 
         /// <summary>
         /// Returns the string presentation of the object
@@ -89,14 +71,12 @@ namespace IO.Swagger.Models
         public override string ToString()
         {
             var sb = new StringBuilder();
-            sb.Append("class CommentModel {\n");
+            sb.Append("class ConsultationModel {\n");
             sb.Append("  Id: ").Append(Id).Append("\n");
             sb.Append("  CreateTime: ").Append(CreateTime).Append("\n");
-            sb.Append("  ModifiedDate: ").Append(ModifiedDate).Append("\n");
-            sb.Append("  Content: ").Append(Content).Append("\n");
-            sb.Append("  AuthorId: ").Append(AuthorId).Append("\n");
-            sb.Append("  Author: ").Append(Author).Append("\n");
-            sb.Append("  ParentId: ").Append(ParentId).Append("\n");
+            sb.Append("  InspectionId: ").Append(InspectionId).Append("\n");
+            sb.Append("  Speciality: ").Append(Speciality).Append("\n");
+            sb.Append("  Comments: ").Append(Comments).Append("\n");
             sb.Append("}\n");
             return sb.ToString();
         }
@@ -119,54 +99,44 @@ namespace IO.Swagger.Models
         {
             if (ReferenceEquals(null, obj)) return false;
             if (ReferenceEquals(this, obj)) return true;
-            return obj.GetType() == GetType() && Equals((CommentModel)obj);
+            return obj.GetType() == GetType() && Equals((ConsultationModel)obj);
         }
 
         /// <summary>
-        /// Returns true if CommentModel instances are equal
+        /// Returns true if ConsultationModel instances are equal
         /// </summary>
-        /// <param name="other">Instance of CommentModel to be compared</param>
+        /// <param name="other">Instance of ConsultationModel to be compared</param>
         /// <returns>Boolean</returns>
-        public bool Equals(CommentModel other)
+        public bool Equals(ConsultationModel other)
         {
             if (ReferenceEquals(null, other)) return false;
             if (ReferenceEquals(this, other)) return true;
 
-            return 
+            return
                 (
                     Id == other.Id ||
                     Id != null &&
                     Id.Equals(other.Id)
-                ) && 
+                ) &&
                 (
                     CreateTime == other.CreateTime ||
                     CreateTime != null &&
                     CreateTime.Equals(other.CreateTime)
-                ) && 
+                ) &&
                 (
-                    ModifiedDate == other.ModifiedDate ||
-                    ModifiedDate != null &&
-                    ModifiedDate.Equals(other.ModifiedDate)
-                ) && 
+                    InspectionId == other.InspectionId ||
+                    InspectionId != null &&
+                    InspectionId.Equals(other.InspectionId)
+                ) &&
                 (
-                    Content == other.Content ||
-                    Content != null &&
-                    Content.Equals(other.Content)
-                ) && 
+                    Speciality == other.Speciality ||
+                    Speciality != null &&
+                    Speciality.Equals(other.Speciality)
+                ) &&
                 (
-                    AuthorId == other.AuthorId ||
-                    AuthorId != null &&
-                    AuthorId.Equals(other.AuthorId)
-                ) && 
-                (
-                    Author == other.Author ||
-                    Author != null &&
-                    Author.Equals(other.Author)
-                ) && 
-                (
-                    ParentId == other.ParentId ||
-                    ParentId != null &&
-                    ParentId.Equals(other.ParentId)
+                    Comments == other.Comments ||
+                    Comments != null &&
+                    Comments.SequenceEqual(other.Comments)
                 );
         }
 
@@ -180,38 +150,34 @@ namespace IO.Swagger.Models
             {
                 var hashCode = 41;
                 // Suitable nullity checks etc, of course :)
-                    if (Id != null)
+                if (Id != null)
                     hashCode = hashCode * 59 + Id.GetHashCode();
-                    if (CreateTime != null)
+                if (CreateTime != null)
                     hashCode = hashCode * 59 + CreateTime.GetHashCode();
-                    if (ModifiedDate != null)
-                    hashCode = hashCode * 59 + ModifiedDate.GetHashCode();
-                    if (Content != null)
-                    hashCode = hashCode * 59 + Content.GetHashCode();
-                    if (AuthorId != null)
-                    hashCode = hashCode * 59 + AuthorId.GetHashCode();
-                    if (Author != null)
-                    hashCode = hashCode * 59 + Author.GetHashCode();
-                    if (ParentId != null)
-                    hashCode = hashCode * 59 + ParentId.GetHashCode();
+                if (InspectionId != null)
+                    hashCode = hashCode * 59 + InspectionId.GetHashCode();
+                if (Speciality != null)
+                    hashCode = hashCode * 59 + Speciality.GetHashCode();
+                if (Comments != null)
+                    hashCode = hashCode * 59 + Comments.GetHashCode();
                 return hashCode;
             }
         }
 
         #region Operators
-        #pragma warning disable 1591
+#pragma warning disable 1591
 
-        public static bool operator ==(CommentModel left, CommentModel right)
+        public static bool operator ==(ConsultationModel left, ConsultationModel right)
         {
             return Equals(left, right);
         }
 
-        public static bool operator !=(CommentModel left, CommentModel right)
+        public static bool operator !=(ConsultationModel left, ConsultationModel right)
         {
             return !Equals(left, right);
         }
 
-        #pragma warning restore 1591
+#pragma warning restore 1591
         #endregion Operators
     }
 }

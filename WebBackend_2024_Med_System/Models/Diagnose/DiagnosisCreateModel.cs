@@ -18,29 +18,29 @@ using System.ComponentModel.DataAnnotations;
 using System.Runtime.Serialization;
 using Newtonsoft.Json;
 
-namespace IO.Swagger.Models
+namespace WebBackend_2024_Med_System.Models.Diagnose
 {
-    /// <summary>
-    /// 
-    /// </summary>
     [DataContract]
-    public partial class ConsultationCreateModel : IEquatable<ConsultationCreateModel>
-    { 
-        /// <summary>
-        /// Gets or Sets SpecialityId
-        /// </summary>
+    public partial class DiagnosisCreateModel : IEquatable<DiagnosisCreateModel>
+    {
+
+        //IcdDiagnosisId - id диагноза в МКБ справочнике
+        //При маппинге в DiagnosisModel:
+        //IcdDiagnosisId -> Code
+        //Name - берётся из МКБ справочника
+        //Description - пишет сам доктор
+        //Вон оно чё, Михалыч
         [Required]
+        [DataMember(Name = "icdDiagnosisId")]
+        public Guid? IcdDiagnosisId { get; set; }
 
-        [DataMember(Name="specialityId")]
-        public Guid? SpecialityId { get; set; }
+        [MaxLength(5000)]
+        [DataMember(Name = "description")]
+        public string Description { get; set; }
 
-        /// <summary>
-        /// Gets or Sets Comment
-        /// </summary>
         [Required]
-
-        [DataMember(Name="comment")]
-        public InspectionCommentCreateModel Comment { get; set; }
+        [DataMember(Name = "type")]
+        public DiagnosisType Type { get; set; }
 
         /// <summary>
         /// Returns the string presentation of the object
@@ -49,9 +49,10 @@ namespace IO.Swagger.Models
         public override string ToString()
         {
             var sb = new StringBuilder();
-            sb.Append("class ConsultationCreateModel {\n");
-            sb.Append("  SpecialityId: ").Append(SpecialityId).Append("\n");
-            sb.Append("  Comment: ").Append(Comment).Append("\n");
+            sb.Append("class DiagnosisCreateModel {\n");
+            sb.Append("  IcdDiagnosisId: ").Append(IcdDiagnosisId).Append("\n");
+            sb.Append("  Description: ").Append(Description).Append("\n");
+            sb.Append("  Type: ").Append(Type).Append("\n");
             sb.Append("}\n");
             return sb.ToString();
         }
@@ -74,29 +75,34 @@ namespace IO.Swagger.Models
         {
             if (ReferenceEquals(null, obj)) return false;
             if (ReferenceEquals(this, obj)) return true;
-            return obj.GetType() == GetType() && Equals((ConsultationCreateModel)obj);
+            return obj.GetType() == GetType() && Equals((DiagnosisCreateModel)obj);
         }
 
         /// <summary>
-        /// Returns true if ConsultationCreateModel instances are equal
+        /// Returns true if DiagnosisCreateModel instances are equal
         /// </summary>
-        /// <param name="other">Instance of ConsultationCreateModel to be compared</param>
+        /// <param name="other">Instance of DiagnosisCreateModel to be compared</param>
         /// <returns>Boolean</returns>
-        public bool Equals(ConsultationCreateModel other)
+        public bool Equals(DiagnosisCreateModel other)
         {
             if (ReferenceEquals(null, other)) return false;
             if (ReferenceEquals(this, other)) return true;
 
-            return 
+            return
                 (
-                    SpecialityId == other.SpecialityId ||
-                    SpecialityId != null &&
-                    SpecialityId.Equals(other.SpecialityId)
-                ) && 
+                    IcdDiagnosisId == other.IcdDiagnosisId ||
+                    IcdDiagnosisId != null &&
+                    IcdDiagnosisId.Equals(other.IcdDiagnosisId)
+                ) &&
                 (
-                    Comment == other.Comment ||
-                    Comment != null &&
-                    Comment.Equals(other.Comment)
+                    Description == other.Description ||
+                    Description != null &&
+                    Description.Equals(other.Description)
+                ) &&
+                (
+                    Type == other.Type ||
+                    Type != null &&
+                    Type.Equals(other.Type)
                 );
         }
 
@@ -110,28 +116,30 @@ namespace IO.Swagger.Models
             {
                 var hashCode = 41;
                 // Suitable nullity checks etc, of course :)
-                    if (SpecialityId != null)
-                    hashCode = hashCode * 59 + SpecialityId.GetHashCode();
-                    if (Comment != null)
-                    hashCode = hashCode * 59 + Comment.GetHashCode();
+                if (IcdDiagnosisId != null)
+                    hashCode = hashCode * 59 + IcdDiagnosisId.GetHashCode();
+                if (Description != null)
+                    hashCode = hashCode * 59 + Description.GetHashCode();
+                if (Type != null)
+                    hashCode = hashCode * 59 + Type.GetHashCode();
                 return hashCode;
             }
         }
 
         #region Operators
-        #pragma warning disable 1591
+#pragma warning disable 1591
 
-        public static bool operator ==(ConsultationCreateModel left, ConsultationCreateModel right)
+        public static bool operator ==(DiagnosisCreateModel left, DiagnosisCreateModel right)
         {
             return Equals(left, right);
         }
 
-        public static bool operator !=(ConsultationCreateModel left, ConsultationCreateModel right)
+        public static bool operator !=(DiagnosisCreateModel left, DiagnosisCreateModel right)
         {
             return !Equals(left, right);
         }
 
-        #pragma warning restore 1591
+#pragma warning restore 1591
         #endregion Operators
     }
 }

@@ -18,33 +18,46 @@ using System.ComponentModel.DataAnnotations;
 using System.Runtime.Serialization;
 using Newtonsoft.Json;
 
-namespace IO.Swagger.Models
+namespace WebBackend_2024_Med_System.Models.Inspection
 {
+    /// <summary>
+    /// 
+    /// </summary>
     [DataContract]
-    public partial class InspectionCreateModel : IEquatable<InspectionCreateModel>
-    { 
+    public partial class InspectionEditModel : IEquatable<InspectionEditModel>
+    {
+        /// <summary>
+        /// Gets or Sets Anamnesis
+        /// </summary>
 
-        [Required]
-        [DataMember(Name="date")]
-        public DateTime? Date { get; set; }
-
-        [Required]
-        [StringLength(5000, MinimumLength=1)]
-        [DataMember(Name="anamnesis")]
+        [MaxLength(5000)]
+        [DataMember(Name = "anamnesis")]
         public string Anamnesis { get; set; }
 
+        /// <summary>
+        /// Gets or Sets Complaints
+        /// </summary>
         [Required]
-        [StringLength(5000, MinimumLength=1)]
-        [DataMember(Name="complaints")]
+
+        [StringLength(5000, MinimumLength = 1)]
+        [DataMember(Name = "complaints")]
         public string Complaints { get; set; }
 
+        /// <summary>
+        /// Gets or Sets Treatment
+        /// </summary>
         [Required]
-        [StringLength(5000, MinimumLength=1)]
-        [DataMember(Name="treatment")]
+
+        [StringLength(5000, MinimumLength = 1)]
+        [DataMember(Name = "treatment")]
         public string Treatment { get; set; }
 
+        /// <summary>
+        /// Gets or Sets Conclusion
+        /// </summary>
         [Required]
-        [DataMember(Name="conclusion")]
+
+        [DataMember(Name = "conclusion")]
         public Conclusion Conclusion { get; set; }
 
         /// <summary>
@@ -52,7 +65,7 @@ namespace IO.Swagger.Models
         /// </summary>
         /// <value>Date and time of the next visit in case of Disease conclusion (UTC)</value>
 
-        [DataMember(Name="nextVisitDate")]
+        [DataMember(Name = "nextVisitDate")]
         public DateTime? NextVisitDate { get; set; }
 
         /// <summary>
@@ -60,29 +73,16 @@ namespace IO.Swagger.Models
         /// </summary>
         /// <value>Date and time of the death in case of Death conclusion (UTC)</value>
 
-        [DataMember(Name="deathDate")]
+        [DataMember(Name = "deathDate")]
         public DateTime? DeathDate { get; set; }
-
-        /// <summary>
-        /// Gets or Sets PreviousInspectionId
-        /// </summary>
-
-        [DataMember(Name="previousInspectionId")]
-        public Guid? PreviousInspectionId { get; set; }
 
         /// <summary>
         /// Gets or Sets Diagnoses
         /// </summary>
         [Required]
-        [DataMember(Name="diagnoses")]
+
+        [DataMember(Name = "diagnoses")]
         public List<DiagnosisCreateModel> Diagnoses { get; set; }
-
-        /// <summary>
-        /// Gets or Sets Consultations
-        /// </summary>
-
-        [DataMember(Name="consultations")]
-        public List<ConsultationCreateModel> Consultations { get; set; }
 
         /// <summary>
         /// Returns the string presentation of the object
@@ -91,17 +91,14 @@ namespace IO.Swagger.Models
         public override string ToString()
         {
             var sb = new StringBuilder();
-            sb.Append("class InspectionCreateModel {\n");
-            sb.Append("  Date: ").Append(Date).Append("\n");
+            sb.Append("class InspectionEditModel {\n");
             sb.Append("  Anamnesis: ").Append(Anamnesis).Append("\n");
             sb.Append("  Complaints: ").Append(Complaints).Append("\n");
             sb.Append("  Treatment: ").Append(Treatment).Append("\n");
             sb.Append("  Conclusion: ").Append(Conclusion).Append("\n");
             sb.Append("  NextVisitDate: ").Append(NextVisitDate).Append("\n");
             sb.Append("  DeathDate: ").Append(DeathDate).Append("\n");
-            sb.Append("  PreviousInspectionId: ").Append(PreviousInspectionId).Append("\n");
             sb.Append("  Diagnoses: ").Append(Diagnoses).Append("\n");
-            sb.Append("  Consultations: ").Append(Consultations).Append("\n");
             sb.Append("}\n");
             return sb.ToString();
         }
@@ -124,69 +121,54 @@ namespace IO.Swagger.Models
         {
             if (ReferenceEquals(null, obj)) return false;
             if (ReferenceEquals(this, obj)) return true;
-            return obj.GetType() == GetType() && Equals((InspectionCreateModel)obj);
+            return obj.GetType() == GetType() && Equals((InspectionEditModel)obj);
         }
 
         /// <summary>
-        /// Returns true if InspectionCreateModel instances are equal
+        /// Returns true if InspectionEditModel instances are equal
         /// </summary>
-        /// <param name="other">Instance of InspectionCreateModel to be compared</param>
+        /// <param name="other">Instance of InspectionEditModel to be compared</param>
         /// <returns>Boolean</returns>
-        public bool Equals(InspectionCreateModel other)
+        public bool Equals(InspectionEditModel other)
         {
             if (ReferenceEquals(null, other)) return false;
             if (ReferenceEquals(this, other)) return true;
 
-            return 
-                (
-                    Date == other.Date ||
-                    Date != null &&
-                    Date.Equals(other.Date)
-                ) && 
+            return
                 (
                     Anamnesis == other.Anamnesis ||
                     Anamnesis != null &&
                     Anamnesis.Equals(other.Anamnesis)
-                ) && 
+                ) &&
                 (
                     Complaints == other.Complaints ||
                     Complaints != null &&
                     Complaints.Equals(other.Complaints)
-                ) && 
+                ) &&
                 (
                     Treatment == other.Treatment ||
                     Treatment != null &&
                     Treatment.Equals(other.Treatment)
-                ) && 
+                ) &&
                 (
                     Conclusion == other.Conclusion ||
                     Conclusion != null &&
                     Conclusion.Equals(other.Conclusion)
-                ) && 
+                ) &&
                 (
                     NextVisitDate == other.NextVisitDate ||
                     NextVisitDate != null &&
                     NextVisitDate.Equals(other.NextVisitDate)
-                ) && 
+                ) &&
                 (
                     DeathDate == other.DeathDate ||
                     DeathDate != null &&
                     DeathDate.Equals(other.DeathDate)
-                ) && 
-                (
-                    PreviousInspectionId == other.PreviousInspectionId ||
-                    PreviousInspectionId != null &&
-                    PreviousInspectionId.Equals(other.PreviousInspectionId)
-                ) && 
+                ) &&
                 (
                     Diagnoses == other.Diagnoses ||
                     Diagnoses != null &&
                     Diagnoses.SequenceEqual(other.Diagnoses)
-                ) && 
-                (
-                    Consultations == other.Consultations ||
-                    Consultations != null &&
-                    Consultations.SequenceEqual(other.Consultations)
                 );
         }
 
@@ -200,44 +182,38 @@ namespace IO.Swagger.Models
             {
                 var hashCode = 41;
                 // Suitable nullity checks etc, of course :)
-                    if (Date != null)
-                    hashCode = hashCode * 59 + Date.GetHashCode();
-                    if (Anamnesis != null)
+                if (Anamnesis != null)
                     hashCode = hashCode * 59 + Anamnesis.GetHashCode();
-                    if (Complaints != null)
+                if (Complaints != null)
                     hashCode = hashCode * 59 + Complaints.GetHashCode();
-                    if (Treatment != null)
+                if (Treatment != null)
                     hashCode = hashCode * 59 + Treatment.GetHashCode();
-                    if (Conclusion != null)
+                if (Conclusion != null)
                     hashCode = hashCode * 59 + Conclusion.GetHashCode();
-                    if (NextVisitDate != null)
+                if (NextVisitDate != null)
                     hashCode = hashCode * 59 + NextVisitDate.GetHashCode();
-                    if (DeathDate != null)
+                if (DeathDate != null)
                     hashCode = hashCode * 59 + DeathDate.GetHashCode();
-                    if (PreviousInspectionId != null)
-                    hashCode = hashCode * 59 + PreviousInspectionId.GetHashCode();
-                    if (Diagnoses != null)
+                if (Diagnoses != null)
                     hashCode = hashCode * 59 + Diagnoses.GetHashCode();
-                    if (Consultations != null)
-                    hashCode = hashCode * 59 + Consultations.GetHashCode();
                 return hashCode;
             }
         }
 
         #region Operators
-        #pragma warning disable 1591
+#pragma warning disable 1591
 
-        public static bool operator ==(InspectionCreateModel left, InspectionCreateModel right)
+        public static bool operator ==(InspectionEditModel left, InspectionEditModel right)
         {
             return Equals(left, right);
         }
 
-        public static bool operator !=(InspectionCreateModel left, InspectionCreateModel right)
+        public static bool operator !=(InspectionEditModel left, InspectionEditModel right)
         {
             return !Equals(left, right);
         }
 
-        #pragma warning restore 1591
+#pragma warning restore 1591
         #endregion Operators
     }
 }

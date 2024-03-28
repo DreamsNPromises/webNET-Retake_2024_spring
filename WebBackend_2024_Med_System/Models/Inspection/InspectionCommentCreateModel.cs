@@ -17,29 +17,17 @@ using System.Collections.ObjectModel;
 using System.ComponentModel.DataAnnotations;
 using System.Runtime.Serialization;
 using Newtonsoft.Json;
-using WebBackend_2024_Med_System.Models.Patient;
 
-namespace IO.Swagger.Models
+namespace WebBackend_2024_Med_System.Models.Inspection
 {
-    /// <summary>
-    /// 
-    /// </summary>
     [DataContract]
-    public partial class InspectionPagedListModel : IEquatable<InspectionPagedListModel>
-    { 
-        /// <summary>
-        /// Gets or Sets Inspections
-        /// </summary>
+    public partial class InspectionCommentCreateModel : IEquatable<InspectionCommentCreateModel>
+    {
 
-        [DataMember(Name="inspections")]
-        public List<InspectionPreviewModel> Inspections { get; set; }
-
-        /// <summary>
-        /// Gets or Sets Pagination
-        /// </summary>
-
-        [DataMember(Name="pagination")]
-        public PageInfoModel Pagination { get; set; }
+        [Required]
+        [StringLength(1000, MinimumLength = 1)]
+        [DataMember(Name = "content")]
+        public string Content { get; set; }
 
         /// <summary>
         /// Returns the string presentation of the object
@@ -48,9 +36,8 @@ namespace IO.Swagger.Models
         public override string ToString()
         {
             var sb = new StringBuilder();
-            sb.Append("class InspectionPagedListModel {\n");
-            sb.Append("  Inspections: ").Append(Inspections).Append("\n");
-            sb.Append("  Pagination: ").Append(Pagination).Append("\n");
+            sb.Append("class InspectionCommentCreateModel {\n");
+            sb.Append("  Content: ").Append(Content).Append("\n");
             sb.Append("}\n");
             return sb.ToString();
         }
@@ -73,30 +60,25 @@ namespace IO.Swagger.Models
         {
             if (ReferenceEquals(null, obj)) return false;
             if (ReferenceEquals(this, obj)) return true;
-            return obj.GetType() == GetType() && Equals((InspectionPagedListModel)obj);
+            return obj.GetType() == GetType() && Equals((InspectionCommentCreateModel)obj);
         }
 
         /// <summary>
-        /// Returns true if InspectionPagedListModel instances are equal
+        /// Returns true if InspectionCommentCreateModel instances are equal
         /// </summary>
-        /// <param name="other">Instance of InspectionPagedListModel to be compared</param>
+        /// <param name="other">Instance of InspectionCommentCreateModel to be compared</param>
         /// <returns>Boolean</returns>
-        public bool Equals(InspectionPagedListModel other)
+        public bool Equals(InspectionCommentCreateModel other)
         {
             if (ReferenceEquals(null, other)) return false;
             if (ReferenceEquals(this, other)) return true;
 
-            return 
-                (
-                    Inspections == other.Inspections ||
-                    Inspections != null &&
-                    Inspections.SequenceEqual(other.Inspections)
-                ) && 
-                (
-                    Pagination == other.Pagination ||
-                    Pagination != null &&
-                    Pagination.Equals(other.Pagination)
-                );
+            return
+                
+                    Content == other.Content ||
+                    Content != null &&
+                    Content.Equals(other.Content)
+                ;
         }
 
         /// <summary>
@@ -109,28 +91,26 @@ namespace IO.Swagger.Models
             {
                 var hashCode = 41;
                 // Suitable nullity checks etc, of course :)
-                    if (Inspections != null)
-                    hashCode = hashCode * 59 + Inspections.GetHashCode();
-                    if (Pagination != null)
-                    hashCode = hashCode * 59 + Pagination.GetHashCode();
+                if (Content != null)
+                    hashCode = hashCode * 59 + Content.GetHashCode();
                 return hashCode;
             }
         }
 
         #region Operators
-        #pragma warning disable 1591
+#pragma warning disable 1591
 
-        public static bool operator ==(InspectionPagedListModel left, InspectionPagedListModel right)
+        public static bool operator ==(InspectionCommentCreateModel left, InspectionCommentCreateModel right)
         {
             return Equals(left, right);
         }
 
-        public static bool operator !=(InspectionPagedListModel left, InspectionPagedListModel right)
+        public static bool operator !=(InspectionCommentCreateModel left, InspectionCommentCreateModel right)
         {
             return !Equals(left, right);
         }
 
-        #pragma warning restore 1591
+#pragma warning restore 1591
         #endregion Operators
     }
 }

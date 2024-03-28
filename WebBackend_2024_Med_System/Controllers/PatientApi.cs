@@ -22,6 +22,7 @@ using WebBackend_2024_Med_System.Models.Patient;
 using WebBackend_2024_Med_System.Services;
 using System.Security.Claims;
 using Microsoft.EntityFrameworkCore;
+using WebBackend_2024_Med_System.Models.Inspection;
 
 namespace IO.Swagger.Controllers
 {
@@ -109,38 +110,38 @@ namespace IO.Swagger.Controllers
         }
 
         /// <summary>
-        /// Get patient card
+        /// Create inspection for specified patient
         /// </summary>
         /// <param name="id">Patient&#x27;s identifier</param>
+        /// <param name="body">Inspection model</param>
         /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
         /// <response code="401">Unauthorized</response>
-        /// <response code="404">Not Found</response>
         /// <response code="500">InternalServerError</response>
-        [HttpGet]
-        [Route("/api/patient/{id}")]
-        [Authorize(AuthenticationSchemes = BearerAuthenticationHandler.SchemeName)]
+        [HttpPost]
+        [Route("/api/patient/{id}/inspections")]
+        //[Authorize(AuthenticationSchemes = BearerAuthenticationHandler.SchemeName)]
         [ValidateModelState]
-        [SwaggerOperation("ApiPatientIdGet")]
-        [SwaggerResponse(statusCode: 200, type: typeof(PatientModel), description: "Success")]
+        [SwaggerOperation("ApiPatientIdInspectionsPost")]
+        [SwaggerResponse(statusCode: 200, type: typeof(Guid?), description: "Success")]
         [SwaggerResponse(statusCode: 500, type: typeof(ResponseModel), description: "InternalServerError")]
-        public virtual IActionResult ApiPatientIdGet([FromRoute][Required]Guid id)
+        public virtual async Task<IActionResult> ApiPatientIdInspectionsPost([FromRoute][Required]Guid? id, [FromBody]InspectionCreateModel body)
         {
             try
             {
-                var patient = _patientService.GetPatientCardAsync(id);
-
-                if (patient == null)
-                {
-                    return NotFound(new ResponseModel { Status = "error", Message = "Patient with this id not found" });
-                }
-
-                return Ok(patient);
+                var newInspectionId = await _patientService.CreateInspectionAsync(id, body);
+                return Ok(newInspectionId);
+            }
+            catch (ArgumentException ex)
+            {
+                return BadRequest(new ResponseModel { Status = "error", Message = ex.Message });
             }
             catch (Exception ex)
             {
                 return StatusCode(500, new ResponseModel { Status = "error", Message = "Internal Server Error" });
             }
         }
+
 
         /// <summary>
         /// Get a list of patient medical inspections
@@ -162,57 +163,53 @@ namespace IO.Swagger.Controllers
         [SwaggerOperation("ApiPatientIdInspectionsGet")]
         [SwaggerResponse(statusCode: 200, type: typeof(InspectionPagedListModel), description: "Patients inspections list retrieved")]
         [SwaggerResponse(statusCode: 500, type: typeof(ResponseModel), description: "InternalServerError")]
-        public virtual IActionResult ApiPatientIdInspectionsGet([FromRoute][Required]Guid? id, [FromQuery]bool? grouped, [FromQuery]List<Guid?> icdRoots, [FromQuery][Range(1, 2147483647)]int? page, [FromQuery][Range(1, 2147483647)]int? size)
-        { 
-            //TODO: Uncomment the next line to return response 200 or use other options such as return this.NotFound(), return this.BadRequest(..), ...
-            // return StatusCode(200, default(InspectionPagedListModel));
-
-            //TODO: Uncomment the next line to return response 400 or use other options such as return this.NotFound(), return this.BadRequest(..), ...
-            // return StatusCode(400);
-
-            //TODO: Uncomment the next line to return response 401 or use other options such as return this.NotFound(), return this.BadRequest(..), ...
-            // return StatusCode(401);
-
-            //TODO: Uncomment the next line to return response 404 or use other options such as return this.NotFound(), return this.BadRequest(..), ...
-            // return StatusCode(404);
-
-            //TODO: Uncomment the next line to return response 500 or use other options such as return this.NotFound(), return this.BadRequest(..), ...
-            // return StatusCode(500, default(ResponseModel));
-            string exampleJson = null;
-            exampleJson = "{\n  \"pagination\" : {\n    \"current\" : 1,\n    \"size\" : 0,\n    \"count\" : 6\n  },\n  \"inspections\" : [ {\n    \"date\" : \"2000-01-23T04:56:07.000+00:00\",\n    \"conclusion\" : \"Disease\",\n    \"doctor\" : \"doctor\",\n    \"previousId\" : \"046b6c7f-0b8a-43b9-b35d-6489e6daee91\",\n    \"hasChain\" : true,\n    \"createTime\" : \"2000-01-23T04:56:07.000+00:00\",\n    \"doctorId\" : \"046b6c7f-0b8a-43b9-b35d-6489e6daee91\",\n    \"patientId\" : \"046b6c7f-0b8a-43b9-b35d-6489e6daee91\",\n    \"patient\" : \"patient\",\n    \"diagnosis\" : {\n      \"code\" : \"code\",\n      \"createTime\" : \"2000-01-23T04:56:07.000+00:00\",\n      \"name\" : \"name\",\n      \"description\" : \"description\",\n      \"id\" : \"046b6c7f-0b8a-43b9-b35d-6489e6daee91\",\n      \"type\" : \"Main\"\n    },\n    \"hasNested\" : true,\n    \"id\" : \"046b6c7f-0b8a-43b9-b35d-6489e6daee91\"\n  }, {\n    \"date\" : \"2000-01-23T04:56:07.000+00:00\",\n    \"conclusion\" : \"Disease\",\n    \"doctor\" : \"doctor\",\n    \"previousId\" : \"046b6c7f-0b8a-43b9-b35d-6489e6daee91\",\n    \"hasChain\" : true,\n    \"createTime\" : \"2000-01-23T04:56:07.000+00:00\",\n    \"doctorId\" : \"046b6c7f-0b8a-43b9-b35d-6489e6daee91\",\n    \"patientId\" : \"046b6c7f-0b8a-43b9-b35d-6489e6daee91\",\n    \"patient\" : \"patient\",\n    \"diagnosis\" : {\n      \"code\" : \"code\",\n      \"createTime\" : \"2000-01-23T04:56:07.000+00:00\",\n      \"name\" : \"name\",\n      \"description\" : \"description\",\n      \"id\" : \"046b6c7f-0b8a-43b9-b35d-6489e6daee91\",\n      \"type\" : \"Main\"\n    },\n    \"hasNested\" : true,\n    \"id\" : \"046b6c7f-0b8a-43b9-b35d-6489e6daee91\"\n  } ]\n}";
-            
-                        var example = exampleJson != null
-                        ? JsonConvert.DeserializeObject<InspectionPagedListModel>(exampleJson)
-                        : default(InspectionPagedListModel);            //TODO: Change the data returned
-            return new ObjectResult(example);
-        }
-
-        /// <summary>
-        /// Create inspection for specified patient
-        /// </summary>
-        /// <param name="id">Patient&#x27;s identifier</param>
-        /// <param name="body">Inspection model</param>
-        /// <response code="200">Success</response>
-        /// <response code="400">Bad Request</response>
-        /// <response code="401">Unauthorized</response>
-        /// <response code="500">InternalServerError</response>
-        [HttpPost]
-        [Route("/api/patient/{id}/inspections")]
-        [Authorize(AuthenticationSchemes = BearerAuthenticationHandler.SchemeName)]
-        [ValidateModelState]
-        [SwaggerOperation("ApiPatientIdInspectionsPost")]
-        [SwaggerResponse(statusCode: 200, type: typeof(Guid?), description: "Success")]
-        [SwaggerResponse(statusCode: 500, type: typeof(ResponseModel), description: "InternalServerError")]
-        public virtual IActionResult ApiPatientIdInspectionsPost([FromRoute][Required]Guid? id, [FromBody]InspectionCreateModel body)
+        public virtual async Task<IActionResult> ApiPatientIdInspectionsGet(
+            [FromRoute][Required] Guid? id, 
+            [FromQuery] bool? grouped, 
+            [FromQuery] List<Guid?> icdRoots, 
+            [FromQuery][Range(1, 2147483647)] int? page, 
+            [FromQuery][Range(1, 2147483647)] int? size)
         {
             try
             {
-                var newInspectionId = _patientService.CreateInspectionAsync(id, body);
-                return Ok(newInspectionId);
+                var inspections = await _patientService.GetInspectionsAsync(id, grouped, icdRoots, page, size);
+                return Ok(inspections);
             }
-            catch (ArgumentException ex)
+            catch (Exception ex)
             {
-                return BadRequest(new ResponseModel { Status = "error", Message = ex.Message });
+                return StatusCode(500, new ResponseModel { Status = "error", Message = "Internal Server Error" });
+            }
+
+        }
+
+
+        /// <summary>
+        /// Get patient card
+        /// </summary>
+        /// <param name="id">Patient&#x27;s identifier</param>
+        /// <response code="200">Success</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="404">Not Found</response>
+        /// <response code="500">InternalServerError</response>
+        [HttpGet]
+        [Route("/api/patient/{id}")]
+        [Authorize(AuthenticationSchemes = BearerAuthenticationHandler.SchemeName)]
+        [ValidateModelState]
+        [SwaggerOperation("ApiPatientIdGet")]
+        [SwaggerResponse(statusCode: 200, type: typeof(PatientModel), description: "Success")]
+        [SwaggerResponse(statusCode: 500, type: typeof(ResponseModel), description: "InternalServerError")]
+        public virtual IActionResult ApiPatientIdGet([FromRoute][Required] Guid id)
+        {
+            try
+            {
+                var patient = _patientService.GetPatientCardAsync(id);
+
+                if (patient == null)
+                {
+                    return NotFound(new ResponseModel { Status = "error", Message = "Patient with this id not found" });
+                }
+
+                return Ok(patient);
             }
             catch (Exception ex)
             {

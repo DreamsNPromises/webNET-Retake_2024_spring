@@ -17,38 +17,29 @@ using System.Collections.ObjectModel;
 using System.ComponentModel.DataAnnotations;
 using System.Runtime.Serialization;
 using Newtonsoft.Json;
+using WebBackend_2024_Med_System.Models.Patient;
 
-namespace IO.Swagger.Models
+namespace WebBackend_2024_Med_System.Models.Inspection
 {
     /// <summary>
     /// 
     /// </summary>
     [DataContract]
-    public partial class DiagnosisCreateModel : IEquatable<DiagnosisCreateModel>
-    { 
+    public partial class InspectionPagedListModel : IEquatable<InspectionPagedListModel>
+    {
         /// <summary>
-        /// Gets or Sets IcdDiagnosisId
-        /// </summary>
-        [Required]
-
-        [DataMember(Name="icdDiagnosisId")]
-        public Guid? IcdDiagnosisId { get; set; }
-
-        /// <summary>
-        /// Gets or Sets Description
+        /// Gets or Sets Inspections
         /// </summary>
 
-        [MaxLength(5000)]
-        [DataMember(Name="description")]
-        public string Description { get; set; }
+        [DataMember(Name = "inspections")]
+        public List<InspectionPreviewModel> Inspections { get; set; }
 
         /// <summary>
-        /// Gets or Sets Type
+        /// Gets or Sets Pagination
         /// </summary>
-        [Required]
 
-        [DataMember(Name="type")]
-        public DiagnosisType Type { get; set; }
+        [DataMember(Name = "pagination")]
+        public PageInfoModel Pagination { get; set; }
 
         /// <summary>
         /// Returns the string presentation of the object
@@ -57,10 +48,9 @@ namespace IO.Swagger.Models
         public override string ToString()
         {
             var sb = new StringBuilder();
-            sb.Append("class DiagnosisCreateModel {\n");
-            sb.Append("  IcdDiagnosisId: ").Append(IcdDiagnosisId).Append("\n");
-            sb.Append("  Description: ").Append(Description).Append("\n");
-            sb.Append("  Type: ").Append(Type).Append("\n");
+            sb.Append("class InspectionPagedListModel {\n");
+            sb.Append("  Inspections: ").Append(Inspections).Append("\n");
+            sb.Append("  Pagination: ").Append(Pagination).Append("\n");
             sb.Append("}\n");
             return sb.ToString();
         }
@@ -83,34 +73,29 @@ namespace IO.Swagger.Models
         {
             if (ReferenceEquals(null, obj)) return false;
             if (ReferenceEquals(this, obj)) return true;
-            return obj.GetType() == GetType() && Equals((DiagnosisCreateModel)obj);
+            return obj.GetType() == GetType() && Equals((InspectionPagedListModel)obj);
         }
 
         /// <summary>
-        /// Returns true if DiagnosisCreateModel instances are equal
+        /// Returns true if InspectionPagedListModel instances are equal
         /// </summary>
-        /// <param name="other">Instance of DiagnosisCreateModel to be compared</param>
+        /// <param name="other">Instance of InspectionPagedListModel to be compared</param>
         /// <returns>Boolean</returns>
-        public bool Equals(DiagnosisCreateModel other)
+        public bool Equals(InspectionPagedListModel other)
         {
             if (ReferenceEquals(null, other)) return false;
             if (ReferenceEquals(this, other)) return true;
 
-            return 
+            return
                 (
-                    IcdDiagnosisId == other.IcdDiagnosisId ||
-                    IcdDiagnosisId != null &&
-                    IcdDiagnosisId.Equals(other.IcdDiagnosisId)
-                ) && 
+                    Inspections == other.Inspections ||
+                    Inspections != null &&
+                    Inspections.SequenceEqual(other.Inspections)
+                ) &&
                 (
-                    Description == other.Description ||
-                    Description != null &&
-                    Description.Equals(other.Description)
-                ) && 
-                (
-                    Type == other.Type ||
-                    Type != null &&
-                    Type.Equals(other.Type)
+                    Pagination == other.Pagination ||
+                    Pagination != null &&
+                    Pagination.Equals(other.Pagination)
                 );
         }
 
@@ -124,30 +109,28 @@ namespace IO.Swagger.Models
             {
                 var hashCode = 41;
                 // Suitable nullity checks etc, of course :)
-                    if (IcdDiagnosisId != null)
-                    hashCode = hashCode * 59 + IcdDiagnosisId.GetHashCode();
-                    if (Description != null)
-                    hashCode = hashCode * 59 + Description.GetHashCode();
-                    if (Type != null)
-                    hashCode = hashCode * 59 + Type.GetHashCode();
+                if (Inspections != null)
+                    hashCode = hashCode * 59 + Inspections.GetHashCode();
+                if (Pagination != null)
+                    hashCode = hashCode * 59 + Pagination.GetHashCode();
                 return hashCode;
             }
         }
 
         #region Operators
-        #pragma warning disable 1591
+#pragma warning disable 1591
 
-        public static bool operator ==(DiagnosisCreateModel left, DiagnosisCreateModel right)
+        public static bool operator ==(InspectionPagedListModel left, InspectionPagedListModel right)
         {
             return Equals(left, right);
         }
 
-        public static bool operator !=(DiagnosisCreateModel left, DiagnosisCreateModel right)
+        public static bool operator !=(InspectionPagedListModel left, InspectionPagedListModel right)
         {
             return !Equals(left, right);
         }
 
-        #pragma warning restore 1591
+#pragma warning restore 1591
         #endregion Operators
     }
 }
