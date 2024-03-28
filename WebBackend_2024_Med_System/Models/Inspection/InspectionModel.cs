@@ -20,6 +20,7 @@ using Newtonsoft.Json;
 using WebBackend_2024_Med_System.Models.Doctor;
 using WebBackend_2024_Med_System.Models.Patient;
 using System.ComponentModel.DataAnnotations.Schema;
+using WebBackend_2024_Med_System.Models.Diagnose;
 
 namespace WebBackend_2024_Med_System.Models.Inspection
 {
@@ -29,7 +30,7 @@ namespace WebBackend_2024_Med_System.Models.Inspection
         [Required]
         [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
         [DataMember(Name = "id")]
-        public Guid? Id { get; set; }
+        public Guid Id { get; set; }
 
         [Required]
         [DataMember(Name = "createTime")]

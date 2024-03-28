@@ -20,64 +20,34 @@ using Newtonsoft.Json;
 
 namespace WebBackend_2024_Med_System.Models.Consultation
 {
-    /// <summary>
-    /// 
-    /// </summary>
     [DataContract]
     public partial class CommentModel : IEquatable<CommentModel>
     {
-        /// <summary>
-        /// Gets or Sets Id
-        /// </summary>
-        [Required]
 
+        [Required]
         [DataMember(Name = "id")]
         public Guid? Id { get; set; }
 
-        /// <summary>
-        /// Gets or Sets CreateTime
-        /// </summary>
         [Required]
-
         [DataMember(Name = "createTime")]
         public DateTime? CreateTime { get; set; }
-
-        /// <summary>
-        /// Gets or Sets ModifiedDate
-        /// </summary>
 
         [DataMember(Name = "modifiedDate")]
         public DateTime? ModifiedDate { get; set; }
 
-        /// <summary>
-        /// Gets or Sets Content
-        /// </summary>
         [Required]
-
         [MinLength(1)]
         [DataMember(Name = "content")]
         public string Content { get; set; }
 
-        /// <summary>
-        /// Gets or Sets AuthorId
-        /// </summary>
         [Required]
-
         [DataMember(Name = "authorId")]
         public Guid? AuthorId { get; set; }
 
-        /// <summary>
-        /// Gets or Sets Author
-        /// </summary>
         [Required]
-
         [MinLength(1)]
         [DataMember(Name = "author")]
         public string Author { get; set; }
-
-        /// <summary>
-        /// Gets or Sets ParentId
-        /// </summary>
 
         [DataMember(Name = "parentId")]
         public Guid? ParentId { get; set; }

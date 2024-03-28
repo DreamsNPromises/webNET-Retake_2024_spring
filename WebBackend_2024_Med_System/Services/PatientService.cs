@@ -25,7 +25,7 @@ namespace WebBackend_2024_Med_System.Services
             int? page,
             int? size,
             string doctorEmail);
-        Task<InspectionModel> CreateInspectionAsync(Guid? patientId, InspectionCreateModel model);
+        Task<Guid?> CreateInspectionAsync(Guid? patientId, InspectionCreateModel model);
         Task<InspectionPagedListModel> GetInspectionsAsync(
             Guid? patientId,
             bool? grouped,
@@ -183,15 +183,14 @@ namespace WebBackend_2024_Med_System.Services
                 _dbContext.Diagnoses.Add(diagnoseModel);
             }
 
+            var consultations = new List<DiagnosisModel>();
+
             _dbContext.Inspections.Add(inspection);
             await _dbContext.SaveChangesAsync();
-
-            //return _mapper.Map<InspectionModel>(inspection);
 
             return inspection.Id;
         }
 
-        //???
         public async Task<InspectionPagedListModel> GetInspectionsAsync(
             Guid? patientId,
             bool? grouped,
@@ -244,12 +243,6 @@ namespace WebBackend_2024_Med_System.Services
             if (patient == null) return null;
 
             return patient;
-
-/*            return new PatientModel
-            {
-                Patient = _mapper.Map<PatientModel>(patient),
-                Inspections = inspections
-            };*/
         }
 
         /*        public async Task<List<InspectionModel>> SearchInspectionsAsync(Guid patientId, InspectionSearchCriteriaModel criteria)

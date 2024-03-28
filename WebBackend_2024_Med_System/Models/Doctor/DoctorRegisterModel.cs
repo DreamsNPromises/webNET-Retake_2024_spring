@@ -50,7 +50,6 @@ namespace WebBackend_2024_Med_System.Models.Doctor
         public string Phone { get; set; }
 
         [Required]
-
         [DataMember(Name = "speciality")]
         public Guid? Speciality { get; set; }
 

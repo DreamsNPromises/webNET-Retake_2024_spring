@@ -21,45 +21,23 @@ using IO.Swagger.Models;
 
 namespace WebBackend_2024_Med_System.Models.Consultation
 {
-    /// <summary>
-    /// 
-    /// </summary>
     [DataContract]
     public partial class ConsultationModel : IEquatable<ConsultationModel>
     {
-        /// <summary>
-        /// Gets or Sets Id
-        /// </summary>
-        [Required]
 
+        [Required]
         [DataMember(Name = "id")]
         public Guid? Id { get; set; }
 
-        /// <summary>
-        /// Gets or Sets CreateTime
-        /// </summary>
         [Required]
-
         [DataMember(Name = "createTime")]
         public DateTime? CreateTime { get; set; }
-
-        /// <summary>
-        /// Gets or Sets InspectionId
-        /// </summary>
 
         [DataMember(Name = "inspectionId")]
         public Guid? InspectionId { get; set; }
 
-        /// <summary>
-        /// Gets or Sets Speciality
-        /// </summary>
-
         [DataMember(Name = "speciality")]
         public SpecialityModel Speciality { get; set; }
-
-        /// <summary>
-        /// Gets or Sets Comments
-        /// </summary>
 
         [DataMember(Name = "comments")]
         public List<CommentModel> Comments { get; set; }

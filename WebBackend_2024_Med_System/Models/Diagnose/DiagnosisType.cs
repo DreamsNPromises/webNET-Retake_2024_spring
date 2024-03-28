@@ -20,26 +20,16 @@ using Newtonsoft.Json;
 
 namespace WebBackend_2024_Med_System.Models.Diagnose
 {
-
-    /// <summary>
-    /// Gets or Sets DiagnosisType
-    /// </summary>
     [JsonConverter(typeof(Newtonsoft.Json.Converters.StringEnumConverter))]
     public enum DiagnosisType
     {
-        /// <summary>
-        /// Enum MainEnum for Main
-        /// </summary>
+
         [EnumMember(Value = "Main")]
         MainEnum = 0,
-        /// <summary>
-        /// Enum ConcomitantEnum for Concomitant
-        /// </summary>
+
         [EnumMember(Value = "Concomitant")]
         ConcomitantEnum = 1,
-        /// <summary>
-        /// Enum ComplicationEnum for Complication
-        /// </summary>
+
         [EnumMember(Value = "Complication")]
         ComplicationEnum = 2
     }

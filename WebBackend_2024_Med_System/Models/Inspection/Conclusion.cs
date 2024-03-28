@@ -20,26 +20,16 @@ using Newtonsoft.Json;
 
 namespace WebBackend_2024_Med_System.Models.Inspection
 {
-
-    /// <summary>
-    /// Gets or Sets Conclusion
-    /// </summary>
     [JsonConverter(typeof(Newtonsoft.Json.Converters.StringEnumConverter))]
     public enum Conclusion
     {
-        /// <summary>
-        /// Enum DiseaseEnum for Disease
-        /// </summary>
+
         [EnumMember(Value = "Disease")]
         DiseaseEnum = 0,
-        /// <summary>
-        /// Enum RecoveryEnum for Recovery
-        /// </summary>
+
         [EnumMember(Value = "Recovery")]
         RecoveryEnum = 1,
-        /// <summary>
-        /// Enum DeathEnum for Death
-        /// </summary>
+
         [EnumMember(Value = "Death")]
         DeathEnum = 2
     }
