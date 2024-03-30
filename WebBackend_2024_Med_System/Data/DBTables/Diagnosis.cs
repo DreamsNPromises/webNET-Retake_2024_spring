@@ -1,6 +1,7 @@
 ﻿using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 using System.Runtime.Serialization;
+using System.Text.Json.Serialization;
 using System.Xml.Linq;
 using WebBackend_2024_Med_System.Models.Diagnose;
 
@@ -31,6 +32,8 @@ namespace WebBackend_2024_Med_System.Data.DBTables
 
         [DataMember(Name = "description")]
         public string Description { get; set; }
+
+        public Inspection Inspection { get; set; }
 
         [Required]
         [DataMember(Name = "type")]

@@ -6,6 +6,8 @@ using System.Drawing;
 using System.Security.Claims;
 using System.Xml.Linq;
 using WebBackend_2024_Med_System.Data;
+using WebBackend_2024_Med_System.Data.DBTables;
+using WebBackend_2024_Med_System.Models.Consultation;
 using WebBackend_2024_Med_System.Models.Diagnose;
 using WebBackend_2024_Med_System.Models.Doctor;
 using WebBackend_2024_Med_System.Models.Inspection;
@@ -51,7 +53,7 @@ namespace WebBackend_2024_Med_System.Services
 
         public async Task<PatientModel> CreatePatientAsync(PatientCreateModel model)
         {
-            var patient = _mapper.Map<PatientModel>(model);
+            var patient = _mapper.Map<Patient>(model);
             patient.CreateTime = DateTime.UtcNow;
 
             _dbContext.Patients.Add(patient);
@@ -71,7 +73,8 @@ namespace WebBackend_2024_Med_System.Services
             int? size,
             string doctorEmail)
         {
-            IQueryable<PatientModel> query = _dbContext.Patients;
+            IQueryable<Patient> patientQuery = _dbContext.Patients;
+            IQueryable<PatientModel> query = patientQuery.Select(p => _mapper.Map<PatientModel>(p));
 
             // Применяем фильтры
             if (!string.IsNullOrEmpty(name))
@@ -156,34 +159,42 @@ namespace WebBackend_2024_Med_System.Services
             if (patient == null) 
                 return null;
 
-            var inspection = _mapper.Map<InspectionModel>(model);
+            var inspection = _mapper.Map<Inspection>(model);
             inspection.Patient = patient;
             inspection.CreateTime = DateTime.UtcNow;
 
             //Вначале мы передаём код IcdDiagnosisId
-            //Затем по нему заполняются поля в DiagnosisModel
-            var diagnoses = new List<DiagnosisModel>();
+            //Затем по нему заполняются поля в Diagnosis
+            var diagnoses = new List<InspectionDiagnosis>();
 
             foreach (var diagnose in model.Diagnoses)
             {
-                var diagnoseCreateModel = new DiagnosisCreateModel
-                {
-                    //CreateTime = DateTime.UtcNow,
-                    IcdDiagnosisId = diagnose.IcdDiagnosisId,
-                    Description = diagnose.Description,
-                    Type = diagnose.Type
-                };
+                var diagnoseCreateModel = _mapper.Map<DiagnosisCreateModel>(diagnose);
 
-                //Метод по нахождению Code, Name в DiagnosisModel
+                //Тут должен быть метод по нахождению Code, Name в DiagnosisModel
 
-                var diagnoseModel = _mapper.Map<DiagnosisModel>(diagnoseCreateModel);
-                diagnoseModel.CreateTime = DateTime.UtcNow;
+                var diagnoseModel = _mapper.Map<InspectionDiagnosis>(diagnoseCreateModel);
 
                 diagnoses.Add(diagnoseModel);
-                _dbContext.Diagnoses.Add(diagnoseModel);
+                _dbContext.InspectionDiagnoses.Add(diagnoseModel);
             }
 
-            var consultations = new List<DiagnosisModel>();
+            var consultations = new List<Consultation>();
+
+            foreach (var consultation in model.Consultations)
+            {
+                var consultationCreateModel = _mapper.Map<ConsultationCreateModel>(consultation);
+
+                var consultationCommentCreateModel = _mapper.Map<InspectionCommentCreateModel>(consultation.Comment);
+
+                //Возможно эта строчка не нужна
+                //consultationCreateModel.Comment = consultationCommentCreateModel;
+
+                var consultationEntity = _mapper.Map<Consultation>(consultationCreateModel);
+
+                consultations.Add(consultationEntity);
+                _dbContext.Consultations.Add(consultationEntity);
+            }
 
             _dbContext.Inspections.Add(inspection);
             await _dbContext.SaveChangesAsync();
@@ -204,7 +215,7 @@ namespace WebBackend_2024_Med_System.Services
 
             return _mapper.Map<List<InspectionModel>>(inspections);*/
 
-            IQueryable<InspectionModel> query = _dbContext.Inspections;
+            IQueryable<Inspection> query = _dbContext.Inspections;
 
             if (patientId.HasValue)
             {
@@ -237,7 +248,7 @@ namespace WebBackend_2024_Med_System.Services
             return responseModel;
         }
 
-        public async Task<PatientModel> GetPatientCardAsync(Guid id)
+        public async Task<Patient> GetPatientCardAsync(Guid id)
         {
             var patient = await _dbContext.Patients.FindAsync(id);
             if (patient == null) return null;
