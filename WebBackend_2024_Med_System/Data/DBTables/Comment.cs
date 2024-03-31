@@ -12,10 +12,10 @@ namespace WebBackend_2024_Med_System.Data.DBTables
         public Guid Id { get; set; }
 
         [Required]
-        [DatabaseGenerated(DatabaseGeneratedOption.Computed)]
         [DataMember(Name = "createTime")]
         public DateTime CreateTime { get; set; }
 
+        //[DatabaseGenerated(DatabaseGeneratedOption.Computed)]
         [DataMember(Name = "modifiedDate")]
         public DateTime? ModifiedDate { get; set; }
 
@@ -25,15 +25,17 @@ namespace WebBackend_2024_Med_System.Data.DBTables
         public string Content { get; set; }
 
         [Required]
-        [DataMember(Name = "authorId")]
-        public Guid? AuthorId { get; set; }
+        [DataMember(Name = "author")]
+        public Doctor Author { get; set; }
 
         [Required]
-        [MinLength(1)]
-        [DataMember(Name = "author")]
-        public string Author { get; set; }
+        [DataMember(Name = "consultation")]
+        public Consultation Consultation { get; set; }
 
-        [DataMember(Name = "parentId")]
-        public Guid? ParentId { get; set; }
+        [DataMember(Name = "parent")]
+        public Comment? Parent { get; set; }
+
+        [DataMember(Name = "comments")]
+        public List<Comment> ChildComments { get; set; }
     }
 }

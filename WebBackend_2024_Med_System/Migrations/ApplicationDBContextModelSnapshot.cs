@@ -22,26 +22,69 @@ namespace WebBackend_2024_Med_System.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
-            modelBuilder.Entity("IO.Swagger.Models.SpecialityModel", b =>
+            modelBuilder.Entity("WebBackend_2024_Med_System.Data.DBTables.Comment", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("AuthorId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("ConsultationId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Content")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<DateTime>("CreateTime")
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime?>("ModifiedDate")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("ParentId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AuthorId");
+
+                    b.HasIndex("ConsultationId");
+
+                    b.HasIndex("ParentId");
+
+                    b.ToTable("Comments");
+                });
+
+            modelBuilder.Entity("WebBackend_2024_Med_System.Data.DBTables.Consultation", b =>
                 {
                     b.Property<Guid?>("Id")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
-                    b.Property<DateTime?>("CreateTime")
-                        .IsRequired()
+                    b.Property<DateTime>("CreateTime")
+                        .ValueGeneratedOnAddOrUpdate()
                         .HasColumnType("timestamp with time zone");
 
-                    b.Property<string>("Name")
-                        .IsRequired()
-                        .HasColumnType("text");
+                    b.Property<Guid>("InspectionId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("SpecialityId")
+                        .HasColumnType("uuid");
 
                     b.HasKey("Id");
 
-                    b.ToTable("SpecialityModel");
+                    b.HasIndex("InspectionId");
+
+                    b.HasIndex("SpecialityId");
+
+                    b.ToTable("Consultations");
                 });
 
-            modelBuilder.Entity("WebBackend_2024_Med_System.Models.Doctor.DoctorModel", b =>
+            modelBuilder.Entity("WebBackend_2024_Med_System.Data.DBTables.Doctor", b =>
                 {
                     b.Property<Guid?>("Id")
                         .ValueGeneratedOnAdd()
@@ -52,6 +95,7 @@ namespace WebBackend_2024_Med_System.Migrations
 
                     b.Property<DateTime?>("CreateTime")
                         .IsRequired()
+                        .ValueGeneratedOnAdd()
                         .HasColumnType("timestamp with time zone");
 
                     b.Property<string>("Email")
@@ -73,115 +117,19 @@ namespace WebBackend_2024_Med_System.Migrations
                         .IsRequired()
                         .HasColumnType("text");
 
-                    b.HasKey("Id");
-
-                    b.ToTable("Doctors");
-                });
-
-            modelBuilder.Entity("WebBackend_2024_Med_System.Models.Inspection.DiagnosisModel", b =>
-                {
-                    b.Property<Guid?>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("uuid");
-
-                    b.Property<string>("Code")
-                        .IsRequired()
-                        .HasColumnType("text");
-
-                    b.Property<DateTime?>("CreateTime")
-                        .IsRequired()
-                        .HasColumnType("timestamp with time zone");
-
-                    b.Property<string>("Description")
-                        .IsRequired()
-                        .HasColumnType("text");
-
-                    b.Property<Guid?>("InspectionModelId")
-                        .HasColumnType("uuid");
-
-                    b.Property<string>("Name")
-                        .IsRequired()
-                        .HasColumnType("text");
-
-                    b.Property<int>("Type")
-                        .HasColumnType("integer");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("InspectionModelId");
-
-                    b.ToTable("DiagnosisModel");
-                });
-
-            modelBuilder.Entity("WebBackend_2024_Med_System.Models.Inspection.InspectionCommentModel", b =>
-                {
-                    b.Property<Guid?>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("uuid");
-
-                    b.Property<Guid>("AuthorId")
-                        .HasColumnType("uuid");
-
-                    b.Property<string>("Content")
-                        .IsRequired()
-                        .HasColumnType("text");
-
-                    b.Property<DateTime?>("CreateTime")
-                        .IsRequired()
-                        .HasColumnType("timestamp with time zone");
-
-                    b.Property<DateTime?>("ModifyTime")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.Property<Guid?>("ParentId")
-                        .HasColumnType("uuid");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("AuthorId");
-
-                    b.ToTable("InspectionCommentModel");
-                });
-
-            modelBuilder.Entity("WebBackend_2024_Med_System.Models.Inspection.InspectionConsultationModel", b =>
-                {
-                    b.Property<Guid?>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("uuid");
-
-                    b.Property<int?>("CommentsNumber")
-                        .HasColumnType("integer");
-
-                    b.Property<DateTime?>("CreateTime")
-                        .IsRequired()
-                        .HasColumnType("timestamp with time zone");
-
-                    b.Property<Guid?>("InspectionId")
-                        .HasColumnType("uuid");
-
-                    b.Property<Guid?>("InspectionModelId")
-                        .HasColumnType("uuid");
-
-                    b.Property<Guid>("RootCommentId")
-                        .HasColumnType("uuid");
-
                     b.Property<Guid>("SpecialityId")
                         .HasColumnType("uuid");
 
                     b.HasKey("Id");
 
-                    b.HasIndex("InspectionModelId");
-
-                    b.HasIndex("RootCommentId");
-
                     b.HasIndex("SpecialityId");
 
-                    b.ToTable("InspectionConsultationModel");
+                    b.ToTable("Doctors");
                 });
 
-            modelBuilder.Entity("WebBackend_2024_Med_System.Models.Inspection.InspectionModel", b =>
+            modelBuilder.Entity("WebBackend_2024_Med_System.Data.DBTables.Inspection", b =>
                 {
-                    b.Property<Guid?>("Id")
+                    b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
@@ -199,8 +147,8 @@ namespace WebBackend_2024_Med_System.Migrations
                     b.Property<int>("Conclusion")
                         .HasColumnType("integer");
 
-                    b.Property<DateTime?>("CreateTime")
-                        .IsRequired()
+                    b.Property<DateTime>("CreateTime")
+                        .ValueGeneratedOnAddOrUpdate()
                         .HasColumnType("timestamp with time zone");
 
                     b.Property<DateTime?>("Date")
@@ -209,7 +157,7 @@ namespace WebBackend_2024_Med_System.Migrations
                     b.Property<DateTime?>("DeathDate")
                         .HasColumnType("timestamp with time zone");
 
-                    b.Property<Guid?>("DoctorId")
+                    b.Property<Guid>("DoctorId")
                         .HasColumnType("uuid");
 
                     b.Property<DateTime?>("NextVisitDate")
@@ -234,7 +182,38 @@ namespace WebBackend_2024_Med_System.Migrations
                     b.ToTable("Inspections");
                 });
 
-            modelBuilder.Entity("WebBackend_2024_Med_System.Models.Patient.PatientModel", b =>
+            modelBuilder.Entity("WebBackend_2024_Med_System.Data.DBTables.InspectionDiagnosis", b =>
+                {
+                    b.Property<Guid?>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreateTime")
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<Guid>("InspectionId")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("Type")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("icdDiagnosisId")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("InspectionId");
+
+                    b.ToTable("InspectionDiagnoses");
+                });
+
+            modelBuilder.Entity("WebBackend_2024_Med_System.Data.DBTables.Patient", b =>
                 {
                     b.Property<Guid?>("Id")
                         .ValueGeneratedOnAdd()
@@ -243,8 +222,8 @@ namespace WebBackend_2024_Med_System.Migrations
                     b.Property<DateTime?>("Birthday")
                         .HasColumnType("timestamp with time zone");
 
-                    b.Property<DateTime?>("CreateTime")
-                        .IsRequired()
+                    b.Property<DateTime>("CreateTime")
+                        .ValueGeneratedOnAddOrUpdate()
                         .HasColumnType("timestamp with time zone");
 
                     b.Property<int>("Gender")
@@ -259,54 +238,89 @@ namespace WebBackend_2024_Med_System.Migrations
                     b.ToTable("Patients");
                 });
 
-            modelBuilder.Entity("WebBackend_2024_Med_System.Models.Inspection.DiagnosisModel", b =>
+            modelBuilder.Entity("WebBackend_2024_Med_System.Data.DBTables.Speciality", b =>
                 {
-                    b.HasOne("WebBackend_2024_Med_System.Models.Inspection.InspectionModel", null)
-                        .WithMany("Diagnoses")
-                        .HasForeignKey("InspectionModelId");
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreateDate")
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Specialities");
                 });
 
-            modelBuilder.Entity("WebBackend_2024_Med_System.Models.Inspection.InspectionCommentModel", b =>
+            modelBuilder.Entity("WebBackend_2024_Med_System.Data.DBTables.Comment", b =>
                 {
-                    b.HasOne("WebBackend_2024_Med_System.Models.Doctor.DoctorModel", "Author")
+                    b.HasOne("WebBackend_2024_Med_System.Data.DBTables.Doctor", "Author")
                         .WithMany()
                         .HasForeignKey("AuthorId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.Navigation("Author");
-                });
-
-            modelBuilder.Entity("WebBackend_2024_Med_System.Models.Inspection.InspectionConsultationModel", b =>
-                {
-                    b.HasOne("WebBackend_2024_Med_System.Models.Inspection.InspectionModel", null)
-                        .WithMany("Consultations")
-                        .HasForeignKey("InspectionModelId");
-
-                    b.HasOne("WebBackend_2024_Med_System.Models.Inspection.InspectionCommentModel", "RootComment")
-                        .WithMany()
-                        .HasForeignKey("RootCommentId")
+                    b.HasOne("WebBackend_2024_Med_System.Data.DBTables.Consultation", "Consultation")
+                        .WithMany("Comments")
+                        .HasForeignKey("ConsultationId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.HasOne("IO.Swagger.Models.SpecialityModel", "Speciality")
+                    b.HasOne("WebBackend_2024_Med_System.Data.DBTables.Comment", "Parent")
+                        .WithMany("ChildComments")
+                        .HasForeignKey("ParentId");
+
+                    b.Navigation("Author");
+
+                    b.Navigation("Consultation");
+
+                    b.Navigation("Parent");
+                });
+
+            modelBuilder.Entity("WebBackend_2024_Med_System.Data.DBTables.Consultation", b =>
+                {
+                    b.HasOne("WebBackend_2024_Med_System.Data.DBTables.Inspection", "Inspection")
+                        .WithMany("Consultations")
+                        .HasForeignKey("InspectionId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("WebBackend_2024_Med_System.Data.DBTables.Speciality", "Speciality")
                         .WithMany()
                         .HasForeignKey("SpecialityId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.Navigation("RootComment");
+                    b.Navigation("Inspection");
 
                     b.Navigation("Speciality");
                 });
 
-            modelBuilder.Entity("WebBackend_2024_Med_System.Models.Inspection.InspectionModel", b =>
+            modelBuilder.Entity("WebBackend_2024_Med_System.Data.DBTables.Doctor", b =>
                 {
-                    b.HasOne("WebBackend_2024_Med_System.Models.Doctor.DoctorModel", "Doctor")
+                    b.HasOne("WebBackend_2024_Med_System.Data.DBTables.Speciality", "Speciality")
                         .WithMany()
-                        .HasForeignKey("DoctorId");
+                        .HasForeignKey("SpecialityId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
 
-                    b.HasOne("WebBackend_2024_Med_System.Models.Patient.PatientModel", "Patient")
+                    b.Navigation("Speciality");
+                });
+
+            modelBuilder.Entity("WebBackend_2024_Med_System.Data.DBTables.Inspection", b =>
+                {
+                    b.HasOne("WebBackend_2024_Med_System.Data.DBTables.Doctor", "Doctor")
+                        .WithMany()
+                        .HasForeignKey("DoctorId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("WebBackend_2024_Med_System.Data.DBTables.Patient", "Patient")
                         .WithMany("Inspections")
                         .HasForeignKey("PatientId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -317,14 +331,35 @@ namespace WebBackend_2024_Med_System.Migrations
                     b.Navigation("Patient");
                 });
 
-            modelBuilder.Entity("WebBackend_2024_Med_System.Models.Inspection.InspectionModel", b =>
+            modelBuilder.Entity("WebBackend_2024_Med_System.Data.DBTables.InspectionDiagnosis", b =>
+                {
+                    b.HasOne("WebBackend_2024_Med_System.Data.DBTables.Inspection", "Inspection")
+                        .WithMany("Diagnoses")
+                        .HasForeignKey("InspectionId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Inspection");
+                });
+
+            modelBuilder.Entity("WebBackend_2024_Med_System.Data.DBTables.Comment", b =>
+                {
+                    b.Navigation("ChildComments");
+                });
+
+            modelBuilder.Entity("WebBackend_2024_Med_System.Data.DBTables.Consultation", b =>
+                {
+                    b.Navigation("Comments");
+                });
+
+            modelBuilder.Entity("WebBackend_2024_Med_System.Data.DBTables.Inspection", b =>
                 {
                     b.Navigation("Consultations");
 
                     b.Navigation("Diagnoses");
                 });
 
-            modelBuilder.Entity("WebBackend_2024_Med_System.Models.Patient.PatientModel", b =>
+            modelBuilder.Entity("WebBackend_2024_Med_System.Data.DBTables.Patient", b =>
                 {
                     b.Navigation("Inspections");
                 });

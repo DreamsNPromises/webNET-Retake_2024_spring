@@ -1,16 +1,22 @@
 ﻿using AutoMapper;
 using IO.Swagger.Models;
+using Microsoft.AspNetCore.Http.HttpResults;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using System.ComponentModel.Design;
+using System.Security.Authentication;
 using System.Security.Claims;
 using WebBackend_2024_Med_System.Data;
+using WebBackend_2024_Med_System.Data.DBTables;
 using WebBackend_2024_Med_System.Helpers;
 using WebBackend_2024_Med_System.Models.Doctor;
+using WebBackend_2024_Med_System.Models.Exception;
 
 namespace WebBackend_2024_Med_System.Services
 {
     public interface IDoctorService
     {
-        Task<TokenResponse> RegisterDoctorAsync(DoctorRegisterModel model);
+        Task<IActionResult> RegisterDoctorAsync(DoctorRegisterModel model);
         Task<TokenResponse> AuthenticateDoctorAsync(LoginCredentialsModel credentials);
         Task<DoctorModel> GetDoctorByEmailAsync(string doctorId);
     }
@@ -20,12 +26,14 @@ namespace WebBackend_2024_Med_System.Services
         private readonly ApplicationDBContext _dbContext;
         private readonly IMapper _mapper;
         private readonly JwtService _jwtService;
+        private readonly IDictionaryService _dictionaryService;
 
-        public DoctorService(ApplicationDBContext dbContext, IMapper mapper, JwtService jwtService)
+        public DoctorService(ApplicationDBContext dbContext, IMapper mapper, JwtService jwtService, IDictionaryService dictionaryService)
         {
             _dbContext = dbContext;
             _mapper = mapper;
             _jwtService = jwtService;
+            _dictionaryService = dictionaryService;
         }
 
         public async Task<TokenResponse> AuthenticateDoctorAsync(LoginCredentialsModel credentials)
@@ -41,22 +49,35 @@ namespace WebBackend_2024_Med_System.Services
             return token;
         }
 
-        public async Task<TokenResponse> RegisterDoctorAsync(DoctorRegisterModel model)
+        public async Task<IActionResult> RegisterDoctorAsync(DoctorRegisterModel model)
         {
+            //Возможно переделать вывод ошибок в TokenResponse
             if (await _dbContext.Doctors.AnyAsync(d => d.Email == model.Email))
             {
-                return null;
+                throw new InvalidCredentialException("This Email already taken");
             }
 
-            var doctor = _mapper.Map<DoctorModel>(model);
+            if (!_dictionaryService.SpecialityExists(model.SpecialityId))
+            {
+                var notFoundException = new NotFoundException(404, "Invalid speciality ID");
+                return new ObjectResult(notFoundException)
+                {
+                    StatusCode = notFoundException.status
+                };
+            }
+
+            var speciality = await _dbContext.Specialities.FindAsync(model.SpecialityId);
+
+            var doctor = _mapper.Map<Doctor>(model);
             doctor.CreateTime = DateTime.UtcNow;
+            doctor.Speciality = speciality;
 
             _dbContext.Doctors.Add(doctor);
             await _dbContext.SaveChangesAsync();
 
             var token = new TokenResponse(_jwtService.GenerateToken(new LoginCredentialsModel { Email = model.Email }));
 
-            return token;
+            return new OkObjectResult(token);
         }
 
         public async Task<DoctorEditModel> UpdateDoctorProfileAsync(Guid doctorId, DoctorEditModel model)
@@ -84,7 +105,7 @@ namespace WebBackend_2024_Med_System.Services
         {
             var doctor = await _dbContext.Doctors.FirstOrDefaultAsync(d => d.Email == doctorEmail);
 
-            return doctor;
+            return _mapper.Map<DoctorModel>(doctor);
         }
 
         private bool isDoctorExist(string email)

@@ -17,7 +17,7 @@ namespace WebBackend_2024_Med_System.Services
 {
     public interface IPatientService
     {
-        Task<PatientModel> CreatePatientAsync(PatientCreateModel model);
+        Task<Guid> CreatePatientAsync(PatientCreateModel model);
         Task<PatientPagedListModel> GetPatientsAsync(
             string? name,
             List<Conclusion>? conclusions,
@@ -34,7 +34,7 @@ namespace WebBackend_2024_Med_System.Services
             List<Guid?> icdRoots,
             int? page,
             int? size);
-        Task<PatientModel> GetPatientCardAsync(Guid patientId);
+        Task<Patient> GetPatientCardAsync(Guid patientId);
         //Task<List<InspectionModel>> SearchInspectionsAsync(Guid patientId, InspectionSearchCriteriaModel criteria);
     }
 
@@ -51,7 +51,7 @@ namespace WebBackend_2024_Med_System.Services
             _doctorService = doctorService;
         }
 
-        public async Task<PatientModel> CreatePatientAsync(PatientCreateModel model)
+        public async Task<Guid> CreatePatientAsync(PatientCreateModel model)
         {
             var patient = _mapper.Map<Patient>(model);
             patient.CreateTime = DateTime.UtcNow;
@@ -59,7 +59,7 @@ namespace WebBackend_2024_Med_System.Services
             _dbContext.Patients.Add(patient);
             await _dbContext.SaveChangesAsync();
 
-            return _mapper.Map<PatientModel>(patient);
+            return patient.Id;
         }
 
         //TODO сделать фильтрацию при выборе списка пациентов
@@ -161,7 +161,6 @@ namespace WebBackend_2024_Med_System.Services
 
             var inspection = _mapper.Map<Inspection>(model);
             inspection.Patient = patient;
-            inspection.CreateTime = DateTime.UtcNow;
 
             //Вначале мы передаём код IcdDiagnosisId
             //Затем по нему заполняются поля в Diagnosis
@@ -185,7 +184,7 @@ namespace WebBackend_2024_Med_System.Services
             {
                 var consultationCreateModel = _mapper.Map<ConsultationCreateModel>(consultation);
 
-                var consultationCommentCreateModel = _mapper.Map<InspectionCommentCreateModel>(consultation.Comment);
+                //var consultationCommentCreateModel = _mapper.Map<InspectionCommentCreateModel>(consultation.Comment);
 
                 //Возможно эта строчка не нужна
                 //consultationCreateModel.Comment = consultationCommentCreateModel;
@@ -195,6 +194,9 @@ namespace WebBackend_2024_Med_System.Services
                 consultations.Add(consultationEntity);
                 _dbContext.Consultations.Add(consultationEntity);
             }
+
+            inspection.Consultations = consultations;
+            inspection.Diagnoses = diagnoses;
 
             _dbContext.Inspections.Add(inspection);
             await _dbContext.SaveChangesAsync();

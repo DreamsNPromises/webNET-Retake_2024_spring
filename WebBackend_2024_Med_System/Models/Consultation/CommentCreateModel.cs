@@ -20,24 +20,14 @@ using Newtonsoft.Json;
 
 namespace WebBackend_2024_Med_System.Models.Consultation
 {
-    /// <summary>
-    /// 
-    /// </summary>
     [DataContract]
     public partial class CommentCreateModel : IEquatable<CommentCreateModel>
     {
-        /// <summary>
-        /// Gets or Sets Content
-        /// </summary>
-        [Required]
 
+        [Required]
         [StringLength(1000, MinimumLength = 1)]
         [DataMember(Name = "content")]
         public string Content { get; set; }
-
-        /// <summary>
-        /// Gets or Sets ParentId
-        /// </summary>
 
         [DataMember(Name = "parentId")]
         public Guid? ParentId { get; set; }

@@ -12,10 +12,9 @@ namespace WebBackend_2024_Med_System.Data.DBTables
         [Required]
         [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
         [DataMember(Name = "id")]
-        public Guid? Id { get; set; }
+        public Guid Id { get; set; }
 
         [Required]
-        [DatabaseGenerated(DatabaseGeneratedOption.Computed)]
         [DataMember(Name = "createTime")]
         public DateTime? CreateTime { get; set; }
 
@@ -31,7 +30,6 @@ namespace WebBackend_2024_Med_System.Data.DBTables
         [DataMember(Name = "gender")]
         public Gender Gender { get; set; }
 
-        [System.Text.Json.Serialization.JsonIgnore]
-        public List<InspectionModel> Inspections { get; set; }
+        public List<Inspection> Inspections { get; set; }
     }
 }

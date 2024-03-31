@@ -70,6 +70,7 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
 //Connect Services
 builder.Services.AddScoped<IDoctorService, DoctorService>();
 builder.Services.AddScoped<IPatientService, PatientService>();
+builder.Services.AddScoped<IDictionaryService, DictionaryService>();
 
 //AutoMapper
 builder.Services.AddAutoMapper(typeof(AppMappingProfile));

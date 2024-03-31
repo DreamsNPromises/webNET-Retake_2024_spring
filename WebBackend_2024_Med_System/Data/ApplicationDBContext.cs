@@ -14,5 +14,9 @@ namespace WebBackend_2024_Med_System.Data
         public DbSet<Patient> Patients { get; set; }
         public DbSet<Inspection> Inspections { get; set; }
         public DbSet<InspectionDiagnosis> InspectionDiagnoses { get; set; }
+        public DbSet<Consultation> Consultations { get; set; }
+        public DbSet<Comment> Comments { get; set; }
+        //public DbSet<Diagnosis> Diagnoses { get; set; }
+        public DbSet<Speciality> Specialities { get; set; }
     }
 }

@@ -20,7 +20,7 @@ namespace WebBackend_2024_Med_System.Data.DBTables
         public DateTime CreateTime { get; set; }
 
         [DataMember(Name = "inspectionId")]
-        public Guid InspectionId { get; set; }
+        public Inspection Inspection { get; set; }
 
         [DataMember(Name = "speciality")]
         public Speciality Speciality { get; set; }

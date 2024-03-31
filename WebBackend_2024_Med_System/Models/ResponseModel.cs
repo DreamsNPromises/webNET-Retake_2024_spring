@@ -20,22 +20,12 @@ using Newtonsoft.Json;
 
 namespace IO.Swagger.Models
 {
-    /// <summary>
-    /// 
-    /// </summary>
     [DataContract]
     public partial class ResponseModel : IEquatable<ResponseModel>
     { 
-        /// <summary>
-        /// Gets or Sets Status
-        /// </summary>
 
         [DataMember(Name="status")]
         public string Status { get; set; }
-
-        /// <summary>
-        /// Gets or Sets Message
-        /// </summary>
 
         [DataMember(Name="message")]
         public string Message { get; set; }

@@ -19,7 +19,7 @@ namespace WebBackend_2024_Med_System.Data.DBTables
         [Required]
         [DatabaseGenerated(DatabaseGeneratedOption.Computed)]
         [DataMember(Name = "createTime")]
-        public DateTime? CreateTime { get; set; }
+        public DateTime CreateTime { get; set; }
 
         [DataMember(Name = "date")]
         public DateTime? Date { get; set; }
@@ -55,9 +55,9 @@ namespace WebBackend_2024_Med_System.Data.DBTables
         public Doctor Doctor { get; set; }
 
         [DataMember(Name = "diagnoses")]
-        public List<Diagnosis> Diagnoses { get; set; }
+        public List<InspectionDiagnosis> Diagnoses { get; set; }
 
         [DataMember(Name = "consultations")]
-        public List<InspectionConsultation> Consultations { get; set; }
+        public List<Consultation> Consultations { get; set; }
     }
 }

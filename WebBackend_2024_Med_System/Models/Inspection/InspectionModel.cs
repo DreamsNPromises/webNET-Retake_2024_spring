@@ -64,7 +64,7 @@ namespace WebBackend_2024_Med_System.Models.Inspection
         public Guid? PreviousInspectionId { get; set; }
 
         [DataMember(Name = "patient")]
-        public Patient Patient { get; set; }
+        public PatientModel Patient { get; set; }
 
         [DataMember(Name = "doctor")]
         public DoctorModel? Doctor { get; set; }

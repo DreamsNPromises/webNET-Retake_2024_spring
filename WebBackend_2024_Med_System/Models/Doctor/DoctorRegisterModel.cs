@@ -47,11 +47,11 @@ namespace WebBackend_2024_Med_System.Models.Doctor
         public Gender Gender { get; set; }
 
         [DataMember(Name = "phone")]
-        public string Phone { get; set; }
+        public string? Phone { get; set; }
 
         [Required]
         [DataMember(Name = "speciality")]
-        public Guid? Speciality { get; set; }
+        public Guid SpecialityId { get; set; }
 
         /// <summary>
         /// Returns the string presentation of the object
@@ -67,7 +67,7 @@ namespace WebBackend_2024_Med_System.Models.Doctor
             sb.Append("  Birthday: ").Append(Birthday).Append("\n");
             sb.Append("  Gender: ").Append(Gender).Append("\n");
             sb.Append("  Phone: ").Append(Phone).Append("\n");
-            sb.Append("  Speciality: ").Append(Speciality).Append("\n");
+            sb.Append("  Speciality: ").Append(SpecialityId).Append("\n");
             sb.Append("}\n");
             return sb.ToString();
         }
@@ -135,9 +135,9 @@ namespace WebBackend_2024_Med_System.Models.Doctor
                     Phone.Equals(other.Phone)
                 ) &&
                 (
-                    Speciality == other.Speciality ||
-                    Speciality != null &&
-                    Speciality.Equals(other.Speciality)
+                    SpecialityId == other.SpecialityId ||
+                    SpecialityId != null &&
+                    SpecialityId.Equals(other.SpecialityId)
                 );
         }
 
@@ -163,8 +163,8 @@ namespace WebBackend_2024_Med_System.Models.Doctor
                     hashCode = hashCode * 59 + Gender.GetHashCode();
                 if (Phone != null)
                     hashCode = hashCode * 59 + Phone.GetHashCode();
-                if (Speciality != null)
-                    hashCode = hashCode * 59 + Speciality.GetHashCode();
+                if (SpecialityId != null)
+                    hashCode = hashCode * 59 + SpecialityId.GetHashCode();
                 return hashCode;
             }
         }

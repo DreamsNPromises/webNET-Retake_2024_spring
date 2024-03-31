@@ -17,7 +17,7 @@ namespace WebBackend_2024_Med_System.Data.DBTables
         [Required]
         [DatabaseGenerated(DatabaseGeneratedOption.Computed)]
         [DataMember(Name = "createTime")]
-        public DateTime? CreateTime { get; set; }
+        public DateTime CreateTime { get; set; }
 
         //Code - по факту код диагноза в ICD-10 (МКБ-10)
         [Required]

@@ -1,6 +1,7 @@
 ﻿using AutoMapper;
 using System;
 using WebBackend_2024_Med_System.Data.DBTables;
+using WebBackend_2024_Med_System.Models.Consultation;
 using WebBackend_2024_Med_System.Models.Diagnose;
 using WebBackend_2024_Med_System.Models.Doctor;
 using WebBackend_2024_Med_System.Models.Inspection;
@@ -12,10 +13,13 @@ namespace WebBackend_2024_Med_System.Data
     {
         public AppMappingProfile()
         {
-            CreateMap<DoctorRegisterModel, DoctorModel>();
+            CreateMap<DoctorRegisterModel, Doctor>();
+            CreateMap<Doctor, DoctorModel>();
+
+
             CreateMap<DoctorEditModel, DoctorModel>();
 
-            CreateMap<PatientCreateModel, PatientModel>();
+            CreateMap<PatientCreateModel, Patient>();
 
             CreateMap<InspectionCreateModel, InspectionModel>();
 
@@ -23,6 +27,10 @@ namespace WebBackend_2024_Med_System.Data
                 .ForMember(dest => dest.Code, opt => opt.MapFrom(src => src.IcdDiagnosisId));*/
 
             CreateMap<DiagnosisCreateModel, InspectionDiagnosis>();
+
+            CreateMap<DoctorModel, Doctor>();
+            CreateMap<Doctor, DoctorModel>();
+            CreateMap<ConsultationCreateModel, Consultation>();
         }
     }
 }

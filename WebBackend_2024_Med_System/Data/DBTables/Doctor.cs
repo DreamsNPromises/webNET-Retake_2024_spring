@@ -14,7 +14,6 @@ namespace WebBackend_2024_Med_System.Data.DBTables
         public Guid? Id { get; set; }
 
         [Required]
-        [DatabaseGenerated(DatabaseGeneratedOption.Computed)]
         [DataMember(Name = "createTime")]
         public DateTime? CreateTime { get; set; }
 
@@ -43,8 +42,6 @@ namespace WebBackend_2024_Med_System.Data.DBTables
         public string Phone { get; set; }
 
         [Required]
-        public Guid SpecialityId { get; set; }
-
         public Speciality Speciality { get; set; }
     }
 }
