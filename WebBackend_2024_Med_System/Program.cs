@@ -72,12 +72,30 @@ builder.Services.AddScoped<IDoctorService, DoctorService>();
 builder.Services.AddScoped<IPatientService, PatientService>();
 builder.Services.AddScoped<IDictionaryService, DictionaryService>();
 
+builder.Services.AddScoped<IIcdService, IcdService>();
+
 //AutoMapper
 builder.Services.AddAutoMapper(typeof(AppMappingProfile));
 
 //JwtService
 builder.Services.AddScoped<JwtService>();
+
 var app = builder.Build();
+
+using (var scope = app.Services.CreateScope())
+{
+    var services = scope.ServiceProvider;
+    try
+    {
+        var icdService = services.GetRequiredService<IIcdService>();
+        icdService.LoadAndReformatCsv("Models\\IcdDiagnosis\\IcdDiagnoses.json");
+    }
+    catch (Exception ex)
+    {
+        var logger = services.GetRequiredService<ILogger<Program>>();
+        logger.LogError(ex, "An error occurred while initializing data.");
+    }
+}
 
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
