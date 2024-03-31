@@ -17,7 +17,7 @@ using System.Collections.ObjectModel;
 using System.ComponentModel.DataAnnotations;
 using System.Runtime.Serialization;
 using Newtonsoft.Json;
-using WebBackend_2024_Med_System.Models.Patient;
+using WebBackend_2024_Med_System.Models;
 
 namespace IO.Swagger.Models
 {

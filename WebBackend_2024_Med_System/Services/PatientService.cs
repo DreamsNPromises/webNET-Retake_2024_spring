@@ -7,6 +7,7 @@ using System.Security.Claims;
 using System.Xml.Linq;
 using WebBackend_2024_Med_System.Data;
 using WebBackend_2024_Med_System.Data.DBTables;
+using WebBackend_2024_Med_System.Models;
 using WebBackend_2024_Med_System.Models.Consultation;
 using WebBackend_2024_Med_System.Models.Diagnose;
 using WebBackend_2024_Med_System.Models.Doctor;
@@ -186,7 +187,7 @@ namespace WebBackend_2024_Med_System.Services
 
                 //var consultationCommentCreateModel = _mapper.Map<InspectionCommentCreateModel>(consultation.Comment);
 
-                //Возможно эта строчка не нужна
+                //Возможно эта строчка не нужна если он вдруг додумается consultation.Comment взять
                 //consultationCreateModel.Comment = consultationCommentCreateModel;
 
                 var consultationEntity = _mapper.Map<Consultation>(consultationCreateModel);

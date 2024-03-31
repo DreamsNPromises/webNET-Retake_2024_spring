@@ -18,15 +18,27 @@ using IO.Swagger.Attributes;
 using IO.Swagger.Security;
 using Microsoft.AspNetCore.Authorization;
 using IO.Swagger.Models;
+using WebBackend_2024_Med_System.Models.Speciality;
+using static System.Runtime.InteropServices.JavaScript.JSType;
+using System.Security.Claims;
+using WebBackend_2024_Med_System.Models.Inspection;
+using WebBackend_2024_Med_System.Services;
 
 namespace IO.Swagger.Controllers
-{ 
+{
     /// <summary>
     /// 
     /// </summary>
     [ApiController]
     public class DictionaryApiController : ControllerBase
-    { 
+    {
+        private readonly IDictionaryService _dictionaryService;
+
+        public DictionaryApiController(IDictionaryService dictionaryService)
+        {
+            _dictionaryService = dictionaryService;
+        }
+
         /// <summary>
         /// Search for diagnoses in ICD-10 dictionary
         /// </summary>
@@ -103,23 +115,20 @@ namespace IO.Swagger.Controllers
         [SwaggerOperation("ApiDictionarySpecialityGet")]
         [SwaggerResponse(statusCode: 200, type: typeof(SpecialtiesPagedListModel), description: "Specialties paged list retrieved")]
         [SwaggerResponse(statusCode: 500, type: typeof(ResponseModel), description: "InternalServerError")]
-        public virtual IActionResult ApiDictionarySpecialityGet([FromQuery]string name, [FromQuery][Range(1, 2147483647)]int? page, [FromQuery][Range(1, 2147483647)]int? size)
-        { 
-            //TODO: Uncomment the next line to return response 200 or use other options such as return this.NotFound(), return this.BadRequest(..), ...
-            // return StatusCode(200, default(SpecialtiesPagedListModel));
-
-            //TODO: Uncomment the next line to return response 400 or use other options such as return this.NotFound(), return this.BadRequest(..), ...
-            // return StatusCode(400);
-
-            //TODO: Uncomment the next line to return response 500 or use other options such as return this.NotFound(), return this.BadRequest(..), ...
-            // return StatusCode(500, default(ResponseModel));
-            string exampleJson = null;
-            exampleJson = "{\n  \"specialties\" : [ {\n    \"createTime\" : \"2000-01-23T04:56:07.000+00:00\",\n    \"name\" : \"name\",\n    \"id\" : \"046b6c7f-0b8a-43b9-b35d-6489e6daee91\"\n  }, {\n    \"createTime\" : \"2000-01-23T04:56:07.000+00:00\",\n    \"name\" : \"name\",\n    \"id\" : \"046b6c7f-0b8a-43b9-b35d-6489e6daee91\"\n  } ],\n  \"pagination\" : {\n    \"current\" : 1,\n    \"size\" : 0,\n    \"count\" : 6\n  }\n}";
-            
-                        var example = exampleJson != null
-                        ? JsonConvert.DeserializeObject<SpecialtiesPagedListModel>(exampleJson)
-                        : default(SpecialtiesPagedListModel);            //TODO: Change the data returned
-            return new ObjectResult(example);
+        public virtual async Task<IActionResult> ApiDictionarySpecialityGet(
+            [FromQuery]string? name,
+            [FromQuery][Range(1, 2147483647)]int? page,
+            [FromQuery][Range(1, 2147483647)]int? size)
+        {
+            try
+            {
+                var specialtiesPage = await _dictionaryService.GetSpecialitiesList(name, page, size);
+                return Ok(specialtiesPage);
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, new ResponseModel { Status = "error", Message = "Internal Server Error" });
+            }
         }
     }
 }

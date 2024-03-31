@@ -18,7 +18,7 @@ using System.ComponentModel.DataAnnotations;
 using System.Runtime.Serialization;
 using Newtonsoft.Json;
 
-namespace WebBackend_2024_Med_System.Models.Patient
+namespace WebBackend_2024_Med_System.Models
 {
     [DataContract]
     public partial class PageInfoModel : IEquatable<PageInfoModel>

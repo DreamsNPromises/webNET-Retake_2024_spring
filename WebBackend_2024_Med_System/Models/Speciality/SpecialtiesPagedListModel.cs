@@ -17,28 +17,19 @@ using System.Collections.ObjectModel;
 using System.ComponentModel.DataAnnotations;
 using System.Runtime.Serialization;
 using Newtonsoft.Json;
-using WebBackend_2024_Med_System.Models.Patient;
+using WebBackend_2024_Med_System.Models;
+using WebBackend_2024_Med_System.Data.DBTables;
 
-namespace IO.Swagger.Models
+namespace WebBackend_2024_Med_System.Models.Speciality
 {
-    /// <summary>
-    /// 
-    /// </summary>
     [DataContract]
     public partial class SpecialtiesPagedListModel : IEquatable<SpecialtiesPagedListModel>
-    { 
-        /// <summary>
-        /// Gets or Sets Specialties
-        /// </summary>
+    {
 
-        [DataMember(Name="specialties")]
-        public List<SpecialityModel> Specialties { get; set; }
+        [DataMember(Name = "specialties")]
+        public List<WebBackend_2024_Med_System.Data.DBTables.Speciality> Specialties { get; set; }
 
-        /// <summary>
-        /// Gets or Sets Pagination
-        /// </summary>
-
-        [DataMember(Name="pagination")]
+        [DataMember(Name = "pagination")]
         public PageInfoModel Pagination { get; set; }
 
         /// <summary>
@@ -86,12 +77,12 @@ namespace IO.Swagger.Models
             if (ReferenceEquals(null, other)) return false;
             if (ReferenceEquals(this, other)) return true;
 
-            return 
+            return
                 (
                     Specialties == other.Specialties ||
                     Specialties != null &&
                     Specialties.SequenceEqual(other.Specialties)
-                ) && 
+                ) &&
                 (
                     Pagination == other.Pagination ||
                     Pagination != null &&
@@ -109,16 +100,16 @@ namespace IO.Swagger.Models
             {
                 var hashCode = 41;
                 // Suitable nullity checks etc, of course :)
-                    if (Specialties != null)
+                if (Specialties != null)
                     hashCode = hashCode * 59 + Specialties.GetHashCode();
-                    if (Pagination != null)
+                if (Pagination != null)
                     hashCode = hashCode * 59 + Pagination.GetHashCode();
                 return hashCode;
             }
         }
 
         #region Operators
-        #pragma warning disable 1591
+#pragma warning disable 1591
 
         public static bool operator ==(SpecialtiesPagedListModel left, SpecialtiesPagedListModel right)
         {
@@ -130,7 +121,7 @@ namespace IO.Swagger.Models
             return !Equals(left, right);
         }
 
-        #pragma warning restore 1591
+#pragma warning restore 1591
         #endregion Operators
     }
 }

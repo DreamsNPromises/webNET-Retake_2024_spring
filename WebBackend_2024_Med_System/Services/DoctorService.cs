@@ -16,7 +16,7 @@ namespace WebBackend_2024_Med_System.Services
 {
     public interface IDoctorService
     {
-        Task<IActionResult> RegisterDoctorAsync(DoctorRegisterModel model);
+        Task<TokenResponse> RegisterDoctorAsync(DoctorRegisterModel model);
         Task<TokenResponse> AuthenticateDoctorAsync(LoginCredentialsModel credentials);
         Task<DoctorModel> GetDoctorByEmailAsync(string doctorId);
     }
@@ -49,14 +49,14 @@ namespace WebBackend_2024_Med_System.Services
             return token;
         }
 
-        public async Task<IActionResult> RegisterDoctorAsync(DoctorRegisterModel model)
+        public async Task<TokenResponse> RegisterDoctorAsync(DoctorRegisterModel model)
         {
             //Возможно переделать вывод ошибок в TokenResponse
             if (await _dbContext.Doctors.AnyAsync(d => d.Email == model.Email))
             {
                 throw new InvalidCredentialException("This Email already taken");
             }
-
+/*
             if (!_dictionaryService.SpecialityExists(model.SpecialityId))
             {
                 var notFoundException = new NotFoundException(404, "Invalid speciality ID");
@@ -64,7 +64,7 @@ namespace WebBackend_2024_Med_System.Services
                 {
                     StatusCode = notFoundException.status
                 };
-            }
+            }*/
 
             var speciality = await _dbContext.Specialities.FindAsync(model.SpecialityId);
 
@@ -77,7 +77,9 @@ namespace WebBackend_2024_Med_System.Services
 
             var token = new TokenResponse(_jwtService.GenerateToken(new LoginCredentialsModel { Email = model.Email }));
 
-            return new OkObjectResult(token);
+            //return new OkObjectResult(token);
+
+            return token;
         }
 
         public async Task<DoctorEditModel> UpdateDoctorProfileAsync(Guid doctorId, DoctorEditModel model)
