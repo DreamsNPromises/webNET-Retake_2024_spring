@@ -1,9 +1,11 @@
 ﻿using AutoMapper;
+using Microsoft.IdentityModel.Tokens;
 using System;
 using WebBackend_2024_Med_System.Data.DBTables;
 using WebBackend_2024_Med_System.Models.Consultation;
 using WebBackend_2024_Med_System.Models.Diagnose;
 using WebBackend_2024_Med_System.Models.Doctor;
+using WebBackend_2024_Med_System.Models.IcdDiagnosis;
 using WebBackend_2024_Med_System.Models.Inspection;
 using WebBackend_2024_Med_System.Models.Patient;
 
@@ -23,14 +25,27 @@ namespace WebBackend_2024_Med_System.Data
 
             CreateMap<InspectionCreateModel, InspectionModel>();
 
-/*            CreateMap<DiagnosisCreateModel, DiagnosisModel>()
-                .ForMember(dest => dest.Code, opt => opt.MapFrom(src => src.IcdDiagnosisId));*/
+            /*            CreateMap<DiagnosisCreateModel, DiagnosisModel>()
+                            .ForMember(dest => dest.Code, opt => opt.MapFrom(src => src.IcdDiagnosisId));*/
 
             CreateMap<DiagnosisCreateModel, InspectionDiagnosis>();
 
             CreateMap<DoctorModel, Doctor>();
             CreateMap<Doctor, DoctorModel>();
             CreateMap<ConsultationCreateModel, Consultation>();
+
+            CreateMap<Diagnosis, Icd10RecordModel>()
+                .ForMember(dest => dest.Name, opt => opt.MapFrom(src => src.MkbName))
+                .ForMember(dest => dest.Code, opt => opt.MapFrom(src => src.MkbCode));
+
+            CreateMap<IcdDiagnosis, Diagnosis>()
+                .ForMember(dest => dest.Id, opt => opt.MapFrom(src => src.ID))
+                .ForMember(dest => dest.CreateTime, opt => opt.MapFrom(src => DateTime.UtcNow))
+                .ForMember(dest => dest.MkbCode, opt => opt.MapFrom(src => src.MKB_CODE))
+                .ForMember(dest => dest.MkbName, opt => opt.MapFrom(src => src.MKB_NAME))
+                .ForMember(dest => dest.RecCode, opt => opt.MapFrom(src => src.REC_CODE))
+                .ForMember(dest => dest.ParentId, opt => opt.MapFrom(src => src.ID_PARENT));
+
         }
     }
 }

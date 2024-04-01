@@ -1,4 +1,6 @@
-﻿using Microsoft.EntityFrameworkCore;
+﻿using AutoMapper.QueryableExtensions;
+using AutoMapper;
+using Microsoft.EntityFrameworkCore;
 using System;
 using System.Security.Authentication;
 using WebBackend_2024_Med_System.Data;
@@ -7,6 +9,7 @@ using WebBackend_2024_Med_System.Models;
 using WebBackend_2024_Med_System.Models.Patient;
 using WebBackend_2024_Med_System.Models.Speciality;
 using static Microsoft.EntityFrameworkCore.DbLoggerCategory;
+using WebBackend_2024_Med_System.Models.IcdDiagnosis;
 
 namespace WebBackend_2024_Med_System.Services
 {
@@ -14,15 +17,18 @@ namespace WebBackend_2024_Med_System.Services
     {
         bool SpecialityExists(Guid id);
         Task<SpecialtiesPagedListModel> GetSpecialitiesList(string? name, int? page, int? size);
+        Task<List<Icd10RecordModel>> GetRootDiagnoses();
     }
 
     public class DictionaryService : IDictionaryService
     {
+        private readonly IMapper _mapper;
         private readonly ApplicationDBContext _dbContext;
 
-        public DictionaryService(ApplicationDBContext dbContext)
+        public DictionaryService(ApplicationDBContext dbContext, IMapper mapper)
         {
             _dbContext = dbContext;
+            _mapper = mapper;
         }
 
         public async Task<SpecialtiesPagedListModel> GetSpecialitiesList(string? name, int? page, int? size)
@@ -59,6 +65,25 @@ namespace WebBackend_2024_Med_System.Services
             };
 
             return response;
+        }
+
+        public async Task<List<Icd10RecordModel>> GetRootDiagnoses()
+        {
+            var diagnoses = await _dbContext.Diagnoses
+                .Where(d => d.ParentId == null)
+                //С таким маппером приложение отрабатывает ооочень долго (зависает)
+                //Без него тоже
+                //.ProjectTo<Icd10RecordModel>(_mapper.ConfigurationProvider)
+                .Select(diagnosis => new Icd10RecordModel
+                {
+                    Id = diagnosis.Id,
+                    CreateTime = diagnosis.CreateTime,
+                    Name = diagnosis.MkbName,
+                    Code = diagnosis.MkbCode
+                })
+                .ToListAsync();
+
+            return diagnoses;
         }
 
         public bool SpecialityExists(Guid id)

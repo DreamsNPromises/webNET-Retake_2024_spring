@@ -17,41 +17,42 @@ using System.Collections.ObjectModel;
 using System.ComponentModel.DataAnnotations;
 using System.Runtime.Serialization;
 using Newtonsoft.Json;
+using IO.Swagger.Models;
 
-namespace IO.Swagger.Models
+namespace WebBackend_2024_Med_System.Models.IcdDiagnosis
 {
     /// <summary>
     /// 
     /// </summary>
     [DataContract]
     public partial class IcdRootsReportRecordModel : IEquatable<IcdRootsReportRecordModel>
-    { 
+    {
         /// <summary>
         /// Gets or Sets PatientName
         /// </summary>
 
-        [DataMember(Name="patientName")]
+        [DataMember(Name = "patientName")]
         public string PatientName { get; set; }
 
         /// <summary>
         /// Gets or Sets PatientBirthdate
         /// </summary>
 
-        [DataMember(Name="patientBirthdate")]
+        [DataMember(Name = "patientBirthdate")]
         public DateTime? PatientBirthdate { get; set; }
 
         /// <summary>
         /// Gets or Sets Gender
         /// </summary>
 
-        [DataMember(Name="gender")]
+        [DataMember(Name = "gender")]
         public Gender Gender { get; set; }
 
         /// <summary>
         /// Gets or Sets VisitsByRoot
         /// </summary>
 
-        [DataMember(Name="visitsByRoot")]
+        [DataMember(Name = "visitsByRoot")]
         public Dictionary<string, int?> VisitsByRoot { get; set; }
 
         /// <summary>
@@ -101,22 +102,22 @@ namespace IO.Swagger.Models
             if (ReferenceEquals(null, other)) return false;
             if (ReferenceEquals(this, other)) return true;
 
-            return 
+            return
                 (
                     PatientName == other.PatientName ||
                     PatientName != null &&
                     PatientName.Equals(other.PatientName)
-                ) && 
+                ) &&
                 (
                     PatientBirthdate == other.PatientBirthdate ||
                     PatientBirthdate != null &&
                     PatientBirthdate.Equals(other.PatientBirthdate)
-                ) && 
+                ) &&
                 (
                     Gender == other.Gender ||
                     Gender != null &&
                     Gender.Equals(other.Gender)
-                ) && 
+                ) &&
                 (
                     VisitsByRoot == other.VisitsByRoot ||
                     VisitsByRoot != null &&
@@ -134,20 +135,20 @@ namespace IO.Swagger.Models
             {
                 var hashCode = 41;
                 // Suitable nullity checks etc, of course :)
-                    if (PatientName != null)
+                if (PatientName != null)
                     hashCode = hashCode * 59 + PatientName.GetHashCode();
-                    if (PatientBirthdate != null)
+                if (PatientBirthdate != null)
                     hashCode = hashCode * 59 + PatientBirthdate.GetHashCode();
-                    if (Gender != null)
+                if (Gender != null)
                     hashCode = hashCode * 59 + Gender.GetHashCode();
-                    if (VisitsByRoot != null)
+                if (VisitsByRoot != null)
                     hashCode = hashCode * 59 + VisitsByRoot.GetHashCode();
                 return hashCode;
             }
         }
 
         #region Operators
-        #pragma warning disable 1591
+#pragma warning disable 1591
 
         public static bool operator ==(IcdRootsReportRecordModel left, IcdRootsReportRecordModel right)
         {
@@ -159,7 +160,7 @@ namespace IO.Swagger.Models
             return !Equals(left, right);
         }
 
-        #pragma warning restore 1591
+#pragma warning restore 1591
         #endregion Operators
     }
 }

@@ -23,6 +23,8 @@ using static System.Runtime.InteropServices.JavaScript.JSType;
 using System.Security.Claims;
 using WebBackend_2024_Med_System.Models.Inspection;
 using WebBackend_2024_Med_System.Services;
+using Microsoft.EntityFrameworkCore;
+using WebBackend_2024_Med_System.Models.IcdDiagnosis;
 
 namespace IO.Swagger.Controllers
 {
@@ -84,20 +86,19 @@ namespace IO.Swagger.Controllers
         [SwaggerOperation("ApiDictionaryIcd10RootsGet")]
         [SwaggerResponse(statusCode: 200, type: typeof(List<Icd10RecordModel>), description: "Root ICD-10 elements retrieved")]
         [SwaggerResponse(statusCode: 500, type: typeof(ResponseModel), description: "InternalServerError")]
-        public virtual IActionResult ApiDictionaryIcd10RootsGet()
-        { 
-            //TODO: Uncomment the next line to return response 200 or use other options such as return this.NotFound(), return this.BadRequest(..), ...
-            // return StatusCode(200, default(List<Icd10RecordModel>));
+        public virtual async Task<IActionResult> ApiDictionaryIcd10RootsGet()
+        {
+            try
+            {
+                var diagnoses = await _dictionaryService.GetRootDiagnoses();
 
-            //TODO: Uncomment the next line to return response 500 or use other options such as return this.NotFound(), return this.BadRequest(..), ...
-            // return StatusCode(500, default(ResponseModel));
-            string exampleJson = null;
-            exampleJson = "[ {\n  \"code\" : \"code\",\n  \"createTime\" : \"2000-01-23T04:56:07.000+00:00\",\n  \"name\" : \"name\",\n  \"id\" : \"046b6c7f-0b8a-43b9-b35d-6489e6daee91\"\n}, {\n  \"code\" : \"code\",\n  \"createTime\" : \"2000-01-23T04:56:07.000+00:00\",\n  \"name\" : \"name\",\n  \"id\" : \"046b6c7f-0b8a-43b9-b35d-6489e6daee91\"\n} ]";
-            
-                        var example = exampleJson != null
-                        ? JsonConvert.DeserializeObject<List<Icd10RecordModel>>(exampleJson)
-                        : default(List<Icd10RecordModel>);            //TODO: Change the data returned
-            return new ObjectResult(example);
+                return Ok(diagnoses);
+            }
+            catch (Exception ex)
+            {
+                // Обработка ошибки и возврат InternalServerError
+                return StatusCode(500, new ResponseModel { Status = "error", Message = "Internal Server Error" });
+            }
         }
 
         /// <summary>

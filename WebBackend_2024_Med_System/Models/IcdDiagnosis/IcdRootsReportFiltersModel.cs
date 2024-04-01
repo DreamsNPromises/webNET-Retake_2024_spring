@@ -18,33 +18,33 @@ using System.ComponentModel.DataAnnotations;
 using System.Runtime.Serialization;
 using Newtonsoft.Json;
 
-namespace IO.Swagger.Models
+namespace WebBackend_2024_Med_System.Models.IcdDiagnosis
 {
     /// <summary>
     /// 
     /// </summary>
     [DataContract]
     public partial class IcdRootsReportFiltersModel : IEquatable<IcdRootsReportFiltersModel>
-    { 
+    {
         /// <summary>
         /// Gets or Sets Start
         /// </summary>
 
-        [DataMember(Name="start")]
+        [DataMember(Name = "start")]
         public DateTime? Start { get; set; }
 
         /// <summary>
         /// Gets or Sets End
         /// </summary>
 
-        [DataMember(Name="end")]
+        [DataMember(Name = "end")]
         public DateTime? End { get; set; }
 
         /// <summary>
         /// Gets or Sets IcdRoots
         /// </summary>
 
-        [DataMember(Name="icdRoots")]
+        [DataMember(Name = "icdRoots")]
         public List<string> IcdRoots { get; set; }
 
         /// <summary>
@@ -93,17 +93,17 @@ namespace IO.Swagger.Models
             if (ReferenceEquals(null, other)) return false;
             if (ReferenceEquals(this, other)) return true;
 
-            return 
+            return
                 (
                     Start == other.Start ||
                     Start != null &&
                     Start.Equals(other.Start)
-                ) && 
+                ) &&
                 (
                     End == other.End ||
                     End != null &&
                     End.Equals(other.End)
-                ) && 
+                ) &&
                 (
                     IcdRoots == other.IcdRoots ||
                     IcdRoots != null &&
@@ -121,18 +121,18 @@ namespace IO.Swagger.Models
             {
                 var hashCode = 41;
                 // Suitable nullity checks etc, of course :)
-                    if (Start != null)
+                if (Start != null)
                     hashCode = hashCode * 59 + Start.GetHashCode();
-                    if (End != null)
+                if (End != null)
                     hashCode = hashCode * 59 + End.GetHashCode();
-                    if (IcdRoots != null)
+                if (IcdRoots != null)
                     hashCode = hashCode * 59 + IcdRoots.GetHashCode();
                 return hashCode;
             }
         }
 
         #region Operators
-        #pragma warning disable 1591
+#pragma warning disable 1591
 
         public static bool operator ==(IcdRootsReportFiltersModel left, IcdRootsReportFiltersModel right)
         {
@@ -144,7 +144,7 @@ namespace IO.Swagger.Models
             return !Equals(left, right);
         }
 
-        #pragma warning restore 1591
+#pragma warning restore 1591
         #endregion Operators
     }
 }

@@ -39,7 +39,6 @@ namespace WebBackend_2024_Med_System.Migrations
                         .HasColumnType("text");
 
                     b.Property<DateTime>("CreateTime")
-                        .ValueGeneratedOnAddOrUpdate()
                         .HasColumnType("timestamp with time zone");
 
                     b.Property<DateTime?>("ModifiedDate")
@@ -84,6 +83,44 @@ namespace WebBackend_2024_Med_System.Migrations
                     b.ToTable("Consultations");
                 });
 
+            modelBuilder.Entity("WebBackend_2024_Med_System.Data.DBTables.Diagnosis", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Actual")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<DateTime>("CreateTime")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("MkbCode")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("MkbName")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<int?>("ParentId")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("RecCode")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("RootCode")
+                        .HasColumnType("text");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Diagnoses");
+                });
+
             modelBuilder.Entity("WebBackend_2024_Med_System.Data.DBTables.Doctor", b =>
                 {
                     b.Property<Guid?>("Id")
@@ -95,7 +132,6 @@ namespace WebBackend_2024_Med_System.Migrations
 
                     b.Property<DateTime?>("CreateTime")
                         .IsRequired()
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("timestamp with time zone");
 
                     b.Property<string>("Email")
@@ -215,15 +251,15 @@ namespace WebBackend_2024_Med_System.Migrations
 
             modelBuilder.Entity("WebBackend_2024_Med_System.Data.DBTables.Patient", b =>
                 {
-                    b.Property<Guid?>("Id")
+                    b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
                     b.Property<DateTime?>("Birthday")
                         .HasColumnType("timestamp with time zone");
 
-                    b.Property<DateTime>("CreateTime")
-                        .ValueGeneratedOnAddOrUpdate()
+                    b.Property<DateTime?>("CreateTime")
+                        .IsRequired()
                         .HasColumnType("timestamp with time zone");
 
                     b.Property<int>("Gender")

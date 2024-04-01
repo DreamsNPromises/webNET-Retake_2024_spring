@@ -17,35 +17,27 @@ using System.Collections.ObjectModel;
 using System.ComponentModel.DataAnnotations;
 using System.Runtime.Serialization;
 using Newtonsoft.Json;
+using System.Numerics;
 
-namespace IO.Swagger.Models
+namespace WebBackend_2024_Med_System.Models.IcdDiagnosis
 {
-    /// <summary>
-    /// 
-    /// </summary>
     [DataContract]
-    public partial class IcdRootsReportModel : IEquatable<IcdRootsReportModel>
-    { 
-        /// <summary>
-        /// Gets or Sets Filters
-        /// </summary>
+    public partial class Icd10RecordModel : IEquatable<Icd10RecordModel>
+    {
 
-        [DataMember(Name="filters")]
-        public IcdRootsReportFiltersModel Filters { get; set; }
+        [Required]
+        [DataMember(Name = "id")]
+        public int Id { get; set; }
 
-        /// <summary>
-        /// Gets or Sets Records
-        /// </summary>
+        [Required]
+        [DataMember(Name = "createTime")]
+        public DateTime? CreateTime { get; set; }
 
-        [DataMember(Name="records")]
-        public List<IcdRootsReportRecordModel> Records { get; set; }
+        [DataMember(Name = "code")]
+        public string Code { get; set; }
 
-        /// <summary>
-        /// Gets or Sets SummaryByRoot
-        /// </summary>
-
-        [DataMember(Name="summaryByRoot")]
-        public Dictionary<string, int?> SummaryByRoot { get; set; }
+        [DataMember(Name = "name")]
+        public string Name { get; set; }
 
         /// <summary>
         /// Returns the string presentation of the object
@@ -54,10 +46,11 @@ namespace IO.Swagger.Models
         public override string ToString()
         {
             var sb = new StringBuilder();
-            sb.Append("class IcdRootsReportModel {\n");
-            sb.Append("  Filters: ").Append(Filters).Append("\n");
-            sb.Append("  Records: ").Append(Records).Append("\n");
-            sb.Append("  SummaryByRoot: ").Append(SummaryByRoot).Append("\n");
+            sb.Append("class Icd10RecordModel {\n");
+            sb.Append("  Id: ").Append(Id).Append("\n");
+            sb.Append("  CreateTime: ").Append(CreateTime).Append("\n");
+            sb.Append("  Code: ").Append(Code).Append("\n");
+            sb.Append("  Name: ").Append(Name).Append("\n");
             sb.Append("}\n");
             return sb.ToString();
         }
@@ -80,34 +73,39 @@ namespace IO.Swagger.Models
         {
             if (ReferenceEquals(null, obj)) return false;
             if (ReferenceEquals(this, obj)) return true;
-            return obj.GetType() == GetType() && Equals((IcdRootsReportModel)obj);
+            return obj.GetType() == GetType() && Equals((Icd10RecordModel)obj);
         }
 
         /// <summary>
-        /// Returns true if IcdRootsReportModel instances are equal
+        /// Returns true if Icd10RecordModel instances are equal
         /// </summary>
-        /// <param name="other">Instance of IcdRootsReportModel to be compared</param>
+        /// <param name="other">Instance of Icd10RecordModel to be compared</param>
         /// <returns>Boolean</returns>
-        public bool Equals(IcdRootsReportModel other)
+        public bool Equals(Icd10RecordModel other)
         {
             if (ReferenceEquals(null, other)) return false;
             if (ReferenceEquals(this, other)) return true;
 
-            return 
+            return
                 (
-                    Filters == other.Filters ||
-                    Filters != null &&
-                    Filters.Equals(other.Filters)
-                ) && 
+                    Id == other.Id ||
+                    Id != null &&
+                    Id.Equals(other.Id)
+                ) &&
                 (
-                    Records == other.Records ||
-                    Records != null &&
-                    Records.SequenceEqual(other.Records)
-                ) && 
+                    CreateTime == other.CreateTime ||
+                    CreateTime != null &&
+                    CreateTime.Equals(other.CreateTime)
+                ) &&
                 (
-                    SummaryByRoot == other.SummaryByRoot ||
-                    SummaryByRoot != null &&
-                    SummaryByRoot.SequenceEqual(other.SummaryByRoot)
+                    Code == other.Code ||
+                    Code != null &&
+                    Code.Equals(other.Code)
+                ) &&
+                (
+                    Name == other.Name ||
+                    Name != null &&
+                    Name.Equals(other.Name)
                 );
         }
 
@@ -121,30 +119,32 @@ namespace IO.Swagger.Models
             {
                 var hashCode = 41;
                 // Suitable nullity checks etc, of course :)
-                    if (Filters != null)
-                    hashCode = hashCode * 59 + Filters.GetHashCode();
-                    if (Records != null)
-                    hashCode = hashCode * 59 + Records.GetHashCode();
-                    if (SummaryByRoot != null)
-                    hashCode = hashCode * 59 + SummaryByRoot.GetHashCode();
+                if (Id != null)
+                    hashCode = hashCode * 59 + Id.GetHashCode();
+                if (CreateTime != null)
+                    hashCode = hashCode * 59 + CreateTime.GetHashCode();
+                if (Code != null)
+                    hashCode = hashCode * 59 + Code.GetHashCode();
+                if (Name != null)
+                    hashCode = hashCode * 59 + Name.GetHashCode();
                 return hashCode;
             }
         }
 
         #region Operators
-        #pragma warning disable 1591
+#pragma warning disable 1591
 
-        public static bool operator ==(IcdRootsReportModel left, IcdRootsReportModel right)
+        public static bool operator ==(Icd10RecordModel left, Icd10RecordModel right)
         {
             return Equals(left, right);
         }
 
-        public static bool operator !=(IcdRootsReportModel left, IcdRootsReportModel right)
+        public static bool operator !=(Icd10RecordModel left, Icd10RecordModel right)
         {
             return !Equals(left, right);
         }
 
-        #pragma warning restore 1591
+#pragma warning restore 1591
         #endregion Operators
     }
 }

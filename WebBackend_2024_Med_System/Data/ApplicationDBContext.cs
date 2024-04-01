@@ -16,7 +16,14 @@ namespace WebBackend_2024_Med_System.Data
         public DbSet<InspectionDiagnosis> InspectionDiagnoses { get; set; }
         public DbSet<Consultation> Consultations { get; set; }
         public DbSet<Comment> Comments { get; set; }
-        //public DbSet<Diagnosis> Diagnoses { get; set; }
+        public DbSet<Diagnosis> Diagnoses { get; set; }
         public DbSet<Speciality> Specialities { get; set; }
+
+/*        protected override void OnModelCreating(ModelBuilder modelBuilder)
+        {
+            modelBuilder.Entity<Diagnosis>().HasIndex(x => x.Id);
+
+            base.OnModelCreating(modelBuilder);
+        }*/
     }
 }

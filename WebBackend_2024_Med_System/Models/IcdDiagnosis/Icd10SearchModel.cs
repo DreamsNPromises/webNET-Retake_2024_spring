@@ -17,28 +17,27 @@ using System.Collections.ObjectModel;
 using System.ComponentModel.DataAnnotations;
 using System.Runtime.Serialization;
 using Newtonsoft.Json;
-using WebBackend_2024_Med_System.Models;
 
-namespace IO.Swagger.Models
+namespace WebBackend_2024_Med_System.Models.IcdDiagnosis
 {
     /// <summary>
     /// 
     /// </summary>
     [DataContract]
     public partial class Icd10SearchModel : IEquatable<Icd10SearchModel>
-    { 
+    {
         /// <summary>
         /// Gets or Sets Records
         /// </summary>
 
-        [DataMember(Name="records")]
+        [DataMember(Name = "records")]
         public List<Icd10RecordModel> Records { get; set; }
 
         /// <summary>
         /// Gets or Sets Pagination
         /// </summary>
 
-        [DataMember(Name="pagination")]
+        [DataMember(Name = "pagination")]
         public PageInfoModel Pagination { get; set; }
 
         /// <summary>
@@ -86,12 +85,12 @@ namespace IO.Swagger.Models
             if (ReferenceEquals(null, other)) return false;
             if (ReferenceEquals(this, other)) return true;
 
-            return 
+            return
                 (
                     Records == other.Records ||
                     Records != null &&
                     Records.SequenceEqual(other.Records)
-                ) && 
+                ) &&
                 (
                     Pagination == other.Pagination ||
                     Pagination != null &&
@@ -109,16 +108,16 @@ namespace IO.Swagger.Models
             {
                 var hashCode = 41;
                 // Suitable nullity checks etc, of course :)
-                    if (Records != null)
+                if (Records != null)
                     hashCode = hashCode * 59 + Records.GetHashCode();
-                    if (Pagination != null)
+                if (Pagination != null)
                     hashCode = hashCode * 59 + Pagination.GetHashCode();
                 return hashCode;
             }
         }
 
         #region Operators
-        #pragma warning disable 1591
+#pragma warning disable 1591
 
         public static bool operator ==(Icd10SearchModel left, Icd10SearchModel right)
         {
@@ -130,7 +129,7 @@ namespace IO.Swagger.Models
             return !Equals(left, right);
         }
 
-        #pragma warning restore 1591
+#pragma warning restore 1591
         #endregion Operators
     }
 }

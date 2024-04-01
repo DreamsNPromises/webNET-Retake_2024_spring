@@ -1,5 +1,8 @@
-﻿using Newtonsoft.Json;
+﻿using AutoMapper;
+using Microsoft.EntityFrameworkCore;
+using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
+using WebBackend_2024_Med_System.Data;
 using WebBackend_2024_Med_System.Data.DBTables;
 using WebBackend_2024_Med_System.Models.IcdDiagnosis;
 
@@ -13,15 +16,23 @@ namespace WebBackend_2024_Med_System.Services
 
     public class IcdService : IIcdService
     {
+        private readonly ApplicationDBContext _dbContext;
+        private readonly IMapper _mapper;
+
+        public IcdService(ApplicationDBContext dbContext, IMapper mapper)
+        {
+            _dbContext = dbContext;
+            _mapper = mapper;
+        }
+
         public void LoadAndReformatCsv(string filename)
         {
             List<IcdDiagnosis> lines = ReadDiagnosesFromFile(filename);
 
-            Console.WriteLine(JsonConvert.SerializeObject(lines.First()));
-            Console.WriteLine(lines.Last().ToString());
+            //Console.WriteLine(JsonConvert.SerializeObject(lines.First()));
         }
 
-        public static List<IcdDiagnosis> ReadDiagnosesFromFile(string filePath)
+        public List<IcdDiagnosis> ReadDiagnosesFromFile(string filePath)
         {
             List<IcdDiagnosis> diagnoses = new List<IcdDiagnosis>();
 
@@ -34,6 +45,20 @@ namespace WebBackend_2024_Med_System.Services
                     var records = jsonObject["records"];
 
                     diagnoses = JsonConvert.DeserializeObject<List<IcdDiagnosis>>(records.ToString());
+
+                    if (diagnoses.Count != _dbContext.Diagnoses.Count())
+                    {
+                        foreach (var diagnosis in diagnoses)
+                        {
+                            if (!_dbContext.Diagnoses.Any(d => d.MkbCode == diagnosis.MKB_CODE))
+                            {
+                                var diagnosisEntity = _mapper.Map<Diagnosis>(diagnosis);
+
+                                _dbContext.Diagnoses.Add(diagnosisEntity);
+                            }
+                        }
+                        _dbContext.SaveChanges();
+                    }
                 }
                 else
                 {
