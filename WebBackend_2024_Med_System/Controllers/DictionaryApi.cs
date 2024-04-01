@@ -56,23 +56,22 @@ namespace IO.Swagger.Controllers
         [SwaggerOperation("ApiDictionaryIcd10Get")]
         [SwaggerResponse(statusCode: 200, type: typeof(Icd10SearchModel), description: "Searching result extracted")]
         [SwaggerResponse(statusCode: 500, type: typeof(ResponseModel), description: "InternalServerError")]
-        public virtual IActionResult ApiDictionaryIcd10Get([FromQuery]string request, [FromQuery][Range(1, 2147483647)]int? page, [FromQuery][Range(1, 2147483647)]int? size)
-        { 
-            //TODO: Uncomment the next line to return response 200 or use other options such as return this.NotFound(), return this.BadRequest(..), ...
-            // return StatusCode(200, default(Icd10SearchModel));
+        public virtual async Task<IActionResult> ApiDictionaryIcd10Get(
+            [FromQuery]string? request, 
+            [FromQuery][Range(1, 2147483647)]int? page, 
+            [FromQuery][Range(1, 2147483647)]int? size)
+        {
+            try
+            {
+                var diagnoses = await _dictionaryService.GetDiagnosesList(request, page, size);
 
-            //TODO: Uncomment the next line to return response 400 or use other options such as return this.NotFound(), return this.BadRequest(..), ...
-            // return StatusCode(400);
-
-            //TODO: Uncomment the next line to return response 500 or use other options such as return this.NotFound(), return this.BadRequest(..), ...
-            // return StatusCode(500, default(ResponseModel));
-            string exampleJson = null;
-            exampleJson = "{\n  \"pagination\" : {\n    \"current\" : 1,\n    \"size\" : 0,\n    \"count\" : 6\n  },\n  \"records\" : [ {\n    \"code\" : \"code\",\n    \"createTime\" : \"2000-01-23T04:56:07.000+00:00\",\n    \"name\" : \"name\",\n    \"id\" : \"046b6c7f-0b8a-43b9-b35d-6489e6daee91\"\n  }, {\n    \"code\" : \"code\",\n    \"createTime\" : \"2000-01-23T04:56:07.000+00:00\",\n    \"name\" : \"name\",\n    \"id\" : \"046b6c7f-0b8a-43b9-b35d-6489e6daee91\"\n  } ]\n}";
-            
-                        var example = exampleJson != null
-                        ? JsonConvert.DeserializeObject<Icd10SearchModel>(exampleJson)
-                        : default(Icd10SearchModel);            //TODO: Change the data returned
-            return new ObjectResult(example);
+                return Ok(diagnoses);
+            }
+            catch (Exception ex)
+            {
+                // Обработка ошибки и возврат InternalServerError
+                return StatusCode(500, new ResponseModel { Status = "error", Message = "Internal Server Error" });
+            }
         }
 
         /// <summary>
@@ -90,9 +89,9 @@ namespace IO.Swagger.Controllers
         {
             try
             {
-                var diagnoses = await _dictionaryService.GetRootDiagnoses();
+                var diagnosesRoot = await _dictionaryService.GetRootDiagnoses();
 
-                return Ok(diagnoses);
+                return Ok(diagnosesRoot);
             }
             catch (Exception ex)
             {

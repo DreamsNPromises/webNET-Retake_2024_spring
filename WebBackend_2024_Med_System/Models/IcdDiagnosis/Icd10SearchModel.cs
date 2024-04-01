@@ -20,22 +20,12 @@ using Newtonsoft.Json;
 
 namespace WebBackend_2024_Med_System.Models.IcdDiagnosis
 {
-    /// <summary>
-    /// 
-    /// </summary>
     [DataContract]
     public partial class Icd10SearchModel : IEquatable<Icd10SearchModel>
     {
-        /// <summary>
-        /// Gets or Sets Records
-        /// </summary>
 
         [DataMember(Name = "records")]
         public List<Icd10RecordModel> Records { get; set; }
-
-        /// <summary>
-        /// Gets or Sets Pagination
-        /// </summary>
 
         [DataMember(Name = "pagination")]
         public PageInfoModel Pagination { get; set; }

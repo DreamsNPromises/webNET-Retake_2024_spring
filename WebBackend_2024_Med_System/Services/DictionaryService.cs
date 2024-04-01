@@ -10,6 +10,7 @@ using WebBackend_2024_Med_System.Models.Patient;
 using WebBackend_2024_Med_System.Models.Speciality;
 using static Microsoft.EntityFrameworkCore.DbLoggerCategory;
 using WebBackend_2024_Med_System.Models.IcdDiagnosis;
+using System.Xml.Linq;
 
 namespace WebBackend_2024_Med_System.Services
 {
@@ -18,6 +19,7 @@ namespace WebBackend_2024_Med_System.Services
         bool SpecialityExists(Guid id);
         Task<SpecialtiesPagedListModel> GetSpecialitiesList(string? name, int? page, int? size);
         Task<List<Icd10RecordModel>> GetRootDiagnoses();
+        Task<Icd10SearchModel> GetDiagnosesList(string? request, int? page, int? size);
     }
 
     public class DictionaryService : IDictionaryService
@@ -86,7 +88,43 @@ namespace WebBackend_2024_Med_System.Services
             return diagnoses;
         }
 
-        public bool SpecialityExists(Guid id)
+        public async Task<Icd10SearchModel> GetDiagnosesList(string? request, int? page, int? size)
+        {
+            IQueryable<Diagnosis> query = _dbContext.Diagnoses;
+
+            if (!string.IsNullOrEmpty(request))
+            {
+                query = query.Where(d => d.MkbName.ToLower().Contains(request.ToLower()) || d.MkbCode.ToLower().Contains(request.ToLower()));
+            }
+
+            if (page.HasValue && size.HasValue)
+            {
+                query = query.Skip((page.Value - 1) * size.Value).Take(size.Value);
+            }
+
+            var records = await query.ToListAsync();
+
+            var recordsCount = await query.CountAsync();
+
+            var mappedRecords = _mapper.Map<List<Icd10RecordModel>>(records);
+
+            PageInfoModel pagination = new PageInfoModel
+            {
+                Size = size ?? recordsCount,
+                Count = recordsCount,
+                Current = page ?? 1
+            };
+
+            Icd10SearchModel response = new Icd10SearchModel
+            {
+                Records = mappedRecords,
+                Pagination = pagination
+            };
+
+            return response;
+        }
+
+            public bool SpecialityExists(Guid id)
         {
             return _dbContext.Specialities.FirstOrDefault(s => s.Id == id) != null;
         }

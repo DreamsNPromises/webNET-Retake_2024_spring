@@ -46,6 +46,11 @@ namespace WebBackend_2024_Med_System.Data
                 .ForMember(dest => dest.RecCode, opt => opt.MapFrom(src => src.REC_CODE))
                 .ForMember(dest => dest.ParentId, opt => opt.MapFrom(src => src.ID_PARENT));
 
+            CreateMap<Diagnosis, Icd10RecordModel>()
+            .ForMember(dest => dest.Id, opt => opt.MapFrom(src => src.Id))
+            .ForMember(dest => dest.CreateTime, opt => opt.MapFrom(src => src.CreateTime))
+            .ForMember(dest => dest.Code, opt => opt.MapFrom(src => src.MkbCode))
+            .ForMember(dest => dest.Name, opt => opt.MapFrom(src => src.MkbName));
         }
     }
 }
