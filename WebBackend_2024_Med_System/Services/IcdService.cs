@@ -28,8 +28,6 @@ namespace WebBackend_2024_Med_System.Services
         public void LoadAndReformatCsv(string filename)
         {
             List<IcdDiagnosis> lines = ReadDiagnosesFromFile(filename);
-
-            //Console.WriteLine(JsonConvert.SerializeObject(lines.First()));
         }
 
         public List<IcdDiagnosis> ReadDiagnosesFromFile(string filePath)

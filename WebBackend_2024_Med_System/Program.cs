@@ -73,6 +73,7 @@ builder.Services.AddScoped<IPatientService, PatientService>();
 builder.Services.AddScoped<IDictionaryService, DictionaryService>();
 
 builder.Services.AddScoped<IIcdService, IcdService>();
+builder.Services.AddScoped<ISpecialityService, SpecialityService>();
 
 //AutoMapper
 builder.Services.AddAutoMapper(typeof(AppMappingProfile));
@@ -89,6 +90,9 @@ using (var scope = app.Services.CreateScope())
     {
         var icdService = services.GetRequiredService<IIcdService>();
         icdService.LoadAndReformatCsv("Models\\IcdDiagnosis\\IcdDiagnoses.json");
+
+        var specialityService = services.GetRequiredService<ISpecialityService>();
+        await specialityService.LoadSpecialities();
     }
     catch (Exception ex)
     {

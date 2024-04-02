@@ -18,8 +18,20 @@ namespace WebBackend_2024_Med_System.Data.DBTables
         public string Name { get; set; }
 
         [Required]
-        [DatabaseGenerated(DatabaseGeneratedOption.Computed)]
         [DataMember(Name = "createTime")]
         public DateTime CreateDate { get; set; }
+
+        // Пустой конструктор без параметров для EF Core,
+        // Чтобы он мог создавать объекты, при получении их из БД
+        public Speciality()
+        {
+            CreateDate = DateTime.UtcNow;
+        }
+
+        public Speciality(string specialityName) 
+        {
+            Name = specialityName;
+            CreateDate = DateTime.UtcNow;
+        }
     }
 }

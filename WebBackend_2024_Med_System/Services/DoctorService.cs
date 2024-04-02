@@ -107,6 +107,11 @@ namespace WebBackend_2024_Med_System.Services
         {
             var doctor = await _dbContext.Doctors.FirstOrDefaultAsync(d => d.Email == doctorEmail);
 
+            if(doctor == null)
+            {
+                return null;
+            }
+
             return _mapper.Map<DoctorModel>(doctor);
         }
 

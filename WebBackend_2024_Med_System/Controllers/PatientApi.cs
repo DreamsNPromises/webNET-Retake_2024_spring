@@ -23,6 +23,7 @@ using WebBackend_2024_Med_System.Services;
 using System.Security.Claims;
 using Microsoft.EntityFrameworkCore;
 using WebBackend_2024_Med_System.Models.Inspection;
+using Microsoft.IdentityModel.Tokens;
 
 namespace IO.Swagger.Controllers
 {
@@ -98,7 +99,12 @@ namespace IO.Swagger.Controllers
 
             try
             {
-                var doctorEmail = HttpContext.User.FindFirst(ClaimTypes.Email)?.Value;
+                string doctorEmail = null;
+/*
+                if (!ClaimTypes.Email.IsNullOrEmpty())
+                {
+                    doctorEmail = HttpContext.User.FindFirst(ClaimTypes.Email)?.Value;
+                }*/
 
                 var patientsPage = await _patientService.GetPatientsAsync(name, conclusions, sorting, scheduledVisits, onlyMine, page, size, doctorEmail);
                 return Ok(patientsPage);

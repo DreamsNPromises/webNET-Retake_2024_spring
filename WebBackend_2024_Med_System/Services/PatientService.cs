@@ -101,6 +101,7 @@ namespace WebBackend_2024_Med_System.Services
             }
 
             var doctor = await _doctorService.GetDoctorByEmailAsync(doctorEmail);
+
             if (onlyMine.HasValue && onlyMine.Value && doctor != null)
             {
                 query = query.Where(p => p.Inspections.Any(i => i.Doctor.Id == doctor.Id));
