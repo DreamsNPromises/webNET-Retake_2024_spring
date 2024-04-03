@@ -13,7 +13,7 @@ namespace WebBackend_2024_Med_System.Services
 {
     public interface IInspectionService
     {
-        Task<Inspection> GetInspectionAsync(Guid id);
+        Task<InspectionModel> GetInspectionAsync(Guid id);
     }
 
     public class InspectionService : IInspectionService
