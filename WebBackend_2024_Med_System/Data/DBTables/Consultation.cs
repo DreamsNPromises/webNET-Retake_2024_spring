@@ -15,9 +15,8 @@ namespace WebBackend_2024_Med_System.Data.DBTables
         public Guid? Id { get; set; }
 
         [Required]
-        [DatabaseGenerated(DatabaseGeneratedOption.Computed)]
         [DataMember(Name = "createTime")]
-        public DateTime CreateTime { get; set; }
+        public DateTime? CreateTime { get; set; }
 
         [DataMember(Name = "inspectionId")]
         public Inspection Inspection { get; set; }

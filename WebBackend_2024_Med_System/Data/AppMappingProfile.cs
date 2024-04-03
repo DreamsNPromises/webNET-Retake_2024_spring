@@ -22,13 +22,14 @@ namespace WebBackend_2024_Med_System.Data
             CreateMap<DoctorEditModel, DoctorModel>();
 
             CreateMap<PatientCreateModel, Patient>();
+            CreateMap<Patient, PatientModel>();
 
             CreateMap<InspectionCreateModel, InspectionModel>();
+            CreateMap<InspectionCreateModel, Inspection>()
+                .ForMember(dest => dest.Diagnoses, opt => opt.MapFrom(src => src.Diagnoses));
 
             /*            CreateMap<DiagnosisCreateModel, DiagnosisModel>()
                             .ForMember(dest => dest.Code, opt => opt.MapFrom(src => src.IcdDiagnosisId));*/
-
-            CreateMap<DiagnosisCreateModel, InspectionDiagnosis>();
 
             CreateMap<DoctorModel, Doctor>();
             CreateMap<Doctor, DoctorModel>();
@@ -47,10 +48,15 @@ namespace WebBackend_2024_Med_System.Data
                 .ForMember(dest => dest.ParentId, opt => opt.MapFrom(src => src.ID_PARENT));
 
             CreateMap<Diagnosis, Icd10RecordModel>()
-            .ForMember(dest => dest.Id, opt => opt.MapFrom(src => src.Id))
-            .ForMember(dest => dest.CreateTime, opt => opt.MapFrom(src => src.CreateTime))
-            .ForMember(dest => dest.Code, opt => opt.MapFrom(src => src.MkbCode))
-            .ForMember(dest => dest.Name, opt => opt.MapFrom(src => src.MkbName));
+                .ForMember(dest => dest.Id, opt => opt.MapFrom(src => src.Id))
+                .ForMember(dest => dest.CreateTime, opt => opt.MapFrom(src => src.CreateTime))
+                .ForMember(dest => dest.Code, opt => opt.MapFrom(src => src.MkbCode))
+                .ForMember(dest => dest.Name, opt => opt.MapFrom(src => src.MkbName));
+
+            CreateMap<DiagnosisCreateModel, InspectionDiagnosis>()
+                .ForMember(dest => dest.IcdDiagnosisId, opt => opt.MapFrom(src => src.IcdDiagnosisId))
+                .ForMember(dest => dest.Description, opt => opt.MapFrom(src => src.Description))
+                .ForMember(dest => dest.Type, opt => opt.MapFrom(src => src.Type));
         }
     }
 }

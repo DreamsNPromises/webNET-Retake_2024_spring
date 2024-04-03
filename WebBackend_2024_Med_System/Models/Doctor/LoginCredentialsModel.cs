@@ -20,25 +20,15 @@ using Newtonsoft.Json;
 
 namespace WebBackend_2024_Med_System.Models.Doctor
 {
-    /// <summary>
-    /// 
-    /// </summary>
     [DataContract]
     public partial class LoginCredentialsModel : IEquatable<LoginCredentialsModel>
     {
-        /// <summary>
-        /// Gets or Sets Email
-        /// </summary>
-        [Required]
 
+        [Required]
         [DataMember(Name = "email")]
         public string Email { get; set; }
 
-        /// <summary>
-        /// Gets or Sets Password
-        /// </summary>
         [Required]
-
         [MinLength(1)]
         [DataMember(Name = "password")]
         public string Password { get; set; }

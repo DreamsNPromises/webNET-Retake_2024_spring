@@ -5,6 +5,7 @@ using Microsoft.EntityFrameworkCore;
 using System.Drawing;
 using System.Security.Claims;
 using System.Xml.Linq;
+using System.Linq;
 using WebBackend_2024_Med_System.Data;
 using WebBackend_2024_Med_System.Data.DBTables;
 using WebBackend_2024_Med_System.Models;
@@ -28,7 +29,7 @@ namespace WebBackend_2024_Med_System.Services
             int? page,
             int? size,
             string doctorEmail);
-        Task<Guid?> CreateInspectionAsync(Guid? patientId, InspectionCreateModel model);
+        Task<Guid?> CreateInspectionAsync(Guid? patientId, InspectionCreateModel model, string doctorEmail);
         Task<InspectionPagedListModel> GetInspectionsAsync(
             Guid? patientId,
             bool? grouped,
@@ -74,8 +75,7 @@ namespace WebBackend_2024_Med_System.Services
             int? size,
             string doctorEmail)
         {
-            IQueryable<Patient> patientQuery = _dbContext.Patients;
-            IQueryable<PatientModel> query = patientQuery.Select(p => _mapper.Map<PatientModel>(p));
+            IQueryable<Patient> query = _dbContext.Patients;
 
             // Применяем фильтры
             if (!string.IsNullOrEmpty(name))
@@ -134,9 +134,11 @@ namespace WebBackend_2024_Med_System.Services
                 query = query.Skip((page.Value - 1) * size.Value).Take(size.Value);
             }
 
-            var patients = await query.ToListAsync();
+            IQueryable<PatientModel> patientQuery = query.Select(p => _mapper.Map<PatientModel>(p));
 
-            var patientsCount = await query.CountAsync();
+            var patients = await patientQuery.ToListAsync();
+
+            var patientsCount = await patientQuery.CountAsync();
 
             PageInfoModel pagination = new PageInfoModel
             {
@@ -154,56 +156,93 @@ namespace WebBackend_2024_Med_System.Services
             return response;
         }
 
-        public async Task<Guid?> CreateInspectionAsync(Guid? patientId, InspectionCreateModel model)
+        public async Task<Guid?> CreateInspectionAsync(Guid? patientId, InspectionCreateModel model, string doctorEmail)
         {
-            var patient = await _dbContext.Patients.FindAsync(patientId);
-
-            if (patient == null) 
-                return null;
-
-            var inspection = _mapper.Map<Inspection>(model);
-            inspection.Patient = patient;
-
-            //Вначале мы передаём код IcdDiagnosisId
-            //Затем по нему заполняются поля в Diagnosis
-            var diagnoses = new List<InspectionDiagnosis>();
-
-            foreach (var diagnose in model.Diagnoses)
+            try
             {
-                var diagnoseCreateModel = _mapper.Map<DiagnosisCreateModel>(diagnose);
+                var patient = await _dbContext.Patients.FindAsync(patientId);
 
-                //Тут должен быть метод по нахождению Code, Name в DiagnosisModel
+                if (patient == null)
+                    return null;
 
-                var diagnoseModel = _mapper.Map<InspectionDiagnosis>(diagnoseCreateModel);
+                var inspection = _mapper.Map<Inspection>(model);
+                inspection.Patient = patient;
 
-                diagnoses.Add(diagnoseModel);
-                _dbContext.InspectionDiagnoses.Add(diagnoseModel);
+                var doctor = await _doctorService.GetDoctorByEmailAsync("user@example.com");
+                inspection.Doctor = doctor;
+
+                //Вначале мы передаём код IcdDiagnosisId
+                //Затем по нему заполняются поля в Diagnosis
+                var diagnoses = new List<InspectionDiagnosis>();
+
+                foreach (var diagnose in model.Diagnoses)
+                {
+                    var diagnoseCreateModel = _mapper.Map<DiagnosisCreateModel>(diagnose);
+
+                    //Тут должен быть метод по нахождению Code, Name в DiagnosisModel
+                    //Или не нужен
+
+                    var diagnoseEntity = _mapper.Map<InspectionDiagnosis>(diagnoseCreateModel);
+                    diagnoseEntity.Inspection = inspection;
+                    diagnoseEntity.CreateTime = DateTime.UtcNow;
+
+                    diagnoses.Add(diagnoseEntity);
+                    _dbContext.InspectionDiagnoses.Add(diagnoseEntity);
+                }
+
+                var consultations = new List<Consultation>();
+
+                foreach (var consultation in model.Consultations)
+                {
+                    var consultationCreateModel = _mapper.Map<ConsultationCreateModel>(consultation);
+
+                    //var consultationCommentCreateModel = _mapper.Map<InspectionCommentCreateModel>(consultation.Comment);
+
+                    //Возможно эта строчка не нужна если он вдруг додумается consultation.Comment взять
+                    //consultationCreateModel.Comment = consultationCommentCreateModel;
+
+                    var speciality = await _dbContext.Specialities.FindAsync(consultationCreateModel.SpecialityId);
+
+                    var consultationEntity = _mapper.Map<Consultation>(consultationCreateModel);
+                    consultationEntity.Inspection = inspection;
+                    consultationEntity.CreateTime = DateTime.UtcNow;
+                    consultationEntity.Speciality = speciality;
+
+                    Console.WriteLine("COMMENT CONTENT: " + consultation.Comment.Content);
+
+                    _dbContext.Consultations.Add(consultationEntity);
+
+                    var comment = new Comment
+                    {
+                        Content = consultation.Comment.Content,
+                        CreateTime = DateTime.UtcNow,
+                        //Author = // укажите экземпляр автора комментария,
+                        Consultation = consultationEntity
+                    };
+
+                    _dbContext.Comments.Add(comment);
+
+                    consultationEntity.Comments.Add(comment);
+
+                    consultations.Add(consultationEntity);
+                    _dbContext.Consultations.Add(consultationEntity);
+                }
+
+                inspection.Consultations = consultations;
+                inspection.Diagnoses = diagnoses;
+                inspection.CreateTime = DateTime.UtcNow;
+
+                _dbContext.Inspections.Add(inspection);
+                await _dbContext.SaveChangesAsync();
+
+                return inspection.Id;
             }
-
-            var consultations = new List<Consultation>();
-
-            foreach (var consultation in model.Consultations)
+            catch (Exception ex)
             {
-                var consultationCreateModel = _mapper.Map<ConsultationCreateModel>(consultation);
-
-                //var consultationCommentCreateModel = _mapper.Map<InspectionCommentCreateModel>(consultation.Comment);
-
-                //Возможно эта строчка не нужна если он вдруг додумается consultation.Comment взять
-                //consultationCreateModel.Comment = consultationCommentCreateModel;
-
-                var consultationEntity = _mapper.Map<Consultation>(consultationCreateModel);
-
-                consultations.Add(consultationEntity);
-                _dbContext.Consultations.Add(consultationEntity);
+                // Здесь можно добавить логирование исключения
+                Console.WriteLine($"An error occurred: {ex.Message}");
+                throw; // Повторное возбуждение исключения для передачи его вызывающему коду
             }
-
-            inspection.Consultations = consultations;
-            inspection.Diagnoses = diagnoses;
-
-            _dbContext.Inspections.Add(inspection);
-            await _dbContext.SaveChangesAsync();
-
-            return inspection.Id;
         }
 
         public async Task<InspectionPagedListModel> GetInspectionsAsync(
@@ -255,6 +294,7 @@ namespace WebBackend_2024_Med_System.Services
         public async Task<Patient> GetPatientCardAsync(Guid id)
         {
             var patient = await _dbContext.Patients.FindAsync(id);
+            
             if (patient == null) return null;
 
             return patient;

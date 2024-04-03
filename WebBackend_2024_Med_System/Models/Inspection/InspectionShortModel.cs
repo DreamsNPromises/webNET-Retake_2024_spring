@@ -21,41 +21,23 @@ using WebBackend_2024_Med_System.Models.Diagnose;
 
 namespace WebBackend_2024_Med_System.Models.Inspection
 {
-    /// <summary>
-    /// 
-    /// </summary>
     [DataContract]
     public partial class InspectionShortModel : IEquatable<InspectionShortModel>
     {
-        /// <summary>
-        /// Gets or Sets Id
-        /// </summary>
-        [Required]
 
+        [Required]
         [DataMember(Name = "id")]
         public Guid? Id { get; set; }
 
-        /// <summary>
-        /// Gets or Sets CreateTime
-        /// </summary>
         [Required]
-
         [DataMember(Name = "createTime")]
         public DateTime? CreateTime { get; set; }
 
-        /// <summary>
-        /// Gets or Sets Date
-        /// </summary>
         [Required]
-
         [DataMember(Name = "date")]
         public DateTime? Date { get; set; }
 
-        /// <summary>
-        /// Gets or Sets Diagnosis
-        /// </summary>
         [Required]
-
         [DataMember(Name = "diagnosis")]
         public DiagnosisModel Diagnosis { get; set; }
 

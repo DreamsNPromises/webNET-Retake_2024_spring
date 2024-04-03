@@ -28,7 +28,7 @@ namespace WebBackend_2024_Med_System.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
-                    b.Property<Guid>("AuthorId")
+                    b.Property<Guid?>("AuthorId")
                         .HasColumnType("uuid");
 
                     b.Property<Guid>("ConsultationId")
@@ -64,8 +64,8 @@ namespace WebBackend_2024_Med_System.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
-                    b.Property<DateTime>("CreateTime")
-                        .ValueGeneratedOnAddOrUpdate()
+                    b.Property<DateTime?>("CreateTime")
+                        .IsRequired()
                         .HasColumnType("timestamp with time zone");
 
                     b.Property<Guid>("InspectionId")
@@ -183,8 +183,8 @@ namespace WebBackend_2024_Med_System.Migrations
                     b.Property<int>("Conclusion")
                         .HasColumnType("integer");
 
-                    b.Property<DateTime>("CreateTime")
-                        .ValueGeneratedOnAddOrUpdate()
+                    b.Property<DateTime?>("CreateTime")
+                        .IsRequired()
                         .HasColumnType("timestamp with time zone");
 
                     b.Property<DateTime?>("Date")
@@ -225,10 +225,13 @@ namespace WebBackend_2024_Med_System.Migrations
                         .HasColumnType("uuid");
 
                     b.Property<DateTime>("CreateTime")
-                        .ValueGeneratedOnAddOrUpdate()
                         .HasColumnType("timestamp with time zone");
 
                     b.Property<string>("Description")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("IcdDiagnosisId")
                         .IsRequired()
                         .HasColumnType("text");
 
@@ -237,10 +240,6 @@ namespace WebBackend_2024_Med_System.Migrations
 
                     b.Property<int>("Type")
                         .HasColumnType("integer");
-
-                    b.Property<string>("icdDiagnosisId")
-                        .IsRequired()
-                        .HasColumnType("text");
 
                     b.HasKey("Id");
 
@@ -281,7 +280,6 @@ namespace WebBackend_2024_Med_System.Migrations
                         .HasColumnType("uuid");
 
                     b.Property<DateTime>("CreateDate")
-                        .ValueGeneratedOnAddOrUpdate()
                         .HasColumnType("timestamp with time zone");
 
                     b.Property<string>("Name")
@@ -297,9 +295,7 @@ namespace WebBackend_2024_Med_System.Migrations
                 {
                     b.HasOne("WebBackend_2024_Med_System.Data.DBTables.Doctor", "Author")
                         .WithMany()
-                        .HasForeignKey("AuthorId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                        .HasForeignKey("AuthorId");
 
                     b.HasOne("WebBackend_2024_Med_System.Data.DBTables.Consultation", "Consultation")
                         .WithMany("Comments")

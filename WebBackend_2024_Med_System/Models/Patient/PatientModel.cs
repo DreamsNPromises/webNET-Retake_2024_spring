@@ -49,9 +49,6 @@ namespace WebBackend_2024_Med_System.Models.Patient
         [DataMember(Name = "gender")]
         public Gender Gender { get; set; }
 
-        [System.Text.Json.Serialization.JsonIgnore]
-        public List<InspectionModel> Inspections { get; set; }
-
         /// <summary>
         /// Returns the string presentation of the object
         /// </summary>

@@ -14,7 +14,6 @@ namespace WebBackend_2024_Med_System.Data.DBTables
         public Guid? Id { get; set; }
 
         [Required]
-        [DatabaseGenerated(DatabaseGeneratedOption.Computed)]
         [DataMember(Name = "createTime")]
         public DateTime CreateTime { get; set; }
 
@@ -22,7 +21,7 @@ namespace WebBackend_2024_Med_System.Data.DBTables
         [Required]
         [MinLength(1)]
         [DataMember(Name = "code")]
-        public string icdDiagnosisId { get; set; }
+        public string IcdDiagnosisId { get; set; }
 
         [DataMember(Name = "description")]
         public string Description { get; set; }

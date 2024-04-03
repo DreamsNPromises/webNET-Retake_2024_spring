@@ -18,7 +18,7 @@ namespace WebBackend_2024_Med_System.Services
     {
         Task<TokenResponse> RegisterDoctorAsync(DoctorRegisterModel model);
         Task<TokenResponse> AuthenticateDoctorAsync(LoginCredentialsModel credentials);
-        Task<DoctorModel> GetDoctorByEmailAsync(string doctorId);
+        Task<Doctor> GetDoctorByEmailAsync(string doctorId);
     }
 
     public class DoctorService : IDoctorService
@@ -103,7 +103,7 @@ namespace WebBackend_2024_Med_System.Services
             return updatedDoctorResponse;
         }
 
-        public async Task<DoctorModel> GetDoctorByEmailAsync(string doctorEmail)
+        public async Task<Doctor> GetDoctorByEmailAsync(string doctorEmail)
         {
             var doctor = await _dbContext.Doctors.FirstOrDefaultAsync(d => d.Email == doctorEmail);
 
@@ -112,7 +112,7 @@ namespace WebBackend_2024_Med_System.Services
                 return null;
             }
 
-            return _mapper.Map<DoctorModel>(doctor);
+            return _mapper.Map<Doctor>(doctor);
         }
 
         private bool isDoctorExist(string email)

@@ -24,9 +24,9 @@ namespace WebBackend_2024_Med_System.Data.DBTables
         [DataMember(Name = "content")]
         public string Content { get; set; }
 
-        [Required]
+        //[Required] Изменить потом на обязательное
         [DataMember(Name = "author")]
-        public Doctor Author { get; set; }
+        public Doctor? Author { get; set; }
 
         [Required]
         [DataMember(Name = "consultation")]

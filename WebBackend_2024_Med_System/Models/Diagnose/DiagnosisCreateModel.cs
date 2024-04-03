@@ -32,7 +32,7 @@ namespace WebBackend_2024_Med_System.Models.Diagnose
         //Вон оно чё, Михалыч
         [Required]
         [DataMember(Name = "icdDiagnosisId")]
-        public Guid? IcdDiagnosisId { get; set; }
+        public int? IcdDiagnosisId { get; set; }
 
         [MaxLength(5000)]
         [DataMember(Name = "description")]

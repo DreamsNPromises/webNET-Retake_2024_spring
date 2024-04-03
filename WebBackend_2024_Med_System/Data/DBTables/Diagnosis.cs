@@ -13,6 +13,7 @@ namespace WebBackend_2024_Med_System.Data.DBTables
         //Я не смог нормально сделать тип
         //Я сюда вставлял - int, short, Int32, BigInter
         //А он всё равно преобразует это в uuid в БД и пишет ошибку при update-database
+        //Помогло удаление всех миграция и снапшота))
         [Key]
         [Required]
         [DatabaseGenerated(DatabaseGeneratedOption.Identity)]

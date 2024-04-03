@@ -86,25 +86,25 @@ namespace IO.Swagger.Controllers
         [SwaggerOperation("ApiPatientGet")]
         [SwaggerResponse(statusCode: 200, type: typeof(PatientPagedListModel), description: "Patients paged list retrieved")]
         [SwaggerResponse(statusCode: 500, type: typeof(ResponseModel), description: "InternalServerError")]
-        public virtual async Task<IActionResult> ApiPatientGet([FromQuery] 
+        public virtual async Task<IActionResult> ApiPatientGet([FromQuery]
             [MaxLength(255)]string? name,
-            [FromQuery]List<Conclusion>? conclusions,
-            [FromQuery]PatientSorting sorting,
-            [FromQuery]bool? scheduledVisits,
-            [FromQuery]bool? onlyMine,
-            [FromQuery][Range(1, 2147483647)]int? page,
-            [FromQuery][Range(1, 2147483647)]int? size)
+            [FromQuery] List<Conclusion>? conclusions,
+            [FromQuery] PatientSorting sorting,
+            [FromQuery] bool? scheduledVisits,
+            [FromQuery] bool? onlyMine,
+            [FromQuery][Range(1, 2147483647)] int? page,
+            [FromQuery][Range(1, 2147483647)] int? size)
         {
             //TODO: обработать 
 
             try
             {
                 string doctorEmail = null;
-/*
-                if (!ClaimTypes.Email.IsNullOrEmpty())
-                {
-                    doctorEmail = HttpContext.User.FindFirst(ClaimTypes.Email)?.Value;
-                }*/
+                /*
+                                if (!ClaimTypes.Email.IsNullOrEmpty())
+                                {
+                                    doctorEmail = HttpContext.User.FindFirst(ClaimTypes.Email)?.Value;
+                                }*/
 
                 var patientsPage = await _patientService.GetPatientsAsync(name, conclusions, sorting, scheduledVisits, onlyMine, page, size, doctorEmail);
                 return Ok(patientsPage);
@@ -131,11 +131,18 @@ namespace IO.Swagger.Controllers
         [SwaggerOperation("ApiPatientIdInspectionsPost")]
         [SwaggerResponse(statusCode: 200, type: typeof(Guid?), description: "Success")]
         [SwaggerResponse(statusCode: 500, type: typeof(ResponseModel), description: "InternalServerError")]
-        public virtual async Task<IActionResult> ApiPatientIdInspectionsPost([FromRoute][Required]Guid? id, [FromBody]InspectionCreateModel body)
+        public virtual async Task<IActionResult> ApiPatientIdInspectionsPost([FromRoute][Required] Guid? id, [FromBody] InspectionCreateModel body)
         {
             try
             {
-                var newInspectionId = await _patientService.CreateInspectionAsync(id, body);
+                string doctorEmail = null;
+
+                if (!ClaimTypes.Email.IsNullOrEmpty())
+                {
+                    doctorEmail = HttpContext.User.FindFirst(ClaimTypes.Email)?.Value;
+                }
+
+                var newInspectionId = await _patientService.CreateInspectionAsync(id, body, doctorEmail);
                 return Ok(newInspectionId);
             }
             catch (ArgumentException ex)
@@ -164,16 +171,16 @@ namespace IO.Swagger.Controllers
         /// <response code="500">InternalServerError</response>
         [HttpGet]
         [Route("/api/patient/{id}/inspections")]
-        [Authorize(AuthenticationSchemes = BearerAuthenticationHandler.SchemeName)]
+        //[Authorize(AuthenticationSchemes = BearerAuthenticationHandler.SchemeName)]
         [ValidateModelState]
         [SwaggerOperation("ApiPatientIdInspectionsGet")]
         [SwaggerResponse(statusCode: 200, type: typeof(InspectionPagedListModel), description: "Patients inspections list retrieved")]
         [SwaggerResponse(statusCode: 500, type: typeof(ResponseModel), description: "InternalServerError")]
         public virtual async Task<IActionResult> ApiPatientIdInspectionsGet(
-            [FromRoute][Required] Guid? id, 
-            [FromQuery] bool? grouped, 
-            [FromQuery] List<Guid?> icdRoots, 
-            [FromQuery][Range(1, 2147483647)] int? page, 
+            [FromRoute][Required] Guid? id,
+            [FromQuery] bool? grouped,
+            [FromQuery] List<Guid?> icdRoots,
+            [FromQuery][Range(1, 2147483647)] int? page,
             [FromQuery][Range(1, 2147483647)] int? size)
         {
             try
@@ -199,16 +206,16 @@ namespace IO.Swagger.Controllers
         /// <response code="500">InternalServerError</response>
         [HttpGet]
         [Route("/api/patient/{id}")]
-        [Authorize(AuthenticationSchemes = BearerAuthenticationHandler.SchemeName)]
+        //[Authorize(AuthenticationSchemes = BearerAuthenticationHandler.SchemeName)]
         [ValidateModelState]
         [SwaggerOperation("ApiPatientIdGet")]
         [SwaggerResponse(statusCode: 200, type: typeof(PatientModel), description: "Success")]
         [SwaggerResponse(statusCode: 500, type: typeof(ResponseModel), description: "InternalServerError")]
-        public virtual IActionResult ApiPatientIdGet([FromRoute][Required] Guid id)
+        public virtual async Task<IActionResult> ApiPatientIdGet([FromRoute][Required] Guid id)
         {
             try
             {
-                var patient = _patientService.GetPatientCardAsync(id);
+                var patient = await _patientService.GetPatientCardAsync(id);
 
                 if (patient == null)
                 {
@@ -234,13 +241,13 @@ namespace IO.Swagger.Controllers
         /// <response code="500">InternalServerError</response>
         [HttpGet]
         [Route("/api/patient/{id}/inspections/search")]
-        [Authorize(AuthenticationSchemes = BearerAuthenticationHandler.SchemeName)]
+        //[Authorize(AuthenticationSchemes = BearerAuthenticationHandler.SchemeName)]
         [ValidateModelState]
         [SwaggerOperation("ApiPatientIdInspectionsSearchGet")]
         [SwaggerResponse(statusCode: 200, type: typeof(List<InspectionShortModel>), description: "Patients inspections list retrieved")]
         [SwaggerResponse(statusCode: 500, type: typeof(ResponseModel), description: "InternalServerError")]
-        public virtual IActionResult ApiPatientIdInspectionsSearchGet([FromRoute][Required]Guid? id, [FromQuery] [MaxLength(255)]string request)
-        { 
+        public virtual IActionResult ApiPatientIdInspectionsSearchGet([FromRoute][Required] Guid? id, [FromQuery][MaxLength(255)] string request)
+        {
             //TODO: Uncomment the next line to return response 200 or use other options such as return this.NotFound(), return this.BadRequest(..), ...
             // return StatusCode(200, default(List<InspectionShortModel>));
 
@@ -254,10 +261,10 @@ namespace IO.Swagger.Controllers
             // return StatusCode(500, default(ResponseModel));
             string exampleJson = null;
             exampleJson = "[ {\n  \"date\" : \"2000-01-23T04:56:07.000+00:00\",\n  \"createTime\" : \"2000-01-23T04:56:07.000+00:00\",\n  \"diagnosis\" : {\n    \"code\" : \"code\",\n    \"createTime\" : \"2000-01-23T04:56:07.000+00:00\",\n    \"name\" : \"name\",\n    \"description\" : \"description\",\n    \"id\" : \"046b6c7f-0b8a-43b9-b35d-6489e6daee91\",\n    \"type\" : \"Main\"\n  },\n  \"id\" : \"046b6c7f-0b8a-43b9-b35d-6489e6daee91\"\n}, {\n  \"date\" : \"2000-01-23T04:56:07.000+00:00\",\n  \"createTime\" : \"2000-01-23T04:56:07.000+00:00\",\n  \"diagnosis\" : {\n    \"code\" : \"code\",\n    \"createTime\" : \"2000-01-23T04:56:07.000+00:00\",\n    \"name\" : \"name\",\n    \"description\" : \"description\",\n    \"id\" : \"046b6c7f-0b8a-43b9-b35d-6489e6daee91\",\n    \"type\" : \"Main\"\n  },\n  \"id\" : \"046b6c7f-0b8a-43b9-b35d-6489e6daee91\"\n} ]";
-            
-                        var example = exampleJson != null
-                        ? JsonConvert.DeserializeObject<List<InspectionShortModel>>(exampleJson)
-                        : default(List<InspectionShortModel>);            //TODO: Change the data returned
+
+            var example = exampleJson != null
+            ? JsonConvert.DeserializeObject<List<InspectionShortModel>>(exampleJson)
+            : default(List<InspectionShortModel>);            //TODO: Change the data returned
             return new ObjectResult(example);
         }
     }
