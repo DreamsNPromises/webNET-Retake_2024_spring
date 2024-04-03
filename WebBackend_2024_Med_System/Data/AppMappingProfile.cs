@@ -34,6 +34,12 @@ namespace WebBackend_2024_Med_System.Data
             CreateMap<DoctorModel, Doctor>();
             CreateMap<Doctor, DoctorModel>();
             CreateMap<ConsultationCreateModel, Consultation>();
+            CreateMap<Consultation, ConsultationModel>()
+                .ForMember(dest => dest.InspectionId, opt => opt.MapFrom(src => src.Inspection.Id));
+
+            CreateMap<ConsultationModel, Consultation>()
+                .ForMember(dest => dest.Inspection.Id, opt => opt.MapFrom(src => src.InspectionId));
+
 
             CreateMap<Diagnosis, Icd10RecordModel>()
                 .ForMember(dest => dest.Name, opt => opt.MapFrom(src => src.MkbName))

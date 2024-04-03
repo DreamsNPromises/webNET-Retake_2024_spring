@@ -21,52 +21,26 @@ using WebBackend_2024_Med_System.Models.Speciality;
 
 namespace WebBackend_2024_Med_System.Models.Inspection
 {
-    /// <summary>
-    /// 
-    /// </summary>
     [DataContract]
     public partial class InspectionConsultationModel : IEquatable<InspectionConsultationModel>
     {
-        /// <summary>
-        /// Gets or Sets Id
-        /// </summary>
-        [Required]
 
+        [Required]
         [DataMember(Name = "id")]
         public Guid? Id { get; set; }
 
-        /// <summary>
-        /// Gets or Sets CreateTime
-        /// </summary>
         [Required]
-
         [DataMember(Name = "createTime")]
         public DateTime? CreateTime { get; set; }
-
-        /// <summary>
-        /// Gets or Sets InspectionId
-        /// </summary>
 
         [DataMember(Name = "inspectionId")]
         public Guid? InspectionId { get; set; }
 
-        /// <summary>
-        /// Gets or Sets Speciality
-        /// </summary>
-
         [DataMember(Name = "speciality")]
         public SpecialityModel Speciality { get; set; }
 
-        /// <summary>
-        /// Gets or Sets RootComment
-        /// </summary>
-
         [DataMember(Name = "rootComment")]
         public InspectionCommentModel RootComment { get; set; }
-
-        /// <summary>
-        /// Gets or Sets CommentsNumber
-        /// </summary>
 
         [DataMember(Name = "commentsNumber")]
         public int? CommentsNumber { get; set; }

@@ -71,6 +71,8 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
 builder.Services.AddScoped<IDoctorService, DoctorService>();
 builder.Services.AddScoped<IPatientService, PatientService>();
 builder.Services.AddScoped<IDictionaryService, DictionaryService>();
+builder.Services.AddScoped<IInspectionService, InspectionService>();
+
 
 builder.Services.AddScoped<IIcdService, IcdService>();
 builder.Services.AddScoped<ISpecialityService, SpecialityService>();

@@ -19,6 +19,11 @@ using IO.Swagger.Security;
 using Microsoft.AspNetCore.Authorization;
 using IO.Swagger.Models;
 using WebBackend_2024_Med_System.Models.Inspection;
+using Microsoft.AspNetCore.Mvc.RazorPages;
+using static System.Runtime.InteropServices.JavaScript.JSType;
+using System.Drawing;
+using System.Xml.Linq;
+using WebBackend_2024_Med_System.Services;
 
 namespace IO.Swagger.Controllers
 {
@@ -27,7 +32,14 @@ namespace IO.Swagger.Controllers
     /// </summary>
     [ApiController]
     public class InspectionApiController : ControllerBase
-    { 
+    {
+        private readonly IInspectionService _inspectionService;
+
+        public InspectionApiController(IInspectionService inspectionService)
+        {
+            _inspectionService = inspectionService;
+        }
+
         /// <summary>
         /// Get medical inspection chain for root inspection
         /// </summary>
@@ -79,31 +91,22 @@ namespace IO.Swagger.Controllers
         /// <response code="500">InternalServerError</response>
         [HttpGet]
         [Route("/api/inspection/{id}")]
-        [Authorize(AuthenticationSchemes = BearerAuthenticationHandler.SchemeName)]
+        //[Authorize(AuthenticationSchemes = BearerAuthenticationHandler.SchemeName)]
         [ValidateModelState]
         [SwaggerOperation("ApiInspectionIdGet")]
         [SwaggerResponse(statusCode: 200, type: typeof(InspectionModel), description: "Inspection found and successfully extracted")]
         [SwaggerResponse(statusCode: 500, type: typeof(ResponseModel), description: "InternalServerError")]
-        public virtual IActionResult ApiInspectionIdGet([FromRoute][Required]Guid? id)
-        { 
-            //TODO: Uncomment the next line to return response 200 or use other options such as return this.NotFound(), return this.BadRequest(..), ...
-            // return StatusCode(200, default(InspectionModel));
-
-            //TODO: Uncomment the next line to return response 401 or use other options such as return this.NotFound(), return this.BadRequest(..), ...
-            // return StatusCode(401);
-
-            //TODO: Uncomment the next line to return response 404 or use other options such as return this.NotFound(), return this.BadRequest(..), ...
-            // return StatusCode(404);
-
-            //TODO: Uncomment the next line to return response 500 or use other options such as return this.NotFound(), return this.BadRequest(..), ...
-            // return StatusCode(500, default(ResponseModel));
-            string exampleJson = null;
-            exampleJson = "{\n  \"date\" : \"2000-01-23T04:56:07.000+00:00\",\n  \"treatment\" : \"treatment\",\n  \"anamnesis\" : \"anamnesis\",\n  \"previousInspectionId\" : \"046b6c7f-0b8a-43b9-b35d-6489e6daee91\",\n  \"complaints\" : \"complaints\",\n  \"diagnoses\" : [ {\n    \"code\" : \"code\",\n    \"createTime\" : \"2000-01-23T04:56:07.000+00:00\",\n    \"name\" : \"name\",\n    \"description\" : \"description\",\n    \"id\" : \"046b6c7f-0b8a-43b9-b35d-6489e6daee91\",\n    \"type\" : \"Main\"\n  }, {\n    \"code\" : \"code\",\n    \"createTime\" : \"2000-01-23T04:56:07.000+00:00\",\n    \"name\" : \"name\",\n    \"description\" : \"description\",\n    \"id\" : \"046b6c7f-0b8a-43b9-b35d-6489e6daee91\",\n    \"type\" : \"Main\"\n  } ],\n  \"consultations\" : [ {\n    \"speciality\" : {\n      \"createTime\" : \"2000-01-23T04:56:07.000+00:00\",\n      \"name\" : \"name\",\n      \"id\" : \"046b6c7f-0b8a-43b9-b35d-6489e6daee91\"\n    },\n    \"commentsNumber\" : 0,\n    \"inspectionId\" : \"046b6c7f-0b8a-43b9-b35d-6489e6daee91\",\n    \"createTime\" : \"2000-01-23T04:56:07.000+00:00\",\n    \"id\" : \"046b6c7f-0b8a-43b9-b35d-6489e6daee91\",\n    \"rootComment\" : {\n      \"modifyTime\" : \"2000-01-23T04:56:07.000+00:00\",\n      \"createTime\" : \"2000-01-23T04:56:07.000+00:00\",\n      \"id\" : \"046b6c7f-0b8a-43b9-b35d-6489e6daee91\",\n      \"parentId\" : \"046b6c7f-0b8a-43b9-b35d-6489e6daee91\",\n      \"content\" : \"content\"\n    }\n  }, {\n    \"speciality\" : {\n      \"createTime\" : \"2000-01-23T04:56:07.000+00:00\",\n      \"name\" : \"name\",\n      \"id\" : \"046b6c7f-0b8a-43b9-b35d-6489e6daee91\"\n    },\n    \"commentsNumber\" : 0,\n    \"inspectionId\" : \"046b6c7f-0b8a-43b9-b35d-6489e6daee91\",\n    \"createTime\" : \"2000-01-23T04:56:07.000+00:00\",\n    \"id\" : \"046b6c7f-0b8a-43b9-b35d-6489e6daee91\",\n    \"rootComment\" : {\n      \"modifyTime\" : \"2000-01-23T04:56:07.000+00:00\",\n      \"createTime\" : \"2000-01-23T04:56:07.000+00:00\",\n      \"id\" : \"046b6c7f-0b8a-43b9-b35d-6489e6daee91\",\n      \"parentId\" : \"046b6c7f-0b8a-43b9-b35d-6489e6daee91\",\n      \"content\" : \"content\"\n    }\n  } ],\n  \"conclusion\" : \"Disease\",\n  \"doctor\" : {\n    \"birthday\" : \"2000-01-23T04:56:07.000+00:00\",\n    \"gender\" : \"Male\",\n    \"createTime\" : \"2000-01-23T04:56:07.000+00:00\",\n    \"phone\" : \"phone\",\n    \"name\" : \"name\",\n    \"id\" : \"046b6c7f-0b8a-43b9-b35d-6489e6daee91\",\n    \"email\" : \"\"\n  },\n  \"createTime\" : \"2000-01-23T04:56:07.000+00:00\",\n  \"nextVisitDate\" : \"2000-01-23T04:56:07.000+00:00\",\n  \"baseInspectionId\" : \"046b6c7f-0b8a-43b9-b35d-6489e6daee91\",\n  \"patient\" : {\n    \"birthday\" : \"2000-01-23T04:56:07.000+00:00\",\n    \"gender\" : \"Male\",\n    \"createTime\" : \"2000-01-23T04:56:07.000+00:00\",\n    \"name\" : \"name\",\n    \"id\" : \"046b6c7f-0b8a-43b9-b35d-6489e6daee91\"\n  },\n  \"deathDate\" : \"2000-01-23T04:56:07.000+00:00\",\n  \"id\" : \"046b6c7f-0b8a-43b9-b35d-6489e6daee91\"\n}";
-            
-                        var example = exampleJson != null
-                        ? JsonConvert.DeserializeObject<InspectionModel>(exampleJson)
-                        : default(InspectionModel);            //TODO: Change the data returned
-            return new ObjectResult(example);
+        public virtual async Task<IActionResult> ApiInspectionIdGet([FromRoute][Required]Guid id)
+        {
+            try
+            {
+                var inspection = await _inspectionService.GetInspectionAsync(id);
+                return Ok(inspection);
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, new ResponseModel { Status = "error", Message = "Internal Server Error" });
+            }
         }
 
         /// <summary>

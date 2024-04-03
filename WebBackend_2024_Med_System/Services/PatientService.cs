@@ -216,7 +216,7 @@ namespace WebBackend_2024_Med_System.Services
                     {
                         Content = consultation.Comment.Content,
                         CreateTime = DateTime.UtcNow,
-                        //Author = // укажите экземпляр автора комментария,
+                        Author = doctor,
                         Consultation = consultationEntity
                     };
 
