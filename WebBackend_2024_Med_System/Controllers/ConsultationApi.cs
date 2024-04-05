@@ -53,31 +53,21 @@ namespace IO.Swagger.Controllers
         /// <response code="500">InternalServerError</response>
         [HttpPut]
         [Route("/api/consultation/comment/{id}")]
-        [Authorize(AuthenticationSchemes = BearerAuthenticationHandler.SchemeName)]
+        //[Authorize(AuthenticationSchemes = BearerAuthenticationHandler.SchemeName)]
         [ValidateModelState]
         [SwaggerOperation("ApiConsultationCommentIdPut")]
         [SwaggerResponse(statusCode: 500, type: typeof(ResponseModel), description: "InternalServerError")]
-        public virtual IActionResult ApiConsultationCommentIdPut([FromRoute][Required]Guid? id, [FromBody]InspectionCommentCreateModel body)
-        { 
-            //TODO: Uncomment the next line to return response 200 or use other options such as return this.NotFound(), return this.BadRequest(..), ...
-            // return StatusCode(200);
-
-            //TODO: Uncomment the next line to return response 400 or use other options such as return this.NotFound(), return this.BadRequest(..), ...
-            // return StatusCode(400);
-
-            //TODO: Uncomment the next line to return response 401 or use other options such as return this.NotFound(), return this.BadRequest(..), ...
-            // return StatusCode(401);
-
-            //TODO: Uncomment the next line to return response 403 or use other options such as return this.NotFound(), return this.BadRequest(..), ...
-            // return StatusCode(403);
-
-            //TODO: Uncomment the next line to return response 404 or use other options such as return this.NotFound(), return this.BadRequest(..), ...
-            // return StatusCode(404);
-
-            //TODO: Uncomment the next line to return response 500 or use other options such as return this.NotFound(), return this.BadRequest(..), ...
-            // return StatusCode(500, default(ResponseModel));
-
-            throw new NotImplementedException();
+        public virtual async Task<IActionResult> ApiConsultationCommentIdPut([FromRoute][Required]Guid id, [FromBody]InspectionCommentCreateModel body)
+        {
+            try
+            {
+                await _consultationService.EditCommentAsync(id, body);
+                return Ok();
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, new ResponseModel { Status = "error", Message = "Internal Server Error" });
+            }
         }
 
         /// <summary>

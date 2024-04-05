@@ -4,6 +4,7 @@ using WebBackend_2024_Med_System.Data;
 using WebBackend_2024_Med_System.Data.DBTables;
 using WebBackend_2024_Med_System.Models.Consultation;
 using WebBackend_2024_Med_System.Models.IcdDiagnosis;
+using WebBackend_2024_Med_System.Models.Inspection;
 using WebBackend_2024_Med_System.Models.Patient;
 using WebBackend_2024_Med_System.Models.Speciality;
 
@@ -13,6 +14,7 @@ namespace WebBackend_2024_Med_System.Services
     {
         Task<ConsultationModel> GetConsultationAsync(Guid id);
         Task<Guid> CreateCommentAsync(Guid consultationId, CommentCreateModel model);
+        Task EditCommentAsync(Guid commentId, InspectionCommentCreateModel model);
     }
 
 
@@ -79,6 +81,25 @@ namespace WebBackend_2024_Med_System.Services
                 await _dbContext.SaveChangesAsync();
 
                 return comment.Id;
+            }
+            catch (Exception ex)
+            {
+                // Здесь можно добавить логирование исключения
+                Console.WriteLine($"An error occurred: {ex.Message}");
+                throw; // Повторное возбуждение исключения для передачи его вызывающему коду
+            }
+        }
+
+        public async Task EditCommentAsync(Guid commentId, InspectionCommentCreateModel model)
+        {
+            try
+            {
+                var comment = await _dbContext.Comments.FirstOrDefaultAsync(i => i.Id == commentId);
+
+                comment.Content = model.Content;
+                comment.ModifiedDate = DateTime.UtcNow;
+
+                await _dbContext.SaveChangesAsync();
             }
             catch (Exception ex)
             {
