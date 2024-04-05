@@ -27,61 +27,32 @@ namespace WebBackend_2024_Med_System.Models.Inspection
     [DataContract]
     public partial class InspectionEditModel : IEquatable<InspectionEditModel>
     {
-        /// <summary>
-        /// Gets or Sets Anamnesis
-        /// </summary>
 
         [MaxLength(5000)]
         [DataMember(Name = "anamnesis")]
         public string Anamnesis { get; set; }
 
-        /// <summary>
-        /// Gets or Sets Complaints
-        /// </summary>
         [Required]
-
         [StringLength(5000, MinimumLength = 1)]
         [DataMember(Name = "complaints")]
         public string Complaints { get; set; }
 
-        /// <summary>
-        /// Gets or Sets Treatment
-        /// </summary>
         [Required]
-
         [StringLength(5000, MinimumLength = 1)]
         [DataMember(Name = "treatment")]
         public string Treatment { get; set; }
 
-        /// <summary>
-        /// Gets or Sets Conclusion
-        /// </summary>
         [Required]
-
         [DataMember(Name = "conclusion")]
         public Conclusion Conclusion { get; set; }
-
-        /// <summary>
-        /// Date and time of the next visit in case of Disease conclusion (UTC)
-        /// </summary>
-        /// <value>Date and time of the next visit in case of Disease conclusion (UTC)</value>
 
         [DataMember(Name = "nextVisitDate")]
         public DateTime? NextVisitDate { get; set; }
 
-        /// <summary>
-        /// Date and time of the death in case of Death conclusion (UTC)
-        /// </summary>
-        /// <value>Date and time of the death in case of Death conclusion (UTC)</value>
-
         [DataMember(Name = "deathDate")]
         public DateTime? DeathDate { get; set; }
 
-        /// <summary>
-        /// Gets or Sets Diagnoses
-        /// </summary>
         [Required]
-
         [DataMember(Name = "diagnoses")]
         public List<DiagnosisCreateModel> Diagnoses { get; set; }
 

@@ -115,27 +115,20 @@ namespace IO.Swagger.Controllers
         [ValidateModelState]
         [SwaggerOperation("ApiInspectionIdPut")]
         [SwaggerResponse(statusCode: 500, type: typeof(ResponseModel), description: "InternalServerError")]
-        public virtual IActionResult ApiInspectionIdPut([FromRoute][Required]Guid? id, [FromBody]InspectionEditModel body)
-        { 
-            //TODO: Uncomment the next line to return response 200 or use other options such as return this.NotFound(), return this.BadRequest(..), ...
-            // return StatusCode(200);
+        public virtual async Task<IActionResult> ApiInspectionIdPut([FromRoute][Required]Guid id, [FromBody]InspectionEditModel body)
+        {
+            try
+            {
+                await _inspectionService.PutInspection(id, body);
 
-            //TODO: Uncomment the next line to return response 400 or use other options such as return this.NotFound(), return this.BadRequest(..), ...
-            // return StatusCode(400);
+                return Ok();
+            }
+            catch (Exception ex)
+            {
+                // В случае других ошибок возвращаем ошибку с кодом 500
+                return StatusCode(500, new ResponseModel { Message = ex.Message });
+            }
 
-            //TODO: Uncomment the next line to return response 401 or use other options such as return this.NotFound(), return this.BadRequest(..), ...
-            // return StatusCode(401);
-
-            //TODO: Uncomment the next line to return response 403 or use other options such as return this.NotFound(), return this.BadRequest(..), ...
-            // return StatusCode(403);
-
-            //TODO: Uncomment the next line to return response 404 or use other options such as return this.NotFound(), return this.BadRequest(..), ...
-            // return StatusCode(404);
-
-            //TODO: Uncomment the next line to return response 500 or use other options such as return this.NotFound(), return this.BadRequest(..), ...
-            // return StatusCode(500, default(ResponseModel));
-
-            throw new NotImplementedException();
         }
     }
 }

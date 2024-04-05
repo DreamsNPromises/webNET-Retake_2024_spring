@@ -179,8 +179,6 @@ namespace WebBackend_2024_Med_System.Services
                 {
                     var diagnoseCreateModel = _mapper.Map<DiagnosisCreateModel>(diagnose);
 
-
-
                     //Тут должен быть метод по нахождению Code, Name в DiagnosisModel
                     //Или не нужен
 

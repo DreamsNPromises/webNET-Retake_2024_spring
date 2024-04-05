@@ -1,4 +1,6 @@
 ﻿using AutoMapper;
+using Microsoft.AspNetCore.Http.HttpResults;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using System.Collections.Generic;
 using WebBackend_2024_Med_System.Data;
@@ -16,6 +18,7 @@ namespace WebBackend_2024_Med_System.Services
     {
         Task<InspectionModel> GetInspectionAsync(Guid id);
         Task<List<InspectionPreviewModel>> GetInspectionChain(Guid rootId);
+        Task PutInspection(Guid Id, InspectionEditModel model);
     }
 
     public class InspectionService : IInspectionService
@@ -150,6 +153,56 @@ namespace WebBackend_2024_Med_System.Services
                 Console.WriteLine($"An error occurred: {ex.Message}");
                 throw; // Повторное возбуждение исключения для передачи его вызывающему коду
             }
+        }
+
+        public async Task PutInspection(Guid Id, InspectionEditModel model)
+        {
+            var inspection = await _dbContext.Inspections
+                .Include(i => i.Diagnoses)
+                .FirstOrDefaultAsync(i => i.Id == Id);
+
+            if (inspection == null)
+            {
+                throw new ArgumentException($"Inspection with id {Id} not found.");
+            }
+
+            _dbContext.InspectionDiagnoses.RemoveRange(inspection.Diagnoses);
+
+            inspection.Anamnesis = model.Anamnesis;
+            inspection.Complaints = model.Complaints;
+            inspection.Treatment = model.Treatment;
+            inspection.Conclusion = model.Conclusion;
+            inspection.NextVisitDate = model.NextVisitDate;
+            inspection.DeathDate = model.DeathDate;
+
+            inspection.Diagnoses = null;
+
+            foreach (var diagnosisModel in model.Diagnoses)
+            {
+                var diagnoseCreateModel = _mapper.Map<DiagnosisCreateModel>(diagnosisModel);
+
+                //Тут должен быть метод по нахождению Code, Name в DiagnosisModel
+                //Или не нужен
+
+                var IcdDiagnosis = _dbContext.Diagnoses.FirstOrDefault(i => i.Id == diagnoseCreateModel.IcdDiagnosisId);
+
+                //Обработка, что диагноз Icd-10 с таким id существует
+
+                var diagnoseEntity = new InspectionDiagnosis
+                {
+                    CreateTime = DateTime.UtcNow,
+                    IcdDiagnosis = IcdDiagnosis,
+                    Description = diagnosisModel.Description,
+                    Inspection = inspection,
+                    Type = diagnosisModel.Type,
+                };
+
+                inspection.Diagnoses.Add(diagnoseEntity);
+
+                _dbContext.InspectionDiagnoses.Add(diagnoseEntity);
+            }
+
+            await _dbContext.SaveChangesAsync();
         }
     }
 }
