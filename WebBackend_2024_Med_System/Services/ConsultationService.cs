@@ -4,13 +4,15 @@ using WebBackend_2024_Med_System.Data;
 using WebBackend_2024_Med_System.Data.DBTables;
 using WebBackend_2024_Med_System.Models.Consultation;
 using WebBackend_2024_Med_System.Models.IcdDiagnosis;
+using WebBackend_2024_Med_System.Models.Patient;
 using WebBackend_2024_Med_System.Models.Speciality;
 
 namespace WebBackend_2024_Med_System.Services
 {
     public interface IConsultationService
     {
-        Task<ConsultationModel> GetConsultation(Guid id);
+        Task<ConsultationModel> GetConsultationAsync(Guid id);
+        Task<Guid> CreateCommentAsync(Guid consultationId, CommentCreateModel model);
     }
 
 
@@ -25,7 +27,7 @@ namespace WebBackend_2024_Med_System.Services
             _mapper = mapper;
         }
 
-        public async Task<ConsultationModel> GetConsultation(Guid id)
+        public async Task<ConsultationModel> GetConsultationAsync(Guid id)
         {
             var consultation = await _dbContext.Consultations
                 .Include(i => i.Speciality)
@@ -54,6 +56,36 @@ namespace WebBackend_2024_Med_System.Services
             };
 
             return consultationModel;
+        }
+
+        public async Task<Guid> CreateCommentAsync(Guid consultationId, CommentCreateModel model)
+        {
+            try
+            {
+                Comment? commentParent = await _dbContext.Comments.FirstOrDefaultAsync(i => i.Id == model.ParentId);
+                var consultation = await _dbContext.Consultations.FirstOrDefaultAsync(i => i.Id == consultationId);
+
+                //TODO Добавить поле для доктора, который добавляет комментарий
+
+                var comment = new Comment
+                {
+                    CreateTime = DateTime.UtcNow,
+                    Content = model.Content,
+                    Parent = commentParent,
+                    Consultation = consultation
+                };
+
+                _dbContext.Comments.Add(comment);
+                await _dbContext.SaveChangesAsync();
+
+                return comment.Id;
+            }
+            catch (Exception ex)
+            {
+                // Здесь можно добавить логирование исключения
+                Console.WriteLine($"An error occurred: {ex.Message}");
+                throw; // Повторное возбуждение исключения для передачи его вызывающему коду
+            }
         }
     }
 }

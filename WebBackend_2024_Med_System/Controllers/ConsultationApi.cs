@@ -140,37 +140,22 @@ namespace IO.Swagger.Controllers
         /// <response code="500">InternalServerError</response>
         [HttpPost]
         [Route("/api/consultation/{id}/comment")]
-        [Authorize(AuthenticationSchemes = BearerAuthenticationHandler.SchemeName)]
+        //[Authorize(AuthenticationSchemes = BearerAuthenticationHandler.SchemeName)]
         [ValidateModelState]
         [SwaggerOperation("ApiConsultationIdCommentPost")]
         [SwaggerResponse(statusCode: 200, type: typeof(Guid?), description: "Success")]
         [SwaggerResponse(statusCode: 500, type: typeof(ResponseModel), description: "InternalServerError")]
-        public virtual IActionResult ApiConsultationIdCommentPost([FromRoute][Required]Guid? id, [FromBody]CommentCreateModel body)
-        { 
-            //TODO: Uncomment the next line to return response 200 or use other options such as return this.NotFound(), return this.BadRequest(..), ...
-            // return StatusCode(200, default(Guid?));
-
-            //TODO: Uncomment the next line to return response 400 or use other options such as return this.NotFound(), return this.BadRequest(..), ...
-            // return StatusCode(400);
-
-            //TODO: Uncomment the next line to return response 401 or use other options such as return this.NotFound(), return this.BadRequest(..), ...
-            // return StatusCode(401);
-
-            //TODO: Uncomment the next line to return response 403 or use other options such as return this.NotFound(), return this.BadRequest(..), ...
-            // return StatusCode(403);
-
-            //TODO: Uncomment the next line to return response 404 or use other options such as return this.NotFound(), return this.BadRequest(..), ...
-            // return StatusCode(404);
-
-            //TODO: Uncomment the next line to return response 500 or use other options such as return this.NotFound(), return this.BadRequest(..), ...
-            // return StatusCode(500, default(ResponseModel));
-            string exampleJson = null;
-            exampleJson = "\"046b6c7f-0b8a-43b9-b35d-6489e6daee91\"";
-            
-                        var example = exampleJson != null
-                        ? JsonConvert.DeserializeObject<Guid?>(exampleJson)
-                        : default(Guid?);            //TODO: Change the data returned
-            return new ObjectResult(example);
+        public virtual async Task<IActionResult> ApiConsultationIdCommentPost([FromRoute][Required]Guid id, [FromBody]CommentCreateModel body)
+        {
+            try
+            {
+                var commentId = await _consultationService.CreateCommentAsync(id, body);
+                return Ok(commentId);
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, new ResponseModel { Status = "error", Message = "Internal Server Error" });
+            }
         }
 
         /// <summary>
@@ -192,7 +177,7 @@ namespace IO.Swagger.Controllers
         {
             try
             {
-                var patientsPage = await _consultationService.GetConsultation(id);
+                var patientsPage = await _consultationService.GetConsultationAsync(id);
                 return Ok(patientsPage);
             }
             catch (Exception ex)
