@@ -20,6 +20,9 @@ using Microsoft.AspNetCore.Authorization;
 using IO.Swagger.Models;
 using WebBackend_2024_Med_System.Models.Inspection;
 using WebBackend_2024_Med_System.Models.Consultation;
+using static System.Runtime.InteropServices.JavaScript.JSType;
+using System.Xml.Linq;
+using WebBackend_2024_Med_System.Services;
 
 namespace IO.Swagger.Controllers
 {
@@ -28,7 +31,15 @@ namespace IO.Swagger.Controllers
     /// </summary>
     [ApiController]
     public class ConsultationApiController : ControllerBase
-    { 
+    {
+        private readonly IConsultationService _consultationService;
+
+        public ConsultationApiController(IConsultationService consultationService)
+        {
+            _consultationService = consultationService;
+        }
+
+
         /// <summary>
         /// Edit comment
         /// </summary>
@@ -88,10 +99,10 @@ namespace IO.Swagger.Controllers
         [SwaggerOperation("ApiConsultationGet")]
         [SwaggerResponse(statusCode: 200, type: typeof(InspectionPagedListModel), description: "Inspections for consultation list retrieved")]
         [SwaggerResponse(statusCode: 500, type: typeof(ResponseModel), description: "InternalServerError")]
-        public virtual IActionResult ApiConsultationGet([FromQuery]bool? grouped, [FromQuery]List<Guid?> icdRoots, [FromQuery][Range(1, 2147483647)]int? page, [FromQuery][Range(1, 2147483647)]int? size)
-        { 
+        public virtual async Task<IActionResult> ApiConsultationGet([FromQuery]bool? grouped, [FromQuery]List<Guid?> icdRoots, [FromQuery][Range(1, 2147483647)]int? page, [FromQuery][Range(1, 2147483647)]int? size)
+        {
             //TODO: Uncomment the next line to return response 200 or use other options such as return this.NotFound(), return this.BadRequest(..), ...
-            // return StatusCode(200, default(InspectionPagedListModel));
+            // return StatusCode(200, default(Guid?));
 
             //TODO: Uncomment the next line to return response 400 or use other options such as return this.NotFound(), return this.BadRequest(..), ...
             // return StatusCode(400);
@@ -99,17 +110,20 @@ namespace IO.Swagger.Controllers
             //TODO: Uncomment the next line to return response 401 or use other options such as return this.NotFound(), return this.BadRequest(..), ...
             // return StatusCode(401);
 
+            //TODO: Uncomment the next line to return response 403 or use other options such as return this.NotFound(), return this.BadRequest(..), ...
+            // return StatusCode(403);
+
             //TODO: Uncomment the next line to return response 404 or use other options such as return this.NotFound(), return this.BadRequest(..), ...
             // return StatusCode(404);
 
             //TODO: Uncomment the next line to return response 500 or use other options such as return this.NotFound(), return this.BadRequest(..), ...
             // return StatusCode(500, default(ResponseModel));
             string exampleJson = null;
-            exampleJson = "{\n  \"pagination\" : {\n    \"current\" : 1,\n    \"size\" : 0,\n    \"count\" : 6\n  },\n  \"inspections\" : [ {\n    \"date\" : \"2000-01-23T04:56:07.000+00:00\",\n    \"conclusion\" : \"Disease\",\n    \"doctor\" : \"doctor\",\n    \"previousId\" : \"046b6c7f-0b8a-43b9-b35d-6489e6daee91\",\n    \"hasChain\" : true,\n    \"createTime\" : \"2000-01-23T04:56:07.000+00:00\",\n    \"doctorId\" : \"046b6c7f-0b8a-43b9-b35d-6489e6daee91\",\n    \"patientId\" : \"046b6c7f-0b8a-43b9-b35d-6489e6daee91\",\n    \"patient\" : \"patient\",\n    \"diagnosis\" : {\n      \"code\" : \"code\",\n      \"createTime\" : \"2000-01-23T04:56:07.000+00:00\",\n      \"name\" : \"name\",\n      \"description\" : \"description\",\n      \"id\" : \"046b6c7f-0b8a-43b9-b35d-6489e6daee91\",\n      \"type\" : \"Main\"\n    },\n    \"hasNested\" : true,\n    \"id\" : \"046b6c7f-0b8a-43b9-b35d-6489e6daee91\"\n  }, {\n    \"date\" : \"2000-01-23T04:56:07.000+00:00\",\n    \"conclusion\" : \"Disease\",\n    \"doctor\" : \"doctor\",\n    \"previousId\" : \"046b6c7f-0b8a-43b9-b35d-6489e6daee91\",\n    \"hasChain\" : true,\n    \"createTime\" : \"2000-01-23T04:56:07.000+00:00\",\n    \"doctorId\" : \"046b6c7f-0b8a-43b9-b35d-6489e6daee91\",\n    \"patientId\" : \"046b6c7f-0b8a-43b9-b35d-6489e6daee91\",\n    \"patient\" : \"patient\",\n    \"diagnosis\" : {\n      \"code\" : \"code\",\n      \"createTime\" : \"2000-01-23T04:56:07.000+00:00\",\n      \"name\" : \"name\",\n      \"description\" : \"description\",\n      \"id\" : \"046b6c7f-0b8a-43b9-b35d-6489e6daee91\",\n      \"type\" : \"Main\"\n    },\n    \"hasNested\" : true,\n    \"id\" : \"046b6c7f-0b8a-43b9-b35d-6489e6daee91\"\n  } ]\n}";
-            
-                        var example = exampleJson != null
-                        ? JsonConvert.DeserializeObject<InspectionPagedListModel>(exampleJson)
-                        : default(InspectionPagedListModel);            //TODO: Change the data returned
+            exampleJson = "\"046b6c7f-0b8a-43b9-b35d-6489e6daee91\"";
+
+            var example = exampleJson != null
+            ? JsonConvert.DeserializeObject<Guid?>(exampleJson)
+            : default(Guid?);            //TODO: Change the data returned
             return new ObjectResult(example);
         }
 
@@ -169,31 +183,22 @@ namespace IO.Swagger.Controllers
         /// <response code="500">InternalServerError</response>
         [HttpGet]
         [Route("/api/consultation/{id}")]
-        [Authorize(AuthenticationSchemes = BearerAuthenticationHandler.SchemeName)]
+        //[Authorize(AuthenticationSchemes = BearerAuthenticationHandler.SchemeName)]
         [ValidateModelState]
         [SwaggerOperation("ApiConsultationIdGet")]
         [SwaggerResponse(statusCode: 200, type: typeof(ConsultationModel), description: "Success")]
         [SwaggerResponse(statusCode: 500, type: typeof(ResponseModel), description: "InternalServerError")]
-        public virtual IActionResult ApiConsultationIdGet([FromRoute][Required]Guid? id)
-        { 
-            //TODO: Uncomment the next line to return response 200 or use other options such as return this.NotFound(), return this.BadRequest(..), ...
-            // return StatusCode(200, default(ConsultationModel));
-
-            //TODO: Uncomment the next line to return response 401 or use other options such as return this.NotFound(), return this.BadRequest(..), ...
-            // return StatusCode(401);
-
-            //TODO: Uncomment the next line to return response 404 or use other options such as return this.NotFound(), return this.BadRequest(..), ...
-            // return StatusCode(404);
-
-            //TODO: Uncomment the next line to return response 500 or use other options such as return this.NotFound(), return this.BadRequest(..), ...
-            // return StatusCode(500, default(ResponseModel));
-            string exampleJson = null;
-            exampleJson = "{\n  \"speciality\" : {\n    \"createTime\" : \"2000-01-23T04:56:07.000+00:00\",\n    \"name\" : \"name\",\n    \"id\" : \"046b6c7f-0b8a-43b9-b35d-6489e6daee91\"\n  },\n  \"inspectionId\" : \"046b6c7f-0b8a-43b9-b35d-6489e6daee91\",\n  \"comments\" : [ {\n    \"createTime\" : \"2000-01-23T04:56:07.000+00:00\",\n    \"author\" : \"author\",\n    \"modifiedDate\" : \"2000-01-23T04:56:07.000+00:00\",\n    \"id\" : \"046b6c7f-0b8a-43b9-b35d-6489e6daee91\",\n    \"authorId\" : \"046b6c7f-0b8a-43b9-b35d-6489e6daee91\",\n    \"content\" : \"content\",\n    \"parentId\" : \"046b6c7f-0b8a-43b9-b35d-6489e6daee91\"\n  }, {\n    \"createTime\" : \"2000-01-23T04:56:07.000+00:00\",\n    \"author\" : \"author\",\n    \"modifiedDate\" : \"2000-01-23T04:56:07.000+00:00\",\n    \"id\" : \"046b6c7f-0b8a-43b9-b35d-6489e6daee91\",\n    \"authorId\" : \"046b6c7f-0b8a-43b9-b35d-6489e6daee91\",\n    \"content\" : \"content\",\n    \"parentId\" : \"046b6c7f-0b8a-43b9-b35d-6489e6daee91\"\n  } ],\n  \"createTime\" : \"2000-01-23T04:56:07.000+00:00\",\n  \"id\" : \"046b6c7f-0b8a-43b9-b35d-6489e6daee91\"\n}";
-            
-                        var example = exampleJson != null
-                        ? JsonConvert.DeserializeObject<ConsultationModel>(exampleJson)
-                        : default(ConsultationModel);            //TODO: Change the data returned
-            return new ObjectResult(example);
+        public virtual async Task<IActionResult> ApiConsultationIdGet([FromRoute][Required]Guid id)
+        {
+            try
+            {
+                var patientsPage = await _consultationService.GetConsultation(id);
+                return Ok(patientsPage);
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, new ResponseModel { Status = "error", Message = "Internal Server Error" });
+            }
         }
     }
 }

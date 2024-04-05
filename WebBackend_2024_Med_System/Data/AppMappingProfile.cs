@@ -8,6 +8,7 @@ using WebBackend_2024_Med_System.Models.Doctor;
 using WebBackend_2024_Med_System.Models.IcdDiagnosis;
 using WebBackend_2024_Med_System.Models.Inspection;
 using WebBackend_2024_Med_System.Models.Patient;
+using WebBackend_2024_Med_System.Models.Speciality;
 
 namespace WebBackend_2024_Med_System.Data
 {
@@ -70,6 +71,14 @@ namespace WebBackend_2024_Med_System.Data
                 .ForMember(dest => dest.Code, opt => opt.MapFrom(src => src.IcdDiagnosis.MkbCode))
                 .ForMember(dest => dest.Description, opt => opt.MapFrom(src => src.Description))
                 .ForMember(dest => dest.Type, opt => opt.MapFrom(src => src.Type));
+
+            CreateMap<Comment, CommentModel>()
+                .ForMember(dest => dest.AuthorId, opt => opt.MapFrom(src => src.Author.Id))
+                .ForMember(dest => dest.Author, opt => opt.MapFrom(src => src.Author.Name))
+                .ForMember(dest => dest.ParentId, opt => opt.MapFrom(src => src.Parent != null ? (Guid?)src.Parent.Id : null));
+
+            CreateMap<Speciality, SpecialityModel>()
+                .ForMember(dest => dest.CreateTime, opt => opt.MapFrom(src => src.CreateDate));
         }
     }
 }
