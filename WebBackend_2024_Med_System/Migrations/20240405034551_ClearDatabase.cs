@@ -7,7 +7,7 @@ using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 namespace WebBackend_2024_Med_System.Migrations
 {
     /// <inheritdoc />
-    public partial class AddDiagnosesTable : Migration
+    public partial class ClearDatabase : Migration
     {
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
@@ -99,6 +99,7 @@ namespace WebBackend_2024_Med_System.Migrations
                     DeathDate = table.Column<DateTime>(type: "timestamp with time zone", nullable: true),
                     BaseInspectionId = table.Column<Guid>(type: "uuid", nullable: true),
                     PreviousInspectionId = table.Column<Guid>(type: "uuid", nullable: true),
+                    NextInspectionId = table.Column<Guid>(type: "uuid", nullable: true),
                     PatientId = table.Column<Guid>(type: "uuid", nullable: false),
                     DoctorId = table.Column<Guid>(type: "uuid", nullable: false)
                 },
@@ -151,7 +152,7 @@ namespace WebBackend_2024_Med_System.Migrations
                 {
                     Id = table.Column<Guid>(type: "uuid", nullable: false),
                     CreateTime = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
-                    icdDiagnosisId = table.Column<string>(type: "text", nullable: false),
+                    IcdDiagnosisId = table.Column<int>(type: "integer", nullable: false),
                     Description = table.Column<string>(type: "text", nullable: false),
                     InspectionId = table.Column<Guid>(type: "uuid", nullable: false),
                     Type = table.Column<int>(type: "integer", nullable: false)
@@ -159,6 +160,12 @@ namespace WebBackend_2024_Med_System.Migrations
                 constraints: table =>
                 {
                     table.PrimaryKey("PK_InspectionDiagnoses", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_InspectionDiagnoses_Diagnoses_IcdDiagnosisId",
+                        column: x => x.IcdDiagnosisId,
+                        principalTable: "Diagnoses",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Cascade);
                     table.ForeignKey(
                         name: "FK_InspectionDiagnoses_Inspections_InspectionId",
                         column: x => x.InspectionId,
@@ -175,7 +182,7 @@ namespace WebBackend_2024_Med_System.Migrations
                     CreateTime = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
                     ModifiedDate = table.Column<DateTime>(type: "timestamp with time zone", nullable: true),
                     Content = table.Column<string>(type: "text", nullable: false),
-                    AuthorId = table.Column<Guid>(type: "uuid", nullable: false),
+                    AuthorId = table.Column<Guid>(type: "uuid", nullable: true),
                     ConsultationId = table.Column<Guid>(type: "uuid", nullable: false),
                     ParentId = table.Column<Guid>(type: "uuid", nullable: true)
                 },
@@ -197,8 +204,7 @@ namespace WebBackend_2024_Med_System.Migrations
                         name: "FK_Comments_Doctors_AuthorId",
                         column: x => x.AuthorId,
                         principalTable: "Doctors",
-                        principalColumn: "Id",
-                        onDelete: ReferentialAction.Cascade);
+                        principalColumn: "Id");
                 });
 
             migrationBuilder.CreateIndex(
@@ -232,6 +238,11 @@ namespace WebBackend_2024_Med_System.Migrations
                 column: "SpecialityId");
 
             migrationBuilder.CreateIndex(
+                name: "IX_InspectionDiagnoses_IcdDiagnosisId",
+                table: "InspectionDiagnoses",
+                column: "IcdDiagnosisId");
+
+            migrationBuilder.CreateIndex(
                 name: "IX_InspectionDiagnoses_InspectionId",
                 table: "InspectionDiagnoses",
                 column: "InspectionId");
@@ -254,13 +265,13 @@ namespace WebBackend_2024_Med_System.Migrations
                 name: "Comments");
 
             migrationBuilder.DropTable(
-                name: "Diagnoses");
-
-            migrationBuilder.DropTable(
                 name: "InspectionDiagnoses");
 
             migrationBuilder.DropTable(
                 name: "Consultations");
+
+            migrationBuilder.DropTable(
+                name: "Diagnoses");
 
             migrationBuilder.DropTable(
                 name: "Inspections");

@@ -21,103 +21,53 @@ using WebBackend_2024_Med_System.Models.Diagnose;
 
 namespace WebBackend_2024_Med_System.Models.Inspection
 {
-    /// <summary>
-    /// 
-    /// </summary>
     [DataContract]
     public partial class InspectionPreviewModel : IEquatable<InspectionPreviewModel>
     {
-        /// <summary>
-        /// Gets or Sets Id
-        /// </summary>
-        [Required]
 
+        [Required]
         [DataMember(Name = "id")]
         public Guid? Id { get; set; }
 
-        /// <summary>
-        /// Gets or Sets CreateTime
-        /// </summary>
         [Required]
-
         [DataMember(Name = "createTime")]
         public DateTime? CreateTime { get; set; }
-
-        /// <summary>
-        /// Gets or Sets PreviousId
-        /// </summary>
 
         [DataMember(Name = "previousId")]
         public Guid? PreviousId { get; set; }
 
-        /// <summary>
-        /// Gets or Sets Date
-        /// </summary>
         [Required]
-
         [DataMember(Name = "date")]
         public DateTime? Date { get; set; }
 
-        /// <summary>
-        /// Gets or Sets Conclusion
-        /// </summary>
         [Required]
-
         [DataMember(Name = "conclusion")]
         public Conclusion Conclusion { get; set; }
 
-        /// <summary>
-        /// Gets or Sets DoctorId
-        /// </summary>
         [Required]
-
         [DataMember(Name = "doctorId")]
         public Guid? DoctorId { get; set; }
 
-        /// <summary>
-        /// Gets or Sets Doctor
-        /// </summary>
         [Required]
-
         [MinLength(1)]
         [DataMember(Name = "doctor")]
         public string Doctor { get; set; }
 
-        /// <summary>
-        /// Gets or Sets PatientId
-        /// </summary>
         [Required]
-
         [DataMember(Name = "patientId")]
         public Guid? PatientId { get; set; }
 
-        /// <summary>
-        /// Gets or Sets Patient
-        /// </summary>
         [Required]
-
         [MinLength(1)]
         [DataMember(Name = "patient")]
         public string Patient { get; set; }
 
-        /// <summary>
-        /// Gets or Sets Diagnosis
-        /// </summary>
         [Required]
-
         [DataMember(Name = "diagnosis")]
         public DiagnosisModel Diagnosis { get; set; }
 
-        /// <summary>
-        /// Gets or Sets HasChain
-        /// </summary>
-
         [DataMember(Name = "hasChain")]
         public bool? HasChain { get; set; }
-
-        /// <summary>
-        /// Gets or Sets HasNested
-        /// </summary>
 
         [DataMember(Name = "hasNested")]
         public bool? HasNested { get; set; }

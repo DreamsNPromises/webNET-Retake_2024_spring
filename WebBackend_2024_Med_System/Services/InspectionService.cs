@@ -6,6 +6,7 @@ using WebBackend_2024_Med_System.Data.DBTables;
 using WebBackend_2024_Med_System.Models.Consultation;
 using WebBackend_2024_Med_System.Models.Diagnose;
 using WebBackend_2024_Med_System.Models.Doctor;
+using WebBackend_2024_Med_System.Models.IcdDiagnosis;
 using WebBackend_2024_Med_System.Models.Inspection;
 using WebBackend_2024_Med_System.Models.Patient;
 
@@ -14,6 +15,7 @@ namespace WebBackend_2024_Med_System.Services
     public interface IInspectionService
     {
         Task<InspectionModel> GetInspectionAsync(Guid id);
+        Task<List<InspectionPreviewModel>> GetInspectionChain(Guid rootId);
     }
 
     public class InspectionService : IInspectionService
@@ -60,6 +62,87 @@ namespace WebBackend_2024_Med_System.Services
                 };
 
                 return inspectionModel;
+            }
+            catch (Exception ex)
+            {
+                // Здесь можно добавить логирование исключения
+                Console.WriteLine($"An error occurred: {ex.Message}");
+                throw; // Повторное возбуждение исключения для передачи его вызывающему коду
+            }
+        }
+
+        public async Task<List<InspectionPreviewModel>> GetInspectionChain(Guid rootId)
+        {
+            try
+            {
+                var inspection = await _dbContext.Inspections
+                        .Include(i => i.Doctor)
+                        .Include(i => i.Patient)
+                        .Include(i => i.Diagnoses).ThenInclude(i => i.IcdDiagnosis)
+                        .FirstOrDefaultAsync(i => i.Id == rootId);
+
+                var inspectionChain = new List<InspectionPreviewModel>();
+
+                do
+                {
+                    inspectionChain.Add(new InspectionPreviewModel
+                    {
+                        Id = inspection.Id,
+                        CreateTime = inspection.CreateTime,
+                        PreviousId = inspection.PreviousInspectionId,
+                        Date = inspection.Date,
+                        Conclusion = inspection.Conclusion,
+                        DoctorId = inspection.Doctor.Id,
+                        Doctor = inspection.Doctor.Name,
+                        PatientId = inspection.Patient.Id,
+                        Patient = inspection.Patient.Name,
+                        Diagnosis = CreateMainDiagnosisModel(inspection),
+                        HasChain = inspection.PreviousInspectionId == null && inspection.NextInspectionId != null,
+                        HasNested = inspection.NextInspectionId != null
+                    });
+
+                    if (inspection.NextInspectionId != null)
+                    {
+                        inspection = _dbContext.Inspections
+                            .Include(i => i.Doctor)
+                            .Include(i => i.Patient)
+                            .Include(i => i.Diagnoses).ThenInclude(i => i.IcdDiagnosis)
+                            .FirstOrDefault(i => i.Id == inspection.NextInspectionId);
+                    }
+                } while (inspection.NextInspectionId != null);
+
+                return inspectionChain;
+            }
+            catch (Exception ex)
+            {
+                // Здесь можно добавить логирование исключения
+                Console.WriteLine($"An error occurred: {ex.Message}");
+                throw; // Повторное возбуждение исключения для передачи его вызывающему коду
+            }
+        }
+
+        private static DiagnosisModel CreateMainDiagnosisModel(Inspection inspection)
+        {
+            var diagnosis = inspection.Diagnoses.FirstOrDefault(d => d.Type == DiagnosisType.MainEnum);
+
+            try
+            {
+                if (diagnosis != null && diagnosis.IcdDiagnosis != null)
+                {
+                    return new DiagnosisModel
+                    {
+                        Id = Guid.NewGuid(),
+                        CreateTime = diagnosis.CreateTime,
+                        Code = diagnosis.IcdDiagnosis.MkbCode,
+                        Name = diagnosis.IcdDiagnosis.MkbName,
+                        Description = diagnosis.Description,
+                        Type = diagnosis.Type
+                    };
+                }
+                else
+                {
+                    return null;
+                }
             }
             catch (Exception ex)
             {

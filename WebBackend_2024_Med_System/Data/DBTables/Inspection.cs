@@ -47,6 +47,9 @@ namespace WebBackend_2024_Med_System.Data.DBTables
         [DataMember(Name = "previousInspectionId")]
         public Guid? PreviousInspectionId { get; set; }
 
+        [DataMember(Name = "nextInspectionId")]
+        public Guid? NextInspectionId { get; set; }
+
         [DataMember(Name = "patient")]
         public Patient Patient { get; set; }
 

@@ -24,9 +24,17 @@ namespace WebBackend_2024_Med_System.Data
             CreateMap<PatientCreateModel, Patient>();
             CreateMap<Patient, PatientModel>();
 
-            CreateMap<InspectionCreateModel, InspectionModel>();
+            /*            CreateMap<InspectionCreateModel, InspectionModel>();*/
+            /*            CreateMap<InspectionCreateModel, Inspection>()
+                            .ForMember(dest => dest.Diagnoses, opt => opt.MapFrom(src => src.Diagnoses));*/
+
             CreateMap<InspectionCreateModel, Inspection>()
-                .ForMember(dest => dest.Diagnoses, opt => opt.MapFrom(src => src.Diagnoses));
+                .ForMember(dest => dest.Diagnoses, opt => opt.Ignore())
+                .ForMember(dest => dest.Consultations, opt => opt.Ignore());
+
+
+            CreateMap<Inspection, InspectionPreviewModel>();
+
 
             /*            CreateMap<DiagnosisCreateModel, DiagnosisModel>()
                             .ForMember(dest => dest.Code, opt => opt.MapFrom(src => src.IcdDiagnosisId));*/
@@ -35,7 +43,6 @@ namespace WebBackend_2024_Med_System.Data
             CreateMap<Doctor, DoctorModel>();
             CreateMap<ConsultationCreateModel, Consultation>();
 
-            CreateMap<InspectionDiagnosis, DiagnosisModel>();
             CreateMap<Consultation, InspectionConsultationModel>()
                 .ForMember(dest => dest.InspectionId, opt => opt.MapFrom(src => src.Inspection.Id));
 
@@ -57,8 +64,10 @@ namespace WebBackend_2024_Med_System.Data
                 .ForMember(dest => dest.Code, opt => opt.MapFrom(src => src.MkbCode))
                 .ForMember(dest => dest.Name, opt => opt.MapFrom(src => src.MkbName));
 
-            CreateMap<DiagnosisCreateModel, InspectionDiagnosis>()
-                .ForMember(dest => dest.IcdDiagnosisId, opt => opt.MapFrom(src => src.IcdDiagnosisId))
+            CreateMap<InspectionDiagnosis, DiagnosisModel>()
+                .ForMember(dest => dest.Id, opt => opt.MapFrom(src => src.Id))
+                .ForMember(dest => dest.CreateTime, opt => opt.MapFrom(src => src.CreateTime))
+                .ForMember(dest => dest.Code, opt => opt.MapFrom(src => src.IcdDiagnosis.MkbCode))
                 .ForMember(dest => dest.Description, opt => opt.MapFrom(src => src.Description))
                 .ForMember(dest => dest.Type, opt => opt.MapFrom(src => src.Type));
         }

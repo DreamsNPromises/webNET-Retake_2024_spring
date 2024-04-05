@@ -3,6 +3,7 @@ using System.ComponentModel.DataAnnotations;
 using System.Runtime.Serialization;
 using System.Xml.Linq;
 using WebBackend_2024_Med_System.Models.Diagnose;
+using WebBackend_2024_Med_System.Models.IcdDiagnosis;
 
 namespace WebBackend_2024_Med_System.Data.DBTables
 {
@@ -21,7 +22,7 @@ namespace WebBackend_2024_Med_System.Data.DBTables
         [Required]
         [MinLength(1)]
         [DataMember(Name = "code")]
-        public string IcdDiagnosisId { get; set; }
+        public Diagnosis IcdDiagnosis { get; set; }
 
         [DataMember(Name = "description")]
         public string Description { get; set; }

@@ -51,34 +51,23 @@ namespace IO.Swagger.Controllers
         /// <response code="500">InternalServerError</response>
         [HttpGet]
         [Route("/api/inspection/{id}/chain")]
-        [Authorize(AuthenticationSchemes = BearerAuthenticationHandler.SchemeName)]
+        //[Authorize(AuthenticationSchemes = BearerAuthenticationHandler.SchemeName)]
         [ValidateModelState]
         [SwaggerOperation("ApiInspectionIdChainGet")]
         [SwaggerResponse(statusCode: 200, type: typeof(List<InspectionPreviewModel>), description: "Success")]
         [SwaggerResponse(statusCode: 500, type: typeof(ResponseModel), description: "InternalServerError")]
-        public virtual IActionResult ApiInspectionIdChainGet([FromRoute][Required]Guid? id)
-        { 
-            //TODO: Uncomment the next line to return response 200 or use other options such as return this.NotFound(), return this.BadRequest(..), ...
-            // return StatusCode(200, default(List<InspectionPreviewModel>));
+        public virtual async Task<IActionResult> ApiInspectionIdChainGet([FromRoute][Required]Guid id)
+        {
+            try
+            {
+                var inspection = await _inspectionService.GetInspectionChain(id);
 
-            //TODO: Uncomment the next line to return response 400 or use other options such as return this.NotFound(), return this.BadRequest(..), ...
-            // return StatusCode(400);
-
-            //TODO: Uncomment the next line to return response 401 or use other options such as return this.NotFound(), return this.BadRequest(..), ...
-            // return StatusCode(401);
-
-            //TODO: Uncomment the next line to return response 404 or use other options such as return this.NotFound(), return this.BadRequest(..), ...
-            // return StatusCode(404);
-
-            //TODO: Uncomment the next line to return response 500 or use other options such as return this.NotFound(), return this.BadRequest(..), ...
-            // return StatusCode(500, default(ResponseModel));
-            string exampleJson = null;
-            exampleJson = "[ {\n  \"date\" : \"2000-01-23T04:56:07.000+00:00\",\n  \"conclusion\" : \"Disease\",\n  \"doctor\" : \"doctor\",\n  \"previousId\" : \"046b6c7f-0b8a-43b9-b35d-6489e6daee91\",\n  \"hasChain\" : true,\n  \"createTime\" : \"2000-01-23T04:56:07.000+00:00\",\n  \"doctorId\" : \"046b6c7f-0b8a-43b9-b35d-6489e6daee91\",\n  \"patientId\" : \"046b6c7f-0b8a-43b9-b35d-6489e6daee91\",\n  \"patient\" : \"patient\",\n  \"diagnosis\" : {\n    \"code\" : \"code\",\n    \"createTime\" : \"2000-01-23T04:56:07.000+00:00\",\n    \"name\" : \"name\",\n    \"description\" : \"description\",\n    \"id\" : \"046b6c7f-0b8a-43b9-b35d-6489e6daee91\",\n    \"type\" : \"Main\"\n  },\n  \"hasNested\" : true,\n  \"id\" : \"046b6c7f-0b8a-43b9-b35d-6489e6daee91\"\n}, {\n  \"date\" : \"2000-01-23T04:56:07.000+00:00\",\n  \"conclusion\" : \"Disease\",\n  \"doctor\" : \"doctor\",\n  \"previousId\" : \"046b6c7f-0b8a-43b9-b35d-6489e6daee91\",\n  \"hasChain\" : true,\n  \"createTime\" : \"2000-01-23T04:56:07.000+00:00\",\n  \"doctorId\" : \"046b6c7f-0b8a-43b9-b35d-6489e6daee91\",\n  \"patientId\" : \"046b6c7f-0b8a-43b9-b35d-6489e6daee91\",\n  \"patient\" : \"patient\",\n  \"diagnosis\" : {\n    \"code\" : \"code\",\n    \"createTime\" : \"2000-01-23T04:56:07.000+00:00\",\n    \"name\" : \"name\",\n    \"description\" : \"description\",\n    \"id\" : \"046b6c7f-0b8a-43b9-b35d-6489e6daee91\",\n    \"type\" : \"Main\"\n  },\n  \"hasNested\" : true,\n  \"id\" : \"046b6c7f-0b8a-43b9-b35d-6489e6daee91\"\n} ]";
-            
-                        var example = exampleJson != null
-                        ? JsonConvert.DeserializeObject<List<InspectionPreviewModel>>(exampleJson)
-                        : default(List<InspectionPreviewModel>);            //TODO: Change the data returned
-            return new ObjectResult(example);
+                return Ok(inspection);
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, new ResponseModel { Status = "error", Message = "Internal Server Error" });
+            }
         }
 
         /// <summary>

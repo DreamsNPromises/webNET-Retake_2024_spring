@@ -179,12 +179,23 @@ namespace WebBackend_2024_Med_System.Services
                 {
                     var diagnoseCreateModel = _mapper.Map<DiagnosisCreateModel>(diagnose);
 
+
+
                     //Тут должен быть метод по нахождению Code, Name в DiagnosisModel
                     //Или не нужен
 
-                    var diagnoseEntity = _mapper.Map<InspectionDiagnosis>(diagnoseCreateModel);
-                    diagnoseEntity.Inspection = inspection;
-                    diagnoseEntity.CreateTime = DateTime.UtcNow;
+                    var IcdDiagnosis = _dbContext.Diagnoses.FirstOrDefault(i => i.Id == diagnoseCreateModel.IcdDiagnosisId);
+
+                    //Обработка, что диагноз Icd-10 с таким id существует
+
+                    var diagnoseEntity = new InspectionDiagnosis
+                    {
+                        CreateTime = DateTime.UtcNow,
+                        IcdDiagnosis = IcdDiagnosis,
+                        Description = diagnose.Description,
+                        Inspection = inspection,
+                        Type = diagnose.Type,
+                    };
 
                     diagnoses.Add(diagnoseEntity);
                     _dbContext.InspectionDiagnoses.Add(diagnoseEntity);
@@ -252,49 +263,57 @@ namespace WebBackend_2024_Med_System.Services
             int? page,
             int? size)
         {
-/*            var inspections = await _dbContext.Inspections
-                .Where(i => i.Patient.Id == patientId)
-                .ToListAsync();
+            /*            var inspections = await _dbContext.Inspections
+                            .Where(i => i.Patient.Id == patientId)
+                            .ToListAsync();
 
-            return _mapper.Map<List<InspectionModel>>(inspections);*/
-
-            IQueryable<Inspection> query = _dbContext.Inspections;
-
-            if (patientId.HasValue)
+                        return _mapper.Map<List<InspectionModel>>(inspections);*/
+            try
             {
-                query = query.Where(i => i.Patient.Id == patientId.Value);
-            }
+                IQueryable<Inspection> query = _dbContext.Inspections;
 
-            // Добавляем остальные фильтры и сортировку...
-
-            // Применяем пагинацию
-            if (page.HasValue && size.HasValue)
-            {
-                query = query.Skip((page.Value - 1) * size.Value).Take(size.Value);
-            }
-
-            var inspections = await query.ToListAsync();
-
-            var inspectionPreviewModels = _mapper.Map<List<InspectionPreviewModel>>(inspections);
-
-            var responseModel = new InspectionPagedListModel
-            {
-                Inspections = inspectionPreviewModels,
-                Pagination = new PageInfoModel
+                if (patientId.HasValue)
                 {
-                    Size = size ?? 0,
-                    Count = inspectionPreviewModels.Count,
-                    Current = page ?? 0
+                    query = query.Where(i => i.Patient.Id == patientId.Value);
                 }
-            };
 
-            return responseModel;
+                // Добавляем остальные фильтры и сортировку...
+
+                // Применяем пагинацию
+                if (page.HasValue && size.HasValue)
+                {
+                    query = query.Skip((page.Value - 1) * size.Value).Take(size.Value);
+                }
+
+                var inspections = await query.ToListAsync();
+
+                var inspectionPreviewModels = _mapper.Map<List<InspectionPreviewModel>>(inspections);
+
+                var responseModel = new InspectionPagedListModel
+                {
+                    Inspections = inspectionPreviewModels,
+                    Pagination = new PageInfoModel
+                    {
+                        Size = size ?? 0,
+                        Count = inspectionPreviewModels.Count,
+                        Current = page ?? 0
+                    }
+                };
+
+                return responseModel;
+            }
+            catch (Exception ex)
+            {
+                // Здесь можно добавить логирование исключения
+                Console.WriteLine($"An error occurred: {ex.Message}");
+                throw; // Повторное возбуждение исключения для передачи его вызывающему коду
+            }
         }
 
         public async Task<Patient> GetPatientCardAsync(Guid id)
         {
             var patient = await _dbContext.Patients.FindAsync(id);
-            
+
             if (patient == null) return null;
 
             return patient;

@@ -196,6 +196,9 @@ namespace WebBackend_2024_Med_System.Migrations
                     b.Property<Guid>("DoctorId")
                         .HasColumnType("uuid");
 
+                    b.Property<Guid?>("NextInspectionId")
+                        .HasColumnType("uuid");
+
                     b.Property<DateTime?>("NextVisitDate")
                         .HasColumnType("timestamp with time zone");
 
@@ -231,9 +234,8 @@ namespace WebBackend_2024_Med_System.Migrations
                         .IsRequired()
                         .HasColumnType("text");
 
-                    b.Property<string>("IcdDiagnosisId")
-                        .IsRequired()
-                        .HasColumnType("text");
+                    b.Property<int>("IcdDiagnosisId")
+                        .HasColumnType("integer");
 
                     b.Property<Guid>("InspectionId")
                         .HasColumnType("uuid");
@@ -242,6 +244,8 @@ namespace WebBackend_2024_Med_System.Migrations
                         .HasColumnType("integer");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("IcdDiagnosisId");
 
                     b.HasIndex("InspectionId");
 
@@ -365,11 +369,19 @@ namespace WebBackend_2024_Med_System.Migrations
 
             modelBuilder.Entity("WebBackend_2024_Med_System.Data.DBTables.InspectionDiagnosis", b =>
                 {
+                    b.HasOne("WebBackend_2024_Med_System.Data.DBTables.Diagnosis", "IcdDiagnosis")
+                        .WithMany()
+                        .HasForeignKey("IcdDiagnosisId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
                     b.HasOne("WebBackend_2024_Med_System.Data.DBTables.Inspection", "Inspection")
                         .WithMany("Diagnoses")
                         .HasForeignKey("InspectionId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+
+                    b.Navigation("IcdDiagnosis");
 
                     b.Navigation("Inspection");
                 });
