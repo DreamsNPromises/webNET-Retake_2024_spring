@@ -23,6 +23,7 @@ using WebBackend_2024_Med_System.Models.Consultation;
 using static System.Runtime.InteropServices.JavaScript.JSType;
 using System.Xml.Linq;
 using WebBackend_2024_Med_System.Services;
+using System.Security.Claims;
 
 namespace IO.Swagger.Controllers
 {
@@ -38,7 +39,6 @@ namespace IO.Swagger.Controllers
         {
             _consultationService = consultationService;
         }
-
 
         /// <summary>
         /// Edit comment
@@ -89,32 +89,19 @@ namespace IO.Swagger.Controllers
         [SwaggerOperation("ApiConsultationGet")]
         [SwaggerResponse(statusCode: 200, type: typeof(InspectionPagedListModel), description: "Inspections for consultation list retrieved")]
         [SwaggerResponse(statusCode: 500, type: typeof(ResponseModel), description: "InternalServerError")]
-        public virtual async Task<IActionResult> ApiConsultationGet([FromQuery]bool? grouped, [FromQuery]List<Guid?> icdRoots, [FromQuery][Range(1, 2147483647)]int? page, [FromQuery][Range(1, 2147483647)]int? size)
+        public virtual async Task<IActionResult> ApiConsultationGet([FromQuery]bool? grouped, [FromQuery]List<int> icdRoots, [FromQuery][Range(1, 2147483647)]int? page, [FromQuery][Range(1, 2147483647)]int? size)
         {
-            //TODO: Uncomment the next line to return response 200 or use other options such as return this.NotFound(), return this.BadRequest(..), ...
-            // return StatusCode(200, default(Guid?));
+            try
+            {
+                var doctorEmail = HttpContext.User.FindFirst(ClaimTypes.Email)?.Value;
 
-            //TODO: Uncomment the next line to return response 400 or use other options such as return this.NotFound(), return this.BadRequest(..), ...
-            // return StatusCode(400);
-
-            //TODO: Uncomment the next line to return response 401 or use other options such as return this.NotFound(), return this.BadRequest(..), ...
-            // return StatusCode(401);
-
-            //TODO: Uncomment the next line to return response 403 or use other options such as return this.NotFound(), return this.BadRequest(..), ...
-            // return StatusCode(403);
-
-            //TODO: Uncomment the next line to return response 404 or use other options such as return this.NotFound(), return this.BadRequest(..), ...
-            // return StatusCode(404);
-
-            //TODO: Uncomment the next line to return response 500 or use other options such as return this.NotFound(), return this.BadRequest(..), ...
-            // return StatusCode(500, default(ResponseModel));
-            string exampleJson = null;
-            exampleJson = "\"046b6c7f-0b8a-43b9-b35d-6489e6daee91\"";
-
-            var example = exampleJson != null
-            ? JsonConvert.DeserializeObject<Guid?>(exampleJson)
-            : default(Guid?);            //TODO: Change the data returned
-            return new ObjectResult(example);
+                var inspections = await _consultationService.GetYourSpecialityInspectionsAsync(doctorEmail, grouped, icdRoots, page, size);
+                return Ok();
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, new ResponseModel { Status = "error", Message = "Internal Server Error" });
+            }
         }
 
         /// <summary>

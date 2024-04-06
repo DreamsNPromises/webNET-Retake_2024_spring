@@ -14,6 +14,7 @@ using WebBackend_2024_Med_System.Models.Diagnose;
 using WebBackend_2024_Med_System.Models.Doctor;
 using WebBackend_2024_Med_System.Models.Inspection;
 using WebBackend_2024_Med_System.Models.Patient;
+using System.Security.Authentication;
 
 namespace WebBackend_2024_Med_System.Services
 {
@@ -275,6 +276,20 @@ namespace WebBackend_2024_Med_System.Services
                     query = query.Where(i => i.Patient.Id == patientId.Value);
                 }
 
+                if (grouped.Value == true)
+                {
+                    query = query.Where(i => i.PreviousInspectionId == null);
+                }
+/*
+                if (icdRoots.Count != 0)
+                {
+                    var icdRootCodes = GetIcdRootCodes(icdRoots.Distinct().ToList());
+
+                    query = query
+                        .Where(i => i.Diagnoses
+                        .Any(d => d.Type == DiagnosisType.MainEnum && icdRootCodes.Contains(d.IcdDiagnosis.RootCode)));
+                }*/
+
                 // Добавляем остальные фильтры и сортировку...
 
                 // Применяем пагинацию
@@ -307,6 +322,30 @@ namespace WebBackend_2024_Med_System.Services
                 throw; // Повторное возбуждение исключения для передачи его вызывающему коду
             }
         }
+
+/*        public List<string> GetIcdRootCodes(List<Guid> icdRoots)
+        {
+            var icdRootCodes = new List<string>();
+
+            foreach (var diagnosisId in icdRoots)
+            {
+                var diagnosis = _dbContext.Diagnoses.FirstOrDefault(d => d.Id == diagnosisId);
+
+                if (diagnosis == null)
+                {
+                    throw new KeyNotFoundException($"Diagnosis with ID {diagnosisId} not found in the database");
+                }
+
+                if (diagnosis.ParentId != null)
+                {
+                    throw new InvalidCredentialException($"Diagnosis with ID {diagnosisId} is not a root diagnosis");
+                }
+
+                icdRootCodes.Add(diagnosis.MkbCode);
+            }
+
+            return icdRootCodes;
+        }*/
 
         public async Task<Patient> GetPatientCardAsync(Guid id)
         {

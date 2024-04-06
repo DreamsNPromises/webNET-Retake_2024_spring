@@ -112,7 +112,7 @@ namespace WebBackend_2024_Med_System.Services
                 return null;
             }
 
-            return _mapper.Map<Doctor>(doctor);
+            return doctor;
         }
 
         private bool isDoctorExist(string email)
