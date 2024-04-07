@@ -34,7 +34,7 @@ namespace WebBackend_2024_Med_System.Services
         Task<InspectionPagedListModel> GetInspectionsAsync(
             Guid? patientId,
             bool? grouped,
-            List<Guid?> icdRoots,
+            List<int> icdRoots,
             int? page,
             int? size);
         Task<Patient> GetPatientCardAsync(Guid patientId);
@@ -46,12 +46,14 @@ namespace WebBackend_2024_Med_System.Services
         private readonly ApplicationDBContext _dbContext;
         private readonly IMapper _mapper;
         private readonly IDoctorService _doctorService;
+        private readonly IDictionaryService _dictionaryService;
 
-        public PatientService(ApplicationDBContext dbContext, IMapper mapper, IDoctorService doctorService)
+        public PatientService(ApplicationDBContext dbContext, IMapper mapper, IDoctorService doctorService, IDictionaryService dictionaryService)
         {
             _dbContext = dbContext;
             _mapper = mapper;
             _doctorService = doctorService;
+            _dictionaryService = dictionaryService;
         }
 
         public async Task<Guid> CreatePatientAsync(PatientCreateModel model)
@@ -258,7 +260,7 @@ namespace WebBackend_2024_Med_System.Services
         public async Task<InspectionPagedListModel> GetInspectionsAsync(
             Guid? patientId,
             bool? grouped,
-            List<Guid?> icdRoots,
+            List<int> icdRoots,
             int? page,
             int? size)
         {
@@ -280,19 +282,16 @@ namespace WebBackend_2024_Med_System.Services
                 {
                     query = query.Where(i => i.PreviousInspectionId == null);
                 }
-/*
+
                 if (icdRoots.Count != 0)
                 {
-                    var icdRootCodes = GetIcdRootCodes(icdRoots.Distinct().ToList());
+                    var icdRootCodes = _dictionaryService.GetIcdRootCodes(icdRoots.Distinct().ToList());
 
                     query = query
                         .Where(i => i.Diagnoses
                         .Any(d => d.Type == DiagnosisType.MainEnum && icdRootCodes.Contains(d.IcdDiagnosis.RootCode)));
-                }*/
+                }
 
-                // Добавляем остальные фильтры и сортировку...
-
-                // Применяем пагинацию
                 if (page.HasValue && size.HasValue)
                 {
                     query = query.Skip((page.Value - 1) * size.Value).Take(size.Value);
@@ -322,30 +321,6 @@ namespace WebBackend_2024_Med_System.Services
                 throw; // Повторное возбуждение исключения для передачи его вызывающему коду
             }
         }
-
-/*        public List<string> GetIcdRootCodes(List<Guid> icdRoots)
-        {
-            var icdRootCodes = new List<string>();
-
-            foreach (var diagnosisId in icdRoots)
-            {
-                var diagnosis = _dbContext.Diagnoses.FirstOrDefault(d => d.Id == diagnosisId);
-
-                if (diagnosis == null)
-                {
-                    throw new KeyNotFoundException($"Diagnosis with ID {diagnosisId} not found in the database");
-                }
-
-                if (diagnosis.ParentId != null)
-                {
-                    throw new InvalidCredentialException($"Diagnosis with ID {diagnosisId} is not a root diagnosis");
-                }
-
-                icdRootCodes.Add(diagnosis.MkbCode);
-            }
-
-            return icdRootCodes;
-        }*/
 
         public async Task<Patient> GetPatientCardAsync(Guid id)
         {

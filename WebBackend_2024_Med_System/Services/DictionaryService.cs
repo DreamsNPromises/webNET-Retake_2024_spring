@@ -20,6 +20,7 @@ namespace WebBackend_2024_Med_System.Services
         Task<SpecialtiesPagedListModel> GetSpecialitiesList(string? name, int? page, int? size);
         Task<List<Icd10RecordModel>> GetRootDiagnoses();
         Task<Icd10SearchModel> GetDiagnosesList(string? request, int? page, int? size);
+        List<string> GetIcdRootCodes(List<int> icdRoots);
     }
 
     public class DictionaryService : IDictionaryService
@@ -127,6 +128,30 @@ namespace WebBackend_2024_Med_System.Services
             public bool SpecialityExists(Guid id)
         {
             return _dbContext.Specialities.FirstOrDefault(s => s.Id == id) != null;
+        }
+
+        public List<string> GetIcdRootCodes(List<int> icdRoots)
+        {
+            var icdRootCodes = new List<string>();
+
+            foreach (var diagnosisId in icdRoots)
+            {
+                var diagnosis = _dbContext.Diagnoses.FirstOrDefault(d => d.Id == diagnosisId);
+
+                if (diagnosis == null)
+                {
+                    throw new KeyNotFoundException($"Diagnosis with ID {diagnosisId} not found in the database");
+                }
+
+                if (diagnosis.ParentId != null)
+                {
+                    throw new InvalidCredentialException($"Diagnosis with ID {diagnosisId} is not a root diagnosis");
+                }
+
+                icdRootCodes.Add(diagnosis.MkbCode);
+            }
+
+            return icdRootCodes;
         }
     }
 }

@@ -179,7 +179,7 @@ namespace IO.Swagger.Controllers
         public virtual async Task<IActionResult> ApiPatientIdInspectionsGet(
             [FromRoute][Required] Guid? id,
             [FromQuery] bool? grouped,
-            [FromQuery] List<Guid?> icdRoots,
+            [FromQuery] List<int> icdRoots,
             [FromQuery][Range(1, 2147483647)] int? page,
             [FromQuery][Range(1, 2147483647)] int? size)
         {

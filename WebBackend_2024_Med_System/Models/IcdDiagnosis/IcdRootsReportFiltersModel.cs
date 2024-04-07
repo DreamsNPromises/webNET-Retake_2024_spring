@@ -20,29 +20,15 @@ using Newtonsoft.Json;
 
 namespace WebBackend_2024_Med_System.Models.IcdDiagnosis
 {
-    /// <summary>
-    /// 
-    /// </summary>
     [DataContract]
     public partial class IcdRootsReportFiltersModel : IEquatable<IcdRootsReportFiltersModel>
     {
-        /// <summary>
-        /// Gets or Sets Start
-        /// </summary>
 
         [DataMember(Name = "start")]
         public DateTime? Start { get; set; }
 
-        /// <summary>
-        /// Gets or Sets End
-        /// </summary>
-
         [DataMember(Name = "end")]
         public DateTime? End { get; set; }
-
-        /// <summary>
-        /// Gets or Sets IcdRoots
-        /// </summary>
 
         [DataMember(Name = "icdRoots")]
         public List<string> IcdRoots { get; set; }

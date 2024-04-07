@@ -52,6 +52,13 @@ namespace WebBackend_2024_Med_System.Services
                             {
                                 var diagnosisEntity = _mapper.Map<Diagnosis>(diagnosis);
 
+                                var rootDiagnosis = diagnoses.FirstOrDefault(d => d.ID == diagnosis.ID_PARENT);
+
+                                if (rootDiagnosis != null)
+                                {
+                                    diagnosisEntity.RootCode = rootDiagnosis.MKB_CODE;
+                                }
+
                                 _dbContext.Diagnoses.Add(diagnosisEntity);
                             }
                         }

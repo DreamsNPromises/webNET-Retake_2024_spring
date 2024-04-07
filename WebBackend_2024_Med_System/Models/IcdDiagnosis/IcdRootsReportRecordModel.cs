@@ -21,39 +21,21 @@ using IO.Swagger.Models;
 
 namespace WebBackend_2024_Med_System.Models.IcdDiagnosis
 {
-    /// <summary>
-    /// 
-    /// </summary>
     [DataContract]
     public partial class IcdRootsReportRecordModel : IEquatable<IcdRootsReportRecordModel>
     {
-        /// <summary>
-        /// Gets or Sets PatientName
-        /// </summary>
 
         [DataMember(Name = "patientName")]
         public string PatientName { get; set; }
 
-        /// <summary>
-        /// Gets or Sets PatientBirthdate
-        /// </summary>
-
         [DataMember(Name = "patientBirthdate")]
         public DateTime? PatientBirthdate { get; set; }
-
-        /// <summary>
-        /// Gets or Sets Gender
-        /// </summary>
 
         [DataMember(Name = "gender")]
         public Gender Gender { get; set; }
 
-        /// <summary>
-        /// Gets or Sets VisitsByRoot
-        /// </summary>
-
         [DataMember(Name = "visitsByRoot")]
-        public Dictionary<string, int?> VisitsByRoot { get; set; }
+        public Dictionary<string, int> VisitsByRoot { get; set; }
 
         /// <summary>
         /// Returns the string presentation of the object

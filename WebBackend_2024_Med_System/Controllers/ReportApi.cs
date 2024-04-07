@@ -18,6 +18,10 @@ using IO.Swagger.Attributes;
 using IO.Swagger.Security;
 using Microsoft.AspNetCore.Authorization;
 using WebBackend_2024_Med_System.Models.IcdDiagnosis;
+using IO.Swagger.Models;
+using Microsoft.AspNetCore.Authentication;
+using System.Security.Authentication;
+using WebBackend_2024_Med_System.Services;
 
 namespace IO.Swagger.Controllers
 {
@@ -26,7 +30,14 @@ namespace IO.Swagger.Controllers
     /// </summary>
     [ApiController]
     public class ReportApiController : ControllerBase
-    { 
+    {
+        private readonly IRecordService _recordService;
+
+        public ReportApiController(IRecordService recordService)
+        {
+            _recordService = recordService;
+        }
+
         /// <summary>
         /// Get a report on patients&#x27; visits based on ICD-10 roots for a specified time interval
         /// </summary>
@@ -40,33 +51,35 @@ namespace IO.Swagger.Controllers
         /// <response code="500">Server error</response>
         [HttpGet]
         [Route("/api/report/icdrootsreport")]
-        [Authorize(AuthenticationSchemes = BearerAuthenticationHandler.SchemeName)]
+        //[Authorize(AuthenticationSchemes = BearerAuthenticationHandler.SchemeName)]
         [ValidateModelState]
         [SwaggerOperation("ApiReportIcdrootsreportGet")]
         [SwaggerResponse(statusCode: 200, type: typeof(IcdRootsReportModel), description: "Report extracted successfully")]
-        public virtual IActionResult ApiReportIcdrootsreportGet([FromQuery][Required()]DateTime? start, [FromQuery][Required()]DateTime? end, [FromQuery]List<Guid?> icdRoots)
-        { 
-            //TODO: Uncomment the next line to return response 200 or use other options such as return this.NotFound(), return this.BadRequest(..), ...
-            // return StatusCode(200, default(IcdRootsReportModel));
+        public virtual async Task<IActionResult> ApiReportIcdrootsreportGet([FromQuery][Required()]DateTime start, [FromQuery][Required()]DateTime end, [FromQuery]List<int> icdRoots)
+        {
+            try
+            {
+                var report = await _recordService.GetIcdRootsReport(start, end, icdRoots);
 
-            //TODO: Uncomment the next line to return response 400 or use other options such as return this.NotFound(), return this.BadRequest(..), ...
-            // return StatusCode(400);
-
-            //TODO: Uncomment the next line to return response 401 or use other options such as return this.NotFound(), return this.BadRequest(..), ...
-            // return StatusCode(401);
-
-            //TODO: Uncomment the next line to return response 403 or use other options such as return this.NotFound(), return this.BadRequest(..), ...
-            // return StatusCode(403);
-
-            //TODO: Uncomment the next line to return response 500 or use other options such as return this.NotFound(), return this.BadRequest(..), ...
-            // return StatusCode(500);
-            string exampleJson = null;
-            exampleJson = "{\n  \"records\" : [ {\n    \"patientName\" : \"patientName\",\n    \"visitsByRoot\" : {\n      \"key\" : 0\n    },\n    \"gender\" : \"Male\",\n    \"patientBirthdate\" : \"2000-01-23T04:56:07.000+00:00\"\n  }, {\n    \"patientName\" : \"patientName\",\n    \"visitsByRoot\" : {\n      \"key\" : 0\n    },\n    \"gender\" : \"Male\",\n    \"patientBirthdate\" : \"2000-01-23T04:56:07.000+00:00\"\n  } ],\n  \"summaryByRoot\" : {\n    \"key\" : 6\n  },\n  \"filters\" : {\n    \"icdRoots\" : [ \"icdRoots\", \"icdRoots\" ],\n    \"start\" : \"2000-01-23T04:56:07.000+00:00\",\n    \"end\" : \"2000-01-23T04:56:07.000+00:00\"\n  }\n}";
-            
-                        var example = exampleJson != null
-                        ? JsonConvert.DeserializeObject<IcdRootsReportModel>(exampleJson)
-                        : default(IcdRootsReportModel);            //TODO: Change the data returned
-            return new ObjectResult(example);
+                return Ok(report);
+            }
+            catch (InvalidCredentialException e)
+            {
+                return BadRequest(new ResponseModel { Status = "Error", Message = e.Message });
+            }
+            catch (UnauthorizedAccessException e)
+            {
+                return Unauthorized(new ResponseModel { Status = "Error", Message = e.Message });
+            }
+            catch (KeyNotFoundException e)
+            {
+                return NotFound(new ResponseModel { Status = "Error", Message = e.Message });
+            }
+            catch (Exception e)
+            {
+                return StatusCode(StatusCodes.Status500InternalServerError,
+                    new ResponseModel { Status = "Error", Message = e.Message });
+            }
         }
     }
 }

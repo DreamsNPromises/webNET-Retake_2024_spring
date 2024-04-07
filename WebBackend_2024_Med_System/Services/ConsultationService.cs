@@ -29,7 +29,6 @@ namespace WebBackend_2024_Med_System.Services
             int? size);
     }
 
-
     public class ConsultationService : IConsultationService
     {
         private readonly IMapper _mapper;
