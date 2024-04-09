@@ -80,6 +80,11 @@ namespace WebBackend_2024_Med_System.Services
         {
             IQueryable<Patient> query = _dbContext.Patients;
 
+            if (page.HasValue && page <= 0 || size.HasValue && size <= 0)
+            {
+                throw new Exception { Data = { [StatusCodes.Status400BadRequest.ToString()] = "Неправильные значения страницы или размера страницы" } };
+            }
+
             // Применяем фильтры
             if (!string.IsNullOrEmpty(name))
             {
@@ -104,6 +109,11 @@ namespace WebBackend_2024_Med_System.Services
             }
 
             var doctor = await _doctorService.GetDoctorByEmailAsync(doctorEmail);
+
+            if (doctor == null)
+            {
+                throw new Exception { Data = { [StatusCodes.Status404NotFound.ToString()] = "Доктор не найден" } };
+            }
 
             if (onlyMine.HasValue && onlyMine.Value && doctor != null)
             {
@@ -326,15 +336,12 @@ namespace WebBackend_2024_Med_System.Services
         {
             var patient = await _dbContext.Patients.FindAsync(id);
 
-            if (patient == null) return null;
+            if (patient == null)
+            {
+                throw new Exception { Data = { [StatusCodes.Status404NotFound.ToString()] = "Пациент с таким ID не найден" } };
+            };
 
             return patient;
         }
-
-        /*        public async Task<List<InspectionModel>> SearchInspectionsAsync(Guid patientId, InspectionSearchCriteriaModel criteria)
-                {
-                    // Реализация поиска
-                    return null;
-                }*/
     }
 }

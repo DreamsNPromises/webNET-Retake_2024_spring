@@ -54,15 +54,14 @@ namespace IO.Swagger.Controllers
         [SwaggerResponse(statusCode: 500, type: typeof(ResponseModel), description: "InternalServerError")]
         public virtual async Task<IActionResult> ApiPatientPost([FromBody] PatientCreateModel body)
         {
-            try
+            if (!ModelState.IsValid)
             {
-                var patient = await _patientService.CreatePatientAsync(body);
-                return Ok(patient);
+                return BadRequest(ModelState);
             }
-            catch (Exception ex)
-            {
-                return StatusCode(500, new ResponseModel { Status = "error", Message = "Internal Server Error" });
-            }
+
+            var patient = await _patientService.CreatePatientAsync(body);
+
+            return Ok(patient);
         }
 
         /// <summary>
@@ -95,18 +94,17 @@ namespace IO.Swagger.Controllers
             [FromQuery][Range(1, 2147483647)] int? page,
             [FromQuery][Range(1, 2147483647)] int? size)
         {
-            //TODO: обработать 
-
             try
             {
                 string doctorEmail = null;
-                /*
-                                if (!ClaimTypes.Email.IsNullOrEmpty())
-                                {
-                                    doctorEmail = HttpContext.User.FindFirst(ClaimTypes.Email)?.Value;
-                                }*/
+
+                if (!ClaimTypes.Email.IsNullOrEmpty())
+                {
+                    doctorEmail = HttpContext.User.FindFirst(ClaimTypes.Email)?.Value;
+                }
 
                 var patientsPage = await _patientService.GetPatientsAsync(name, conclusions, sorting, scheduledVisits, onlyMine, page, size, doctorEmail);
+                
                 return Ok(patientsPage);
             }
             catch (Exception ex)
@@ -213,21 +211,9 @@ namespace IO.Swagger.Controllers
         [SwaggerResponse(statusCode: 500, type: typeof(ResponseModel), description: "InternalServerError")]
         public virtual async Task<IActionResult> ApiPatientIdGet([FromRoute][Required] Guid id)
         {
-            try
-            {
-                var patient = await _patientService.GetPatientCardAsync(id);
+            var patient = await _patientService.GetPatientCardAsync(id);
 
-                if (patient == null)
-                {
-                    return NotFound(new ResponseModel { Status = "error", Message = "Patient with this id not found" });
-                }
-
-                return Ok(patient);
-            }
-            catch (Exception ex)
-            {
-                return StatusCode(500, new ResponseModel { Status = "error", Message = "Internal Server Error" });
-            }
+            return Ok(patient);
         }
 
         /// <summary>

@@ -16,7 +16,7 @@ namespace WebBackend_2024_Med_System.Services
 {
     public interface IDictionaryService
     {
-        bool SpecialityExists(Guid id);
+        bool SpecialityExists2(Guid id);
         Task<SpecialtiesPagedListModel> GetSpecialitiesList(string? name, int? page, int? size);
         Task<List<Icd10RecordModel>> GetRootDiagnoses();
         Task<Icd10SearchModel> GetDiagnosesList(string? request, int? page, int? size);
@@ -38,12 +38,15 @@ namespace WebBackend_2024_Med_System.Services
         {
             IQueryable<Speciality> query = _dbContext.Specialities;
 
+            if (page.HasValue && page <= 0 || size.HasValue && size <= 0)
+            {
+                throw new Exception { Data = { [StatusCodes.Status400BadRequest.ToString()] = "Неправильные значения страницы или размера страницы" } };
+            }
+
             if (!string.IsNullOrEmpty(name))
             {
                 query = query.Where(p => p.Name.Contains(name));
             }
-
-            /*            var specialities = _dbContext.Specialities.OrderBy(s => s.Name).AsQueryable();*/
 
             if (page.HasValue && size.HasValue)
             {
@@ -93,6 +96,11 @@ namespace WebBackend_2024_Med_System.Services
         {
             IQueryable<Diagnosis> query = _dbContext.Diagnoses;
 
+            if (page.HasValue && page <= 0 || size.HasValue && size <= 0)
+            {
+                throw new Exception { Data = { [StatusCodes.Status400BadRequest.ToString()] = "Неправильные значения страницы или размера страницы" } };
+            }
+
             if (!string.IsNullOrEmpty(request))
             {
                 query = query.Where(d => d.MkbName.ToLower().Contains(request.ToLower()) || d.MkbCode.ToLower().Contains(request.ToLower()));
@@ -125,7 +133,7 @@ namespace WebBackend_2024_Med_System.Services
             return response;
         }
 
-            public bool SpecialityExists(Guid id)
+        public bool SpecialityExists2(Guid id)
         {
             return _dbContext.Specialities.FirstOrDefault(s => s.Id == id) != null;
         }

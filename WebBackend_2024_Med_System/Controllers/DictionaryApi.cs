@@ -57,21 +57,18 @@ namespace IO.Swagger.Controllers
         [SwaggerResponse(statusCode: 200, type: typeof(Icd10SearchModel), description: "Searching result extracted")]
         [SwaggerResponse(statusCode: 500, type: typeof(ResponseModel), description: "InternalServerError")]
         public virtual async Task<IActionResult> ApiDictionaryIcd10Get(
-            [FromQuery]string? request, 
-            [FromQuery][Range(1, 2147483647)]int? page, 
-            [FromQuery][Range(1, 2147483647)]int? size)
+            [FromQuery] string? request,
+            [FromQuery][Range(1, 2147483647)] int? page,
+            [FromQuery][Range(1, 2147483647)] int? size)
         {
-            try
+            if (!ModelState.IsValid)
             {
-                var diagnoses = await _dictionaryService.GetDiagnosesList(request, page, size);
+                return BadRequest(ModelState);
+            }
 
-                return Ok(diagnoses);
-            }
-            catch (Exception ex)
-            {
-                // Обработка ошибки и возврат InternalServerError
-                return StatusCode(500, new ResponseModel { Status = "error", Message = "Internal Server Error" });
-            }
+            var diagnoses = await _dictionaryService.GetDiagnosesList(request, page, size);
+
+            return Ok(diagnoses);
         }
 
         /// <summary>
@@ -87,17 +84,9 @@ namespace IO.Swagger.Controllers
         [SwaggerResponse(statusCode: 500, type: typeof(ResponseModel), description: "InternalServerError")]
         public virtual async Task<IActionResult> ApiDictionaryIcd10RootsGet()
         {
-            try
-            {
-                var diagnosesRoot = await _dictionaryService.GetRootDiagnoses();
+            var diagnosesRoot = await _dictionaryService.GetRootDiagnoses();
 
-                return Ok(diagnosesRoot);
-            }
-            catch (Exception ex)
-            {
-                // Обработка ошибки и возврат InternalServerError
-                return StatusCode(500, new ResponseModel { Status = "error", Message = "Internal Server Error" });
-            }
+            return Ok(diagnosesRoot);
         }
 
         /// <summary>
@@ -116,19 +105,18 @@ namespace IO.Swagger.Controllers
         [SwaggerResponse(statusCode: 200, type: typeof(SpecialtiesPagedListModel), description: "Specialties paged list retrieved")]
         [SwaggerResponse(statusCode: 500, type: typeof(ResponseModel), description: "InternalServerError")]
         public virtual async Task<IActionResult> ApiDictionarySpecialityGet(
-            [FromQuery]string? name,
-            [FromQuery][Range(1, 2147483647)]int? page,
-            [FromQuery][Range(1, 2147483647)]int? size)
+            [FromQuery] string? name,
+            [FromQuery][Range(1, 2147483647)] int? page,
+            [FromQuery][Range(1, 2147483647)] int? size)
         {
-            try
+            if (!ModelState.IsValid)
             {
-                var specialtiesPage = await _dictionaryService.GetSpecialitiesList(name, page, size);
-                return Ok(specialtiesPage);
+                return BadRequest(ModelState);
             }
-            catch (Exception ex)
-            {
-                return StatusCode(500, new ResponseModel { Status = "error", Message = "Internal Server Error" });
-            }
+
+            var specialtiesPage = await _dictionaryService.GetSpecialitiesList(name, page, size);
+
+            return Ok(specialtiesPage);
         }
     }
 }

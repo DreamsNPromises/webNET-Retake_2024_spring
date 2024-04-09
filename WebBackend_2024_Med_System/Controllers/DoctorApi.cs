@@ -47,11 +47,6 @@ namespace IO.Swagger.Controllers
         {
             var token = await _doctorService.RegisterDoctorAsync(body);
 
-            if (token == null)
-            {
-                return Unauthorized(new ResponseModel { Status = "error", Message = "Doctor with this email already exists." });
-            }
-
             return Ok(token);
         }
 
@@ -124,24 +119,11 @@ namespace IO.Swagger.Controllers
         [SwaggerResponse(statusCode: 500, type: typeof(ResponseModel), description: "InternalServerError")]
         public virtual async Task<IActionResult> ApiDoctorProfileGet()
         {
-            try
-            {
-                var doctorEmail = HttpContext.User.FindFirst(ClaimTypes.Email)?.Value;
+            var doctorEmail = HttpContext.User.FindFirst(ClaimTypes.Email)?.Value;
 
-                var doctor = await _doctorService.GetDoctorByEmailAsync(doctorEmail);
+            var doctor = await _doctorService.GetDoctorByEmailAsync(doctorEmail);
 
-                if (doctor == null)
-                {
-                    return NotFound(new ResponseModel { Status = "error", Message = "Doctor not found" });
-                }
-
-                return Ok(doctor);
-            }
-            catch (Exception ex)
-            {
-                // Обработка ошибки
-                return StatusCode(500, new ResponseModel { Status = "error", Message = "Internal Server Error" });
-            }
+            return Ok(doctor);
         }
 
         /// <summary>

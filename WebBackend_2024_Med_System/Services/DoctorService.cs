@@ -51,7 +51,6 @@ namespace WebBackend_2024_Med_System.Services
 
         public async Task<TokenResponse> RegisterDoctorAsync(DoctorRegisterModel model)
         {
-            //Возможно переделать вывод ошибок в TokenResponse
             if (await _dbContext.Doctors.AnyAsync(d => d.Email == model.Email))
             {
                 throw new Exception { Data = { [StatusCodes.Status409Conflict.ToString()] = "Доктор с таким email уже существует" } };
@@ -82,7 +81,7 @@ namespace WebBackend_2024_Med_System.Services
 
             if (doctor == null)
             {
-                return null;
+                throw new Exception { Data = { [StatusCodes.Status404NotFound.ToString()] = "Доктор с таким ID не найден" } };
             }
 
             doctor.Name = model.Name;
@@ -103,7 +102,7 @@ namespace WebBackend_2024_Med_System.Services
 
             if (doctor == null)
             {
-                return null;
+                throw new Exception { Data = { [StatusCodes.Status404NotFound.ToString()] = "Доктор с таким Email не найден" } };
             }
 
             return doctor;
