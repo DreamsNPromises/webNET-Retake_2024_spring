@@ -57,7 +57,7 @@ namespace IO.Swagger.Controllers
         [ValidateModelState]
         [SwaggerOperation("ApiConsultationCommentIdPut")]
         [SwaggerResponse(statusCode: 500, type: typeof(ResponseModel), description: "InternalServerError")]
-        public virtual async Task<IActionResult> ApiConsultationCommentIdPut([FromRoute][Required]Guid id, [FromBody]InspectionCommentCreateModel body)
+        public virtual async Task<IActionResult> ApiConsultationCommentIdPut([FromRoute][Required] Guid id, [FromBody] InspectionCommentCreateModel body)
         {
             try
             {
@@ -89,7 +89,7 @@ namespace IO.Swagger.Controllers
         [SwaggerOperation("ApiConsultationGet")]
         [SwaggerResponse(statusCode: 200, type: typeof(InspectionPagedListModel), description: "Inspections for consultation list retrieved")]
         [SwaggerResponse(statusCode: 500, type: typeof(ResponseModel), description: "InternalServerError")]
-        public virtual async Task<IActionResult> ApiConsultationGet([FromQuery]bool? grouped, [FromQuery]List<int> icdRoots, [FromQuery][Range(1, 2147483647)]int? page, [FromQuery][Range(1, 2147483647)]int? size)
+        public virtual async Task<IActionResult> ApiConsultationGet([FromQuery] bool? grouped, [FromQuery] List<int> icdRoots, [FromQuery][Range(1, 2147483647)] int? page, [FromQuery][Range(1, 2147483647)] int? size)
         {
             try
             {
@@ -122,17 +122,16 @@ namespace IO.Swagger.Controllers
         [SwaggerOperation("ApiConsultationIdCommentPost")]
         [SwaggerResponse(statusCode: 200, type: typeof(Guid?), description: "Success")]
         [SwaggerResponse(statusCode: 500, type: typeof(ResponseModel), description: "InternalServerError")]
-        public virtual async Task<IActionResult> ApiConsultationIdCommentPost([FromRoute][Required]Guid id, [FromBody]CommentCreateModel body)
+        public virtual async Task<IActionResult> ApiConsultationIdCommentPost([FromRoute][Required] Guid id, [FromBody] CommentCreateModel body)
         {
-            try
+            if (!ModelState.IsValid)
             {
-                var commentId = await _consultationService.CreateCommentAsync(id, body);
-                return Ok(commentId);
+                return BadRequest(ModelState);
             }
-            catch (Exception ex)
-            {
-                return StatusCode(500, new ResponseModel { Status = "error", Message = "Internal Server Error" });
-            }
+
+            var commentId = await _consultationService.CreateCommentAsync(id, body);
+
+            return Ok(commentId);
         }
 
         /// <summary>
@@ -150,17 +149,11 @@ namespace IO.Swagger.Controllers
         [SwaggerOperation("ApiConsultationIdGet")]
         [SwaggerResponse(statusCode: 200, type: typeof(ConsultationModel), description: "Success")]
         [SwaggerResponse(statusCode: 500, type: typeof(ResponseModel), description: "InternalServerError")]
-        public virtual async Task<IActionResult> ApiConsultationIdGet([FromRoute][Required]Guid id)
+        public virtual async Task<IActionResult> ApiConsultationIdGet([FromRoute][Required] Guid id)
         {
-            try
-            {
-                var patientsPage = await _consultationService.GetConsultationAsync(id);
-                return Ok(patientsPage);
-            }
-            catch (Exception ex)
-            {
-                return StatusCode(500, new ResponseModel { Status = "error", Message = "Internal Server Error" });
-            }
+            var patientsPage = await _consultationService.GetConsultationAsync(id);
+
+            return Ok(patientsPage);
         }
     }
 }

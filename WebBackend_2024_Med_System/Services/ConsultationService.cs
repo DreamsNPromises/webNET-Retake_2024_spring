@@ -34,12 +34,14 @@ namespace WebBackend_2024_Med_System.Services
         private readonly IMapper _mapper;
         private readonly ApplicationDBContext _dbContext;
         private readonly IDictionaryService _dictionaryService;
+        private readonly IDoctorService _doctorService;
 
-        public ConsultationService(ApplicationDBContext dbContext, IMapper mapper, IDictionaryService dictionaryService)
+        public ConsultationService(ApplicationDBContext dbContext, IMapper mapper, IDictionaryService dictionaryService, IDoctorService doctorService)
         {
             _dbContext = dbContext;
             _mapper = mapper;
             _dictionaryService = dictionaryService;
+            _doctorService = doctorService;
         }
 
         public async Task<ConsultationModel> GetConsultationAsync(Guid id)
@@ -50,7 +52,10 @@ namespace WebBackend_2024_Med_System.Services
                 .Include(i => i.Inspection)
                 .FirstOrDefaultAsync(i => i.Id == id);
 
-            if (consultation == null) return null;
+            if (consultation == null)
+            {
+                throw new Exception { Data = { [StatusCodes.Status404NotFound.ToString()] = "Консультация с таким ID не найдена" } };
+            };
 
             var commentsList = new List<CommentModel>();
 
@@ -58,8 +63,6 @@ namespace WebBackend_2024_Med_System.Services
             {
                 commentsList.Add(_mapper.Map<CommentModel>(comment));
             }
-
-            Console.WriteLine(commentsList.Count());
 
             var consultationModel = new ConsultationModel
             {
@@ -73,53 +76,59 @@ namespace WebBackend_2024_Med_System.Services
             return consultationModel;
         }
 
-        public async Task<Guid> CreateCommentAsync(Guid consultationId, CommentCreateModel model)
+        public async Task<Guid> CreateCommentAsync(Guid consultationId, CommentCreateModel model, string doctorEmail)
         {
-            try
+            Comment? commentParent = await _dbContext.Comments.FirstOrDefaultAsync(i => i.Id == model.ParentId);
+            var consultation = await _dbContext.Consultations.FirstOrDefaultAsync(i => i.Id == consultationId);
+
+            //TODO Добавить поле для доктора, который добавляет комментарий
+            var doctor = await _doctorService.GetDoctorByEmailAsync(doctorEmail);
+
+            if (doctor == null)
             {
-                Comment? commentParent = await _dbContext.Comments.FirstOrDefaultAsync(i => i.Id == model.ParentId);
-                var consultation = await _dbContext.Consultations.FirstOrDefaultAsync(i => i.Id == consultationId);
-
-                //TODO Добавить поле для доктора, который добавляет комментарий
-
-                var comment = new Comment
-                {
-                    CreateTime = DateTime.UtcNow,
-                    Content = model.Content,
-                    Parent = commentParent,
-                    Consultation = consultation
-                };
-
-                _dbContext.Comments.Add(comment);
-                await _dbContext.SaveChangesAsync();
-
-                return comment.Id;
+                throw new Exception { Data = { [StatusCodes.Status404NotFound.ToString()] = "Доктор не найден" } };
             }
-            catch (Exception ex)
+
+            var comment = new Comment
             {
-                // Здесь можно добавить логирование исключения
-                Console.WriteLine($"An error occurred: {ex.Message}");
-                throw; // Повторное возбуждение исключения для передачи его вызывающему коду
-            }
+                CreateTime = DateTime.UtcNow,
+                Content = model.Content,
+                Parent = commentParent,
+                Consultation = consultation,
+                Author = doctor
+            };
+
+            _dbContext.Comments.Add(comment);
+            await _dbContext.SaveChangesAsync();
+
+            return comment.Id;
         }
 
-        public async Task EditCommentAsync(Guid commentId, InspectionCommentCreateModel model)
+        public async Task EditCommentAsync(Guid commentId, InspectionCommentCreateModel model, string doctorEmail)
         {
-            try
-            {
-                var comment = await _dbContext.Comments.FirstOrDefaultAsync(i => i.Id == commentId);
+            var comment = await _dbContext.Comments.FirstOrDefaultAsync(i => i.Id == commentId);
 
-                comment.Content = model.Content;
-                comment.ModifiedDate = DateTime.UtcNow;
-
-                await _dbContext.SaveChangesAsync();
-            }
-            catch (Exception ex)
+            if (comment == null)
             {
-                // Здесь можно добавить логирование исключения
-                Console.WriteLine($"An error occurred: {ex.Message}");
-                throw; // Повторное возбуждение исключения для передачи его вызывающему коду
+                throw new Exception { Data = { [StatusCodes.Status404NotFound.ToString()] = "Комментарий с таким ID не найден" } };
             }
+
+            var doctor = await _doctorService.GetDoctorByEmailAsync(doctorEmail);
+
+            if (doctor == null)
+            {
+                throw new Exception { Data = { [StatusCodes.Status404NotFound.ToString()] = "Доктор не найден" } };
+            }
+
+            if(comment.Author != doctor)
+            {
+                throw new Exception { Data = { [StatusCodes.Status403Forbidden.ToString()] = "Вы не являетесь автором комментария" } };
+            }
+
+            comment.Content = model.Content;
+            comment.ModifiedDate = DateTime.UtcNow;
+
+            await _dbContext.SaveChangesAsync();
         }
 
         public async Task<InspectionPagedListModel> GetYourSpecialityInspectionsAsync(
