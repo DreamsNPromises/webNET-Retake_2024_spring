@@ -54,17 +54,13 @@ namespace WebBackend_2024_Med_System.Services
             //Возможно переделать вывод ошибок в TokenResponse
             if (await _dbContext.Doctors.AnyAsync(d => d.Email == model.Email))
             {
-                throw new InvalidCredentialException("This Email already taken");
+                throw new Exception { Data = { [StatusCodes.Status409Conflict.ToString()] = "Доктор с таким email уже существует" } };
             }
-            /*
-                        if (!_dictionaryService.SpecialityExists(model.SpecialityId))
-                        {
-                            var notFoundException = new NotFoundException(404, "Invalid speciality ID");
-                            return new ObjectResult(notFoundException)
-                            {
-                                StatusCode = notFoundException.status
-                            };
-                        }*/
+
+            if (!_dictionaryService.SpecialityExists(model.SpecialityId))
+            {
+                throw new Exception { Data = { [StatusCodes.Status404NotFound.ToString()] = "Специальность с таким ID не найдена" } };
+            }
 
             var speciality = await _dbContext.Specialities.FindAsync(model.SpecialityId);
 
@@ -76,8 +72,6 @@ namespace WebBackend_2024_Med_System.Services
             await _dbContext.SaveChangesAsync();
 
             var token = new TokenResponse(_jwtService.GenerateToken(new LoginCredentialsModel { Email = model.Email }));
-
-            //return new OkObjectResult(token);
 
             return token;
         }

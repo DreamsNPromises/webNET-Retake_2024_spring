@@ -70,16 +70,10 @@ namespace IO.Swagger.Controllers
         [SwaggerResponse(statusCode: 500, type: typeof(ResponseModel), description: "InternalServerError")]
         public virtual async Task<IActionResult> ApiDoctorLoginPostAsync([FromBody] LoginCredentialsModel body)
         {
+            var token = await _doctorService.AuthenticateDoctorAsync(body);
 
-                if (!ModelState.IsValid)
-                {
-                    return BadRequest(ModelState);
-                }
+            return Ok(token);
 
-                var token = await _doctorService.AuthenticateDoctorAsync(body);
-
-                return Ok(token);
-   
         }
 
         /// <summary>
