@@ -24,6 +24,7 @@ using static System.Runtime.InteropServices.JavaScript.JSType;
 using System.Xml.Linq;
 using WebBackend_2024_Med_System.Services;
 using System.Security.Claims;
+using Microsoft.IdentityModel.Tokens;
 
 namespace IO.Swagger.Controllers
 {
@@ -59,15 +60,20 @@ namespace IO.Swagger.Controllers
         [SwaggerResponse(statusCode: 500, type: typeof(ResponseModel), description: "InternalServerError")]
         public virtual async Task<IActionResult> ApiConsultationCommentIdPut([FromRoute][Required] Guid id, [FromBody] InspectionCommentCreateModel body)
         {
-            try
+            if (!ModelState.IsValid)
             {
-                await _consultationService.EditCommentAsync(id, body);
-                return Ok();
+                return BadRequest(ModelState);
             }
-            catch (Exception ex)
+
+            string doctorEmail = null;
+
+            if (!ClaimTypes.Email.IsNullOrEmpty())
             {
-                return StatusCode(500, new ResponseModel { Status = "error", Message = "Internal Server Error" });
+                doctorEmail = HttpContext.User.FindFirst(ClaimTypes.Email)?.Value;
             }
+
+            await _consultationService.EditCommentAsync(id, body, doctorEmail);
+            return Ok();
         }
 
         /// <summary>
@@ -91,17 +97,15 @@ namespace IO.Swagger.Controllers
         [SwaggerResponse(statusCode: 500, type: typeof(ResponseModel), description: "InternalServerError")]
         public virtual async Task<IActionResult> ApiConsultationGet([FromQuery] bool? grouped, [FromQuery] List<int> icdRoots, [FromQuery][Range(1, 2147483647)] int? page, [FromQuery][Range(1, 2147483647)] int? size)
         {
-            try
+            if (!ModelState.IsValid)
             {
-                var doctorEmail = HttpContext.User.FindFirst(ClaimTypes.Email)?.Value;
+                return BadRequest(ModelState);
+            }
 
-                var inspections = await _consultationService.GetYourSpecialityInspectionsAsync(doctorEmail, grouped, icdRoots, page, size);
-                return Ok();
-            }
-            catch (Exception ex)
-            {
-                return StatusCode(500, new ResponseModel { Status = "error", Message = "Internal Server Error" });
-            }
+            var doctorEmail = HttpContext.User.FindFirst(ClaimTypes.Email)?.Value;
+
+            var inspections = await _consultationService.GetYourSpecialityInspectionsAsync(doctorEmail, grouped, icdRoots, page, size);
+            return Ok(inspections);
         }
 
         /// <summary>
@@ -129,7 +133,14 @@ namespace IO.Swagger.Controllers
                 return BadRequest(ModelState);
             }
 
-            var commentId = await _consultationService.CreateCommentAsync(id, body);
+            string doctorEmail = null;
+
+            if (!ClaimTypes.Email.IsNullOrEmpty())
+            {
+                doctorEmail = HttpContext.User.FindFirst(ClaimTypes.Email)?.Value;
+            }
+
+            var commentId = await _consultationService.CreateCommentAsync(id, body, doctorEmail);
 
             return Ok(commentId);
         }

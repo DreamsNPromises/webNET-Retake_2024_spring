@@ -299,7 +299,7 @@ namespace WebBackend_2024_Med_System.Services
 
                     query = query
                         .Where(i => i.Diagnoses
-                        .Any(d => d.Type == DiagnosisType.MainEnum && icdRootCodes.Contains(d.IcdDiagnosis.RootCode)));
+                        .Any(d => d.Type == DiagnosisType.Main && icdRootCodes.Contains(d.IcdDiagnosis.RootCode)));
                 }
 
                 if (page.HasValue && size.HasValue)

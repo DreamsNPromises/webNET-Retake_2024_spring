@@ -86,7 +86,7 @@ namespace WebBackend_2024_Med_System.Services
 
                 //Работает при условии, что если у осмотра может быть указан сразу Root Code, то тогда осмотр с ним не будет засчитываться,
                 //ибо IcdDiagnosis.RootCode будет равен null
-                var mainDiagnosisRootCode = inspection.Diagnoses.First(d => d.Type == DiagnosisType.MainEnum).IcdDiagnosis.RootCode;
+                var mainDiagnosisRootCode = inspection.Diagnoses.First(d => d.Type == DiagnosisType.Main).IcdDiagnosis.RootCode;
 
                 if (mainDiagnosisRootCode != null && patientsAndVisits[inspection.Patient.Id].ContainsKey(mainDiagnosisRootCode))
                 {

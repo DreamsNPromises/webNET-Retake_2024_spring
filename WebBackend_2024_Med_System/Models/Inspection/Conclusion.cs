@@ -17,12 +17,12 @@ namespace WebBackend_2024_Med_System.Models.Inspection
     {
 
         [EnumMember(Value = "Disease")]
-        DiseaseEnum = 0,
+        Disease = 0,
 
         [EnumMember(Value = "Recovery")]
-        RecoveryEnum = 1,
+        Recovery = 1,
 
         [EnumMember(Value = "Death")]
-        DeathEnum = 2
+        Death = 2
     }
 }

@@ -13,6 +13,7 @@ namespace WebBackend_2024_Med_System.Controllers
             _notificationService = notificationService;
         }
 
+        //Тестовый эндпоинт для проверки отправки сообщения
         [HttpGet]
         [Route("/api/email")]
         public void SendEmail()

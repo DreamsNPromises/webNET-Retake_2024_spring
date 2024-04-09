@@ -19,8 +19,8 @@ namespace WebBackend_2024_Med_System.Services
     public interface IConsultationService
     {
         Task<ConsultationModel> GetConsultationAsync(Guid id);
-        Task<Guid> CreateCommentAsync(Guid consultationId, CommentCreateModel model);
-        Task EditCommentAsync(Guid commentId, InspectionCommentCreateModel model);
+        Task<Guid> CreateCommentAsync(Guid consultationId, CommentCreateModel model, string doctorEmail);
+        Task EditCommentAsync(Guid commentId, InspectionCommentCreateModel model, string doctorEmail);
         Task<InspectionPagedListModel> GetYourSpecialityInspectionsAsync(
             string doctorEmail,
             bool? grouped,
@@ -82,11 +82,17 @@ namespace WebBackend_2024_Med_System.Services
             var consultation = await _dbContext.Consultations.FirstOrDefaultAsync(i => i.Id == consultationId);
 
             //TODO Добавить поле для доктора, который добавляет комментарий
+            //UPD Сделано
             var doctor = await _doctorService.GetDoctorByEmailAsync(doctorEmail);
 
             if (doctor == null)
             {
                 throw new Exception { Data = { [StatusCodes.Status404NotFound.ToString()] = "Доктор не найден" } };
+            }
+
+            if (commentParent != null && doctor.Speciality != commentParent.Author.Speciality)
+            {
+                throw new Exception { Data = { [StatusCodes.Status404NotFound.ToString()] = "Вы не можете оставлять комментарий не для своей специальности" } };
             }
 
             var comment = new Comment
@@ -141,6 +147,11 @@ namespace WebBackend_2024_Med_System.Services
             var specialityId = _dbContext.Doctors
                 .FirstOrDefault(d => d.Email == doctorEmail).Speciality.Id;
 
+            if (page.HasValue && page <= 0 || size.HasValue && size <= 0)
+            {
+                throw new Exception { Data = { [StatusCodes.Status400BadRequest.ToString()] = "Неправильные значения страницы или размера страницы" } };
+            }
+
             IQueryable<Inspection> query = _dbContext.Inspections
                 .Include(i => i.Diagnoses).ThenInclude(d => d.IcdDiagnosis)
                 .Include(i => i.Consultations)
@@ -157,7 +168,7 @@ namespace WebBackend_2024_Med_System.Services
 
                 query = query
                     .Where(i => i.Diagnoses
-                    .Any(d => d.Type == DiagnosisType.MainEnum && icdRootCodes.Contains(d.IcdDiagnosis.RootCode)));
+                    .Any(d => d.Type == DiagnosisType.Main && icdRootCodes.Contains(d.IcdDiagnosis.RootCode)));
             }
 
 

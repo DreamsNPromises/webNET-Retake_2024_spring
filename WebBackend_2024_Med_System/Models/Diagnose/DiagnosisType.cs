@@ -25,12 +25,12 @@ namespace WebBackend_2024_Med_System.Models.Diagnose
     {
 
         [EnumMember(Value = "Main")]
-        MainEnum = 0,
+        Main = 0,
 
         [EnumMember(Value = "Concomitant")]
-        ConcomitantEnum = 1,
+        Concomitant = 1,
 
         [EnumMember(Value = "Complication")]
-        ComplicationEnum = 2
+        Complication = 2
     }
 }
