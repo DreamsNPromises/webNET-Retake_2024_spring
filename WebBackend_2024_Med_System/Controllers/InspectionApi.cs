@@ -51,23 +51,16 @@ namespace IO.Swagger.Controllers
         /// <response code="500">InternalServerError</response>
         [HttpGet]
         [Route("/api/inspection/{id}/chain")]
-        //[Authorize(AuthenticationSchemes = BearerAuthenticationHandler.SchemeName)]
+        [Authorize(AuthenticationSchemes = BearerAuthenticationHandler.SchemeName)]
         [ValidateModelState]
         [SwaggerOperation("ApiInspectionIdChainGet")]
         [SwaggerResponse(statusCode: 200, type: typeof(List<InspectionPreviewModel>), description: "Success")]
         [SwaggerResponse(statusCode: 500, type: typeof(ResponseModel), description: "InternalServerError")]
-        public virtual async Task<IActionResult> ApiInspectionIdChainGet([FromRoute][Required]Guid id)
+        public virtual async Task<IActionResult> ApiInspectionIdChainGet([FromRoute][Required] Guid id)
         {
-            try
-            {
-                var inspection = await _inspectionService.GetInspectionChain(id);
+            var inspection = await _inspectionService.GetInspectionChain(id);
 
-                return Ok(inspection);
-            }
-            catch (Exception ex)
-            {
-                return StatusCode(500, new ResponseModel { Status = "error", Message = "Internal Server Error" });
-            }
+            return Ok(inspection);
         }
 
         /// <summary>
@@ -80,22 +73,16 @@ namespace IO.Swagger.Controllers
         /// <response code="500">InternalServerError</response>
         [HttpGet]
         [Route("/api/inspection/{id}")]
-        //[Authorize(AuthenticationSchemes = BearerAuthenticationHandler.SchemeName)]
+        [Authorize(AuthenticationSchemes = BearerAuthenticationHandler.SchemeName)]
         [ValidateModelState]
         [SwaggerOperation("ApiInspectionIdGet")]
         [SwaggerResponse(statusCode: 200, type: typeof(InspectionModel), description: "Inspection found and successfully extracted")]
         [SwaggerResponse(statusCode: 500, type: typeof(ResponseModel), description: "InternalServerError")]
-        public virtual async Task<IActionResult> ApiInspectionIdGet([FromRoute][Required]Guid id)
+        public virtual async Task<IActionResult> ApiInspectionIdGet([FromRoute][Required] Guid id)
         {
-            try
-            {
-                var inspection = await _inspectionService.GetInspectionAsync(id);
-                return Ok(inspection);
-            }
-            catch (Exception ex)
-            {
-                return StatusCode(500, new ResponseModel { Status = "error", Message = "Internal Server Error" });
-            }
+            var inspection = await _inspectionService.GetInspectionAsync(id);
+
+            return Ok(inspection);
         }
 
         /// <summary>
@@ -115,19 +102,16 @@ namespace IO.Swagger.Controllers
         [ValidateModelState]
         [SwaggerOperation("ApiInspectionIdPut")]
         [SwaggerResponse(statusCode: 500, type: typeof(ResponseModel), description: "InternalServerError")]
-        public virtual async Task<IActionResult> ApiInspectionIdPut([FromRoute][Required]Guid id, [FromBody]InspectionEditModel body)
+        public virtual async Task<IActionResult> ApiInspectionIdPut([FromRoute][Required] Guid id, [FromBody] InspectionEditModel body)
         {
-            try
+            if (!ModelState.IsValid)
             {
-                await _inspectionService.PutInspection(id, body);
+                return BadRequest(ModelState);
+            }
 
-                return Ok();
-            }
-            catch (Exception ex)
-            {
-                // В случае других ошибок возвращаем ошибку с кодом 500
-                return StatusCode(500, new ResponseModel { Message = ex.Message });
-            }
+            await _inspectionService.PutInspection(id, body);
+
+            return Ok();
 
         }
     }

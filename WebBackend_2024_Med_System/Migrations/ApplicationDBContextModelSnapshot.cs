@@ -295,6 +295,19 @@ namespace WebBackend_2024_Med_System.Migrations
                     b.ToTable("Specialities");
                 });
 
+            modelBuilder.Entity("WebBackend_2024_Med_System.Data.DBTables.Token", b =>
+                {
+                    b.Property<string>("InvalidToken")
+                        .HasColumnType("text");
+
+                    b.Property<DateTime>("ExpiredDate")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("InvalidToken");
+
+                    b.ToTable("InvalidTokens");
+                });
+
             modelBuilder.Entity("WebBackend_2024_Med_System.Data.DBTables.Comment", b =>
                 {
                     b.HasOne("WebBackend_2024_Med_System.Data.DBTables.Doctor", "Author")

@@ -16,7 +16,7 @@ namespace WebBackend_2024_Med_System.Services
 {
     public interface IDictionaryService
     {
-        bool SpecialityExists2(Guid id);
+        bool SpecialityExists(Guid id);
         Task<SpecialtiesPagedListModel> GetSpecialitiesList(string? name, int? page, int? size);
         Task<List<Icd10RecordModel>> GetRootDiagnoses();
         Task<Icd10SearchModel> GetDiagnosesList(string? request, int? page, int? size);
@@ -133,7 +133,7 @@ namespace WebBackend_2024_Med_System.Services
             return response;
         }
 
-        public bool SpecialityExists2(Guid id)
+        public bool SpecialityExists(Guid id)
         {
             return _dbContext.Specialities.FirstOrDefault(s => s.Id == id) != null;
         }

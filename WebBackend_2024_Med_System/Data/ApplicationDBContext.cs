@@ -18,12 +18,13 @@ namespace WebBackend_2024_Med_System.Data
         public DbSet<Comment> Comments { get; set; }
         public DbSet<Diagnosis> Diagnoses { get; set; }
         public DbSet<Speciality> Specialities { get; set; }
+        public DbSet<Token> InvalidTokens { get; set; }
 
-/*        protected override void OnModelCreating(ModelBuilder modelBuilder)
-        {
-            modelBuilder.Entity<Diagnosis>().HasIndex(x => x.Id);
+        /*        protected override void OnModelCreating(ModelBuilder modelBuilder)
+                {
+                    modelBuilder.Entity<Diagnosis>().HasIndex(x => x.Id);
 
-            base.OnModelCreating(modelBuilder);
-        }*/
+                    base.OnModelCreating(modelBuilder);
+                }*/
     }
 }

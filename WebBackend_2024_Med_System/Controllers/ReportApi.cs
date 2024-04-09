@@ -51,7 +51,7 @@ namespace IO.Swagger.Controllers
         /// <response code="500">Server error</response>
         [HttpGet]
         [Route("/api/report/icdrootsreport")]
-        //[Authorize(AuthenticationSchemes = BearerAuthenticationHandler.SchemeName)]
+        [Authorize(AuthenticationSchemes = BearerAuthenticationHandler.SchemeName)]
         [ValidateModelState]
         [SwaggerOperation("ApiReportIcdrootsreportGet")]
         [SwaggerResponse(statusCode: 200, type: typeof(IcdRootsReportModel), description: "Report extracted successfully")]

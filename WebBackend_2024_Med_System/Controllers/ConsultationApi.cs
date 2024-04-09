@@ -54,7 +54,7 @@ namespace IO.Swagger.Controllers
         /// <response code="500">InternalServerError</response>
         [HttpPut]
         [Route("/api/consultation/comment/{id}")]
-        //[Authorize(AuthenticationSchemes = BearerAuthenticationHandler.SchemeName)]
+        [Authorize(AuthenticationSchemes = BearerAuthenticationHandler.SchemeName)]
         [ValidateModelState]
         [SwaggerOperation("ApiConsultationCommentIdPut")]
         [SwaggerResponse(statusCode: 500, type: typeof(ResponseModel), description: "InternalServerError")]
@@ -121,7 +121,7 @@ namespace IO.Swagger.Controllers
         /// <response code="500">InternalServerError</response>
         [HttpPost]
         [Route("/api/consultation/{id}/comment")]
-        //[Authorize(AuthenticationSchemes = BearerAuthenticationHandler.SchemeName)]
+        [Authorize(AuthenticationSchemes = BearerAuthenticationHandler.SchemeName)]
         [ValidateModelState]
         [SwaggerOperation("ApiConsultationIdCommentPost")]
         [SwaggerResponse(statusCode: 200, type: typeof(Guid?), description: "Success")]
@@ -155,7 +155,7 @@ namespace IO.Swagger.Controllers
         /// <response code="500">InternalServerError</response>
         [HttpGet]
         [Route("/api/consultation/{id}")]
-        //[Authorize(AuthenticationSchemes = BearerAuthenticationHandler.SchemeName)]
+        [Authorize(AuthenticationSchemes = BearerAuthenticationHandler.SchemeName)]
         [ValidateModelState]
         [SwaggerOperation("ApiConsultationIdGet")]
         [SwaggerResponse(statusCode: 200, type: typeof(ConsultationModel), description: "Success")]

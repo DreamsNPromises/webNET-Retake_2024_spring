@@ -21,6 +21,11 @@ namespace WebBackend_2024_Med_System.Services
         Task<InspectionModel> GetInspectionAsync(Guid id);
         Task<List<InspectionPreviewModel>> GetInspectionChain(Guid rootId);
         Task PutInspection(Guid Id, InspectionEditModel model);
+
+        void ValidateDiagnoses(List<DiagnosisCreateModel> diagnoses);
+        int MainDiagnosesCount(List<DiagnosisCreateModel> diagnoses);
+        void ValidateConclusions(Inspection inspection);
+        bool HasDeathInspection(Patient patient);
     }
 
     public class InspectionService : IInspectionService

@@ -17,6 +17,8 @@ using IO.Swagger.Models;
 using WebBackend_2024_Med_System.Services;
 using System.Security.Claims;
 using WebBackend_2024_Med_System.Models.Doctor;
+using Microsoft.AspNetCore.Authentication;
+using static System.Runtime.InteropServices.JavaScript.JSType;
 
 namespace IO.Swagger.Controllers
 {
@@ -84,23 +86,17 @@ namespace IO.Swagger.Controllers
         [SwaggerOperation("ApiDoctorLogoutPost")]
         [SwaggerResponse(statusCode: 200, type: typeof(ResponseModel), description: "Success")]
         [SwaggerResponse(statusCode: 500, type: typeof(ResponseModel), description: "InternalServerError")]
-        public virtual IActionResult ApiDoctorLogoutPost()
+        public virtual async Task<IActionResult> ApiDoctorLogoutPost()
         {
-            //TODO: Uncomment the next line to return response 200 or use other options such as return this.NotFound(), return this.BadRequest(..), ...
-            // return StatusCode(200, default(ResponseModel));
+            //var doctorToken = HttpContext.User.FindFirst(ClaimTypes.Email)?.Value;
 
-            //TODO: Uncomment the next line to return response 401 or use other options such as return this.NotFound(), return this.BadRequest(..), ...
-            // return StatusCode(401);
+            var doctorToken = await HttpContext.GetTokenAsync("access_token");
 
-            //TODO: Uncomment the next line to return response 500 or use other options such as return this.NotFound(), return this.BadRequest(..), ...
-            // return StatusCode(500, default(ResponseModel));
-            string exampleJson = null;
-            exampleJson = "{\n  \"message\" : \"message\",\n  \"status\" : \"status\"\n}";
+            Console.WriteLine(doctorToken);
 
-            var example = exampleJson != null
-            ? JsonConvert.DeserializeObject<ResponseModel>(exampleJson)
-            : default(ResponseModel);            //TODO: Change the data returned
-            return new ObjectResult(example);
+            await _doctorService.LogoutUser(doctorToken);
+
+            return Ok();
         }
 
         /// <summary>
@@ -137,33 +133,23 @@ namespace IO.Swagger.Controllers
         /// <response code="500">InternalServerError</response>
         [HttpPut]
         [Route("/api/doctor/profile")]
-        //[Authorize(AuthenticationSchemes = BearerAuthenticationHandler.SchemeName)]
+        [Authorize(AuthenticationSchemes = BearerAuthenticationHandler.SchemeName)]
         [Authorize]
         [ValidateModelState]
         [SwaggerOperation("ApiDoctorProfilePut")]
         [SwaggerResponse(statusCode: 500, type: typeof(ResponseModel), description: "InternalServerError")]
         public virtual async Task<IActionResult> ApiDoctorProfilePut([FromBody] DoctorEditModel body)
         {
-            Console.WriteLine("EDIT");
-            //var id = Convert.ToInt32(HttpContext.User.FindFirstValue("id"));
-            //Console.WriteLine(id);
+            if (!ModelState.IsValid)
+            {
+                return BadRequest(ModelState);
+            }
 
-            return null;
+            var doctorEmail = HttpContext.User.FindFirst(ClaimTypes.Email)?.Value;
 
-            /*          try
-                        {
-                            var doctorId = GetCurrentDoctorIdFromToken(); 
-                            var updatedDoctorResponse = await _doctorService.UpdateDoctorProfileAsync(doctorId, body);
-                            return Ok(updatedDoctorResponse);
-                        }
-                        catch (NotFoundException ex)
-                        {
-                            return NotFound(new ResponseModel { Status = "error", Message = ex.Message });
-                        }
-                        catch (Exception ex)
-                        {
-                            return StatusCode(500, new ResponseModel { Status = "error", Message = "Internal Server Error" });
-                        }*/
+            await _doctorService.UpdateDoctorProfileAsync(body, doctorEmail);
+
+            return Ok();
         }
     }
 }

@@ -47,7 +47,7 @@ namespace IO.Swagger.Controllers
         /// <response code="500">InternalServerError</response>
         [HttpPost]
         [Route("/api/patient")]
-        //[Authorize(AuthenticationSchemes = BearerAuthenticationHandler.SchemeName)]
+        [Authorize(AuthenticationSchemes = BearerAuthenticationHandler.SchemeName)]
         [ValidateModelState]
         [SwaggerOperation("ApiPatientPost")]
         [SwaggerResponse(statusCode: 200, type: typeof(Guid?), description: "Patient was registered")]
@@ -80,7 +80,7 @@ namespace IO.Swagger.Controllers
         /// <response code="500">InternalServerError</response>
         [HttpGet]
         [Route("/api/patient")]
-        //[Authorize(AuthenticationSchemes = BearerAuthenticationHandler.SchemeName)]
+        [Authorize(AuthenticationSchemes = BearerAuthenticationHandler.SchemeName)]
         [ValidateModelState]
         [SwaggerOperation("ApiPatientGet")]
         [SwaggerResponse(statusCode: 200, type: typeof(PatientPagedListModel), description: "Patients paged list retrieved")]
@@ -117,7 +117,7 @@ namespace IO.Swagger.Controllers
         /// <response code="500">InternalServerError</response>
         [HttpPost]
         [Route("/api/patient/{id}/inspections")]
-        //[Authorize(AuthenticationSchemes = BearerAuthenticationHandler.SchemeName)]
+        [Authorize(AuthenticationSchemes = BearerAuthenticationHandler.SchemeName)]
         [ValidateModelState]
         [SwaggerOperation("ApiPatientIdInspectionsPost")]
         [SwaggerResponse(statusCode: 200, type: typeof(Guid?), description: "Success")]
@@ -156,7 +156,7 @@ namespace IO.Swagger.Controllers
         /// <response code="500">InternalServerError</response>
         [HttpGet]
         [Route("/api/patient/{id}/inspections")]
-        //[Authorize(AuthenticationSchemes = BearerAuthenticationHandler.SchemeName)]
+        [Authorize(AuthenticationSchemes = BearerAuthenticationHandler.SchemeName)]
         [ValidateModelState]
         [SwaggerOperation("ApiPatientIdInspectionsGet")]
         [SwaggerResponse(statusCode: 200, type: typeof(InspectionPagedListModel), description: "Patients inspections list retrieved")]
@@ -184,7 +184,7 @@ namespace IO.Swagger.Controllers
         /// <response code="500">InternalServerError</response>
         [HttpGet]
         [Route("/api/patient/{id}")]
-        //[Authorize(AuthenticationSchemes = BearerAuthenticationHandler.SchemeName)]
+        [Authorize(AuthenticationSchemes = BearerAuthenticationHandler.SchemeName)]
         [ValidateModelState]
         [SwaggerOperation("ApiPatientIdGet")]
         [SwaggerResponse(statusCode: 200, type: typeof(PatientModel), description: "Success")]
@@ -207,7 +207,7 @@ namespace IO.Swagger.Controllers
         /// <response code="500">InternalServerError</response>
         [HttpGet]
         [Route("/api/patient/{id}/inspections/search")]
-        //[Authorize(AuthenticationSchemes = BearerAuthenticationHandler.SchemeName)]
+        [Authorize(AuthenticationSchemes = BearerAuthenticationHandler.SchemeName)]
         [ValidateModelState]
         [SwaggerOperation("ApiPatientIdInspectionsSearchGet")]
         [SwaggerResponse(statusCode: 200, type: typeof(List<InspectionShortModel>), description: "Patients inspections list retrieved")]

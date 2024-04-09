@@ -34,5 +34,7 @@ namespace WebBackend_2024_Med_System.Helpers
 
             return new JwtSecurityTokenHandler().WriteToken(token);
         }
+        
+        
     }
 }

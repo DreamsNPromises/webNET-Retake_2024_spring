@@ -285,57 +285,56 @@ namespace WebBackend_2024_Med_System.Services
                             .ToListAsync();
 
                         return _mapper.Map<List<InspectionModel>>(inspections);*/
-            try
+
+            IQueryable<Inspection> query = _dbContext.Inspections;
+
+            var patient = await _dbContext.Patients.FindAsync(patientId);
+
+            if (patient == null)
             {
-                IQueryable<Inspection> query = _dbContext.Inspections;
-
-                if (patientId.HasValue)
-                {
-                    query = query.Where(i => i.Patient.Id == patientId.Value);
-                }
-
-                if (grouped.Value == true)
-                {
-                    query = query.Where(i => i.PreviousInspectionId == null);
-                }
-
-                if (icdRoots.Count != 0)
-                {
-                    var icdRootCodes = _dictionaryService.GetIcdRootCodes(icdRoots.Distinct().ToList());
-
-                    query = query
-                        .Where(i => i.Diagnoses
-                        .Any(d => d.Type == DiagnosisType.Main && icdRootCodes.Contains(d.IcdDiagnosis.RootCode)));
-                }
-
-                if (page.HasValue && size.HasValue)
-                {
-                    query = query.Skip((page.Value - 1) * size.Value).Take(size.Value);
-                }
-
-                var inspections = await query.ToListAsync();
-
-                var inspectionPreviewModels = _mapper.Map<List<InspectionPreviewModel>>(inspections);
-
-                var responseModel = new InspectionPagedListModel
-                {
-                    Inspections = inspectionPreviewModels,
-                    Pagination = new PageInfoModel
-                    {
-                        Size = size ?? 0,
-                        Count = inspectionPreviewModels.Count,
-                        Current = page ?? 0
-                    }
-                };
-
-                return responseModel;
+                throw new Exception { Data = { [StatusCodes.Status404NotFound.ToString()] = "Пациент с таким ID не найден" } };
             }
-            catch (Exception ex)
+
+            if (patientId.HasValue)
             {
-                // Здесь можно добавить логирование исключения
-                Console.WriteLine($"An error occurred: {ex.Message}");
-                throw; // Повторное возбуждение исключения для передачи его вызывающему коду
+                query = query.Where(i => i.Patient.Id == patientId.Value);
             }
+
+            if (grouped.Value == true)
+            {
+                query = query.Where(i => i.PreviousInspectionId == null);
+            }
+
+            if (icdRoots.Count != 0)
+            {
+                var icdRootCodes = _dictionaryService.GetIcdRootCodes(icdRoots.Distinct().ToList());
+
+                query = query
+                    .Where(i => i.Diagnoses
+                    .Any(d => d.Type == DiagnosisType.Main && icdRootCodes.Contains(d.IcdDiagnosis.RootCode)));
+            }
+
+            if (page.HasValue && size.HasValue)
+            {
+                query = query.Skip((page.Value - 1) * size.Value).Take(size.Value);
+            }
+
+            var inspections = await query.ToListAsync();
+
+            var inspectionPreviewModels = _mapper.Map<List<InspectionPreviewModel>>(inspections);
+
+            var responseModel = new InspectionPagedListModel
+            {
+                Inspections = inspectionPreviewModels,
+                Pagination = new PageInfoModel
+                {
+                    Size = size ?? 0,
+                    Count = inspectionPreviewModels.Count,
+                    Current = page ?? 0
+                }
+            };
+
+            return responseModel;
         }
 
         public async Task<Patient> GetPatientCardAsync(Guid id)

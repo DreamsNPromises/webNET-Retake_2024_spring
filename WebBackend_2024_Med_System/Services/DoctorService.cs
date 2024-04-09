@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using System.ComponentModel.Design;
+using System.IdentityModel.Tokens.Jwt;
 using System.Security.Authentication;
 using System.Security.Claims;
 using WebBackend_2024_Med_System.Data;
@@ -19,6 +20,8 @@ namespace WebBackend_2024_Med_System.Services
         Task<TokenResponse> RegisterDoctorAsync(DoctorRegisterModel model);
         Task<TokenResponse> AuthenticateDoctorAsync(LoginCredentialsModel credentials);
         Task<Doctor> GetDoctorByEmailAsync(string doctorId);
+        Task UpdateDoctorProfileAsync(DoctorEditModel model, string doctorEmail);
+        Task LogoutUser(string token);
     }
 
     public class DoctorService : IDoctorService
@@ -75,13 +78,15 @@ namespace WebBackend_2024_Med_System.Services
             return token;
         }
 
-        public async Task<DoctorEditModel> UpdateDoctorProfileAsync(Guid doctorId, DoctorEditModel model)
+        public async Task UpdateDoctorProfileAsync(DoctorEditModel model, string doctorEmail)
         {
-            var doctor = await _dbContext.Doctors.FindAsync(doctorId);
+            var doctor = await _dbContext.Doctors.FirstOrDefaultAsync(d => d.Email == doctorEmail);
+
+            Console.WriteLine(doctorEmail);
 
             if (doctor == null)
             {
-                throw new Exception { Data = { [StatusCodes.Status404NotFound.ToString()] = "Доктор с таким ID не найден" } };
+                throw new Exception { Data = { [StatusCodes.Status404NotFound.ToString()] = "Доктор не найден" } };
             }
 
             doctor.Name = model.Name;
@@ -90,10 +95,6 @@ namespace WebBackend_2024_Med_System.Services
             doctor.Phone = model.Phone;
 
             await _dbContext.SaveChangesAsync();
-
-            var updatedDoctorResponse = _mapper.Map<DoctorEditModel>(doctor);
-
-            return updatedDoctorResponse;
         }
 
         public async Task<Doctor> GetDoctorByEmailAsync(string doctorEmail)
@@ -108,7 +109,26 @@ namespace WebBackend_2024_Med_System.Services
             return doctor;
         }
 
-        private bool isDoctorExist(string email)
+        public async Task LogoutUser(string token)
+        {
+            var alreadyExistsToken = await _dbContext.InvalidTokens.FirstOrDefaultAsync(x => x.InvalidToken == token);
+
+            if (alreadyExistsToken == null)
+            {
+                var handler = new JwtSecurityTokenHandler();
+                var expiredDate = handler.ReadJwtToken(token).ValidTo;
+
+                _dbContext.InvalidTokens.Add(new Token { InvalidToken = token, ExpiredDate = expiredDate });
+
+                await _dbContext.SaveChangesAsync();
+            }
+            else
+            {
+                throw new Exception { Data = { [StatusCodes.Status404NotFound.ToString()] = "Токен уже невалиден" } };
+            }
+        }
+
+            private bool isDoctorExist(string email)
         {
             return _dbContext.Doctors.SingleOrDefault(u => u.Email == email) != null;
         }
