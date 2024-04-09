@@ -42,7 +42,7 @@ namespace WebBackend_2024_Med_System.Services
 
             if (doctor == null)
             {
-                return null;
+                throw new Exception { Data = { [StatusCodes.Status404NotFound.ToString()] = "Неправильный логин или пароль" } };
             }
 
             var token = new TokenResponse(_jwtService.GenerateToken(credentials));
@@ -56,15 +56,15 @@ namespace WebBackend_2024_Med_System.Services
             {
                 throw new InvalidCredentialException("This Email already taken");
             }
-/*
-            if (!_dictionaryService.SpecialityExists(model.SpecialityId))
-            {
-                var notFoundException = new NotFoundException(404, "Invalid speciality ID");
-                return new ObjectResult(notFoundException)
-                {
-                    StatusCode = notFoundException.status
-                };
-            }*/
+            /*
+                        if (!_dictionaryService.SpecialityExists(model.SpecialityId))
+                        {
+                            var notFoundException = new NotFoundException(404, "Invalid speciality ID");
+                            return new ObjectResult(notFoundException)
+                            {
+                                StatusCode = notFoundException.status
+                            };
+                        }*/
 
             var speciality = await _dbContext.Specialities.FindAsync(model.SpecialityId);
 
@@ -107,7 +107,7 @@ namespace WebBackend_2024_Med_System.Services
         {
             var doctor = await _dbContext.Doctors.FirstOrDefaultAsync(d => d.Email == doctorEmail);
 
-            if(doctor == null)
+            if (doctor == null)
             {
                 return null;
             }

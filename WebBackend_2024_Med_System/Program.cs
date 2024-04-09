@@ -2,8 +2,11 @@ using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.OpenApi.Models;
+using Quartz;
 using WebBackend_2024_Med_System.Data;
 using WebBackend_2024_Med_System.Helpers;
+using WebBackend_2024_Med_System.Jobs;
+using WebBackend_2024_Med_System.Middleware;
 using WebBackend_2024_Med_System.Services;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -85,7 +88,23 @@ builder.Services.AddAutoMapper(typeof(AppMappingProfile));
 //JwtService
 builder.Services.AddScoped<JwtService>();
 
+//Quartz jobs
+builder.Services.AddQuartz(q =>
+{
+    q.UseMicrosoftDependencyInjectionJobFactory();
+
+    q.AddJob<MissedInspectionNotificationJob>(j => j.WithIdentity("MissedAppointmentNotificationJob"));
+
+    q.AddTrigger(t => t.WithIdentity("MissedAppointmentNotificationTrigger")
+        .ForJob("MissedAppointmentNotificationJob")
+        .WithSimpleSchedule(s => s.WithIntervalInHours(1).RepeatForever()));
+});
+
+builder.Services.AddScoped<INotificationService, NotificationService>();
+
 var app = builder.Build();
+
+app.UseExceptionHandlerMiddleware();
 
 using (var scope = app.Services.CreateScope())
 {

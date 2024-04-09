@@ -70,21 +70,16 @@ namespace IO.Swagger.Controllers
         [SwaggerResponse(statusCode: 500, type: typeof(ResponseModel), description: "InternalServerError")]
         public virtual async Task<IActionResult> ApiDoctorLoginPostAsync([FromBody] LoginCredentialsModel body)
         {
-            try
-            {
-                var token = await _doctorService.AuthenticateDoctorAsync(body);
 
-                if (token == null)
+                if (!ModelState.IsValid)
                 {
-                    return Unauthorized(new ResponseModel { Status = "error", Message = "Invalid email or password." });
+                    return BadRequest(ModelState);
                 }
 
+                var token = await _doctorService.AuthenticateDoctorAsync(body);
+
                 return Ok(token);
-            }
-            catch (Exception ex)
-            {
-                return StatusCode(500, new ResponseModel { Status = "error", Message = "Internal Server Error" });
-            }
+   
         }
 
         /// <summary>
@@ -179,20 +174,20 @@ namespace IO.Swagger.Controllers
 
             return null;
 
-/*          try
-            {
-                var doctorId = GetCurrentDoctorIdFromToken(); 
-                var updatedDoctorResponse = await _doctorService.UpdateDoctorProfileAsync(doctorId, body);
-                return Ok(updatedDoctorResponse);
-            }
-            catch (NotFoundException ex)
-            {
-                return NotFound(new ResponseModel { Status = "error", Message = ex.Message });
-            }
-            catch (Exception ex)
-            {
-                return StatusCode(500, new ResponseModel { Status = "error", Message = "Internal Server Error" });
-            }*/
+            /*          try
+                        {
+                            var doctorId = GetCurrentDoctorIdFromToken(); 
+                            var updatedDoctorResponse = await _doctorService.UpdateDoctorProfileAsync(doctorId, body);
+                            return Ok(updatedDoctorResponse);
+                        }
+                        catch (NotFoundException ex)
+                        {
+                            return NotFound(new ResponseModel { Status = "error", Message = ex.Message });
+                        }
+                        catch (Exception ex)
+                        {
+                            return StatusCode(500, new ResponseModel { Status = "error", Message = "Internal Server Error" });
+                        }*/
         }
     }
 }
