@@ -47,13 +47,15 @@ namespace WebBackend_2024_Med_System.Services
         private readonly IMapper _mapper;
         private readonly IDoctorService _doctorService;
         private readonly IDictionaryService _dictionaryService;
+        private readonly IInspectionService _inspectionService;
 
-        public PatientService(ApplicationDBContext dbContext, IMapper mapper, IDoctorService doctorService, IDictionaryService dictionaryService)
+        public PatientService(ApplicationDBContext dbContext, IMapper mapper, IDoctorService doctorService, IDictionaryService dictionaryService, IInspectionService inspectionService)
         {
             _dbContext = dbContext;
             _mapper = mapper;
             _doctorService = doctorService;
             _dictionaryService = dictionaryService;
+            _inspectionService = inspectionService;
         }
 
         public async Task<Guid> CreatePatientAsync(PatientCreateModel model)
@@ -171,100 +173,104 @@ namespace WebBackend_2024_Med_System.Services
 
         public async Task<Guid?> CreateInspectionAsync(Guid? patientId, InspectionCreateModel model, string doctorEmail)
         {
-            try
+            var patient = await _dbContext.Patients.FindAsync(patientId);
+
+            if (patient == null)
             {
-                var patient = await _dbContext.Patients.FindAsync(patientId);
+                throw new Exception { Data = { [StatusCodes.Status404NotFound.ToString()] = "Пациент с таким ID не найден" } };
+            }
 
-                if (patient == null)
-                    return null;
+            var inspection = _mapper.Map<Inspection>(model);
+            inspection.Patient = patient;
 
-                var inspection = _mapper.Map<Inspection>(model);
-                inspection.Patient = patient;
+            var doctor = await _doctorService.GetDoctorByEmailAsync("user@example.com");
+            inspection.Doctor = doctor;
 
-                var doctor = await _doctorService.GetDoctorByEmailAsync("user@example.com");
-                inspection.Doctor = doctor;
+            //Вначале мы передаём код IcdDiagnosisId
+            //Затем по нему заполняются поля в Diagnosis
+            var diagnoses = new List<InspectionDiagnosis>();
 
-                //Вначале мы передаём код IcdDiagnosisId
-                //Затем по нему заполняются поля в Diagnosis
-                var diagnoses = new List<InspectionDiagnosis>();
+            _inspectionService.ValidateConclusions(inspection);
 
-                foreach (var diagnose in model.Diagnoses)
+            _inspectionService.ValidateDiagnoses(model.Diagnoses);
+
+            if (_inspectionService.HasDeathInspection(patient))
+            {
+                throw new Exception { Data = { [StatusCodes.Status409Conflict.ToString()] = "Невозможно создать новый осмотр, так как один из предыдущих осмотров пациента содержит диагноз \"Смерть\"" } };
+            }
+
+            foreach (var diagnose in model.Diagnoses)
+            {
+                var diagnoseCreateModel = _mapper.Map<DiagnosisCreateModel>(diagnose);
+
+                //Тут должен быть метод по нахождению Code, Name в DiagnosisModel
+                //Или не нужен
+
+                var IcdDiagnosis = _dbContext.Diagnoses.FirstOrDefault(i => i.Id == diagnoseCreateModel.IcdDiagnosisId);
+
+                //Обработка, что диагноз Icd-10 с таким id существует
+                if (IcdDiagnosis == null)
                 {
-                    var diagnoseCreateModel = _mapper.Map<DiagnosisCreateModel>(diagnose);
-
-                    //Тут должен быть метод по нахождению Code, Name в DiagnosisModel
-                    //Или не нужен
-
-                    var IcdDiagnosis = _dbContext.Diagnoses.FirstOrDefault(i => i.Id == diagnoseCreateModel.IcdDiagnosisId);
-
-                    //Обработка, что диагноз Icd-10 с таким id существует
-
-                    var diagnoseEntity = new InspectionDiagnosis
-                    {
-                        CreateTime = DateTime.UtcNow,
-                        IcdDiagnosis = IcdDiagnosis,
-                        Description = diagnose.Description,
-                        Inspection = inspection,
-                        Type = diagnose.Type,
-                    };
-
-                    diagnoses.Add(diagnoseEntity);
-                    _dbContext.InspectionDiagnoses.Add(diagnoseEntity);
+                    throw new Exception { Data = { [StatusCodes.Status404NotFound.ToString()] = "Диагноз МКБ-10 с таким ID не найден" } };
                 }
 
-                var consultations = new List<Consultation>();
-
-                foreach (var consultation in model.Consultations)
+                var diagnoseEntity = new InspectionDiagnosis
                 {
-                    var consultationCreateModel = _mapper.Map<ConsultationCreateModel>(consultation);
+                    CreateTime = DateTime.UtcNow,
+                    IcdDiagnosis = IcdDiagnosis,
+                    Description = diagnose.Description,
+                    Inspection = inspection,
+                    Type = diagnose.Type,
+                };
 
-                    //var consultationCommentCreateModel = _mapper.Map<InspectionCommentCreateModel>(consultation.Comment);
-
-                    //Возможно эта строчка не нужна если он вдруг додумается consultation.Comment взять
-                    //consultationCreateModel.Comment = consultationCommentCreateModel;
-
-                    var speciality = await _dbContext.Specialities.FindAsync(consultationCreateModel.SpecialityId);
-
-                    var consultationEntity = _mapper.Map<Consultation>(consultationCreateModel);
-                    consultationEntity.Inspection = inspection;
-                    consultationEntity.CreateTime = DateTime.UtcNow;
-                    consultationEntity.Speciality = speciality;
-
-                    Console.WriteLine("COMMENT CONTENT: " + consultation.Comment.Content);
-
-                    _dbContext.Consultations.Add(consultationEntity);
-
-                    var comment = new Comment
-                    {
-                        Content = consultation.Comment.Content,
-                        CreateTime = DateTime.UtcNow,
-                        Author = doctor,
-                        Consultation = consultationEntity
-                    };
-
-                    _dbContext.Comments.Add(comment);
-
-                    consultationEntity.Comments.Add(comment);
-
-                    consultations.Add(consultationEntity);
-                    _dbContext.Consultations.Add(consultationEntity);
-                }
-
-                inspection.Consultations = consultations;
-                inspection.Diagnoses = diagnoses;
-                inspection.CreateTime = DateTime.UtcNow;
-
-                _dbContext.Inspections.Add(inspection);
-                await _dbContext.SaveChangesAsync();
-
-                return inspection.Id;
+                diagnoses.Add(diagnoseEntity);
+                _dbContext.InspectionDiagnoses.Add(diagnoseEntity);
             }
-            catch (Exception ex)
+
+            var consultations = new List<Consultation>();
+
+            foreach (var consultation in model.Consultations)
             {
-                // Здесь можно добавить логирование исключения
-                Console.WriteLine($"An error occurred: {ex.Message}");
-                throw; // Повторное возбуждение исключения для передачи его вызывающему коду
+                var consultationCreateModel = _mapper.Map<ConsultationCreateModel>(consultation);
+
+                //var consultationCommentCreateModel = _mapper.Map<InspectionCommentCreateModel>(consultation.Comment);
+
+                //Возможно эта строчка не нужна если он вдруг додумается consultation.Comment взять
+                //consultationCreateModel.Comment = consultationCommentCreateModel;
+
+                var speciality = await _dbContext.Specialities.FindAsync(consultationCreateModel.SpecialityId);
+
+                var consultationEntity = _mapper.Map<Consultation>(consultationCreateModel);
+                consultationEntity.Inspection = inspection;
+                consultationEntity.CreateTime = DateTime.UtcNow;
+                consultationEntity.Speciality = speciality;
+
+                _dbContext.Consultations.Add(consultationEntity);
+
+                var comment = new Comment
+                {
+                    Content = consultation.Comment.Content,
+                    CreateTime = DateTime.UtcNow,
+                    Author = doctor,
+                    Consultation = consultationEntity
+                };
+
+                _dbContext.Comments.Add(comment);
+
+                consultationEntity.Comments.Add(comment);
+
+                consultations.Add(consultationEntity);
+                _dbContext.Consultations.Add(consultationEntity);
             }
+
+            inspection.Consultations = consultations;
+            inspection.Diagnoses = diagnoses;
+            inspection.CreateTime = DateTime.UtcNow;
+
+            _dbContext.Inspections.Add(inspection);
+            await _dbContext.SaveChangesAsync();
+
+            return inspection.Id;
         }
 
         public async Task<InspectionPagedListModel> GetInspectionsAsync(

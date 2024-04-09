@@ -206,7 +206,7 @@ namespace WebBackend_2024_Med_System.Services
             await _dbContext.SaveChangesAsync();
         }
 
-        private void ValidateDiagnoses(List<DiagnosisCreateModel> diagnoses)
+        public void ValidateDiagnoses(List<DiagnosisCreateModel> diagnoses)
         {
             if (MainDiagnosesCount(diagnoses) != 1)
             {
@@ -214,12 +214,12 @@ namespace WebBackend_2024_Med_System.Services
             }
         }
 
-        private int MainDiagnosesCount(List<DiagnosisCreateModel> diagnoses)
+        public int MainDiagnosesCount(List<DiagnosisCreateModel> diagnoses)
         {
             return diagnoses.Count(diagnosis => diagnosis.Type == DiagnosisType.Main);
         }
 
-        private void ValidateConclusions(Inspection inspection)
+        public void ValidateConclusions(Inspection inspection)
         {
             switch (inspection.Conclusion)
             {
@@ -307,7 +307,7 @@ namespace WebBackend_2024_Med_System.Services
             }
         }*/
 
-        private bool HasDeathInspection(Patient patient)
+        public bool HasDeathInspection(Patient patient)
         {
             return patient.Inspections.Any(i => i.Conclusion == Conclusion.Death);
         }

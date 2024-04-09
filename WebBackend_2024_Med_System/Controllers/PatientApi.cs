@@ -94,23 +94,16 @@ namespace IO.Swagger.Controllers
             [FromQuery][Range(1, 2147483647)] int? page,
             [FromQuery][Range(1, 2147483647)] int? size)
         {
-            try
-            {
-                string doctorEmail = null;
+            string doctorEmail = null;
 
-                if (!ClaimTypes.Email.IsNullOrEmpty())
-                {
-                    doctorEmail = HttpContext.User.FindFirst(ClaimTypes.Email)?.Value;
-                }
-
-                var patientsPage = await _patientService.GetPatientsAsync(name, conclusions, sorting, scheduledVisits, onlyMine, page, size, doctorEmail);
-                
-                return Ok(patientsPage);
-            }
-            catch (Exception ex)
+            if (!ClaimTypes.Email.IsNullOrEmpty())
             {
-                return StatusCode(500, new ResponseModel { Status = "error", Message = "Internal Server Error" });
+                doctorEmail = HttpContext.User.FindFirst(ClaimTypes.Email)?.Value;
             }
+
+            var patientsPage = await _patientService.GetPatientsAsync(name, conclusions, sorting, scheduledVisits, onlyMine, page, size, doctorEmail);
+
+            return Ok(patientsPage);
         }
 
         /// <summary>
@@ -131,26 +124,20 @@ namespace IO.Swagger.Controllers
         [SwaggerResponse(statusCode: 500, type: typeof(ResponseModel), description: "InternalServerError")]
         public virtual async Task<IActionResult> ApiPatientIdInspectionsPost([FromRoute][Required] Guid? id, [FromBody] InspectionCreateModel body)
         {
-            try
+            if (!ModelState.IsValid)
             {
-                string doctorEmail = null;
+                return BadRequest(ModelState);
+            }
 
-                if (!ClaimTypes.Email.IsNullOrEmpty())
-                {
-                    doctorEmail = HttpContext.User.FindFirst(ClaimTypes.Email)?.Value;
-                }
+            string doctorEmail = null;
 
-                var newInspectionId = await _patientService.CreateInspectionAsync(id, body, doctorEmail);
-                return Ok(newInspectionId);
-            }
-            catch (ArgumentException ex)
+            if (!ClaimTypes.Email.IsNullOrEmpty())
             {
-                return BadRequest(new ResponseModel { Status = "error", Message = ex.Message });
+                doctorEmail = HttpContext.User.FindFirst(ClaimTypes.Email)?.Value;
             }
-            catch (Exception ex)
-            {
-                return StatusCode(500, new ResponseModel { Status = "error", Message = "Internal Server Error" });
-            }
+
+            var newInspectionId = await _patientService.CreateInspectionAsync(id, body, doctorEmail);
+            return Ok(newInspectionId);
         }
 
 
@@ -181,16 +168,9 @@ namespace IO.Swagger.Controllers
             [FromQuery][Range(1, 2147483647)] int? page,
             [FromQuery][Range(1, 2147483647)] int? size)
         {
-            try
-            {
-                var inspections = await _patientService.GetInspectionsAsync(id, grouped, icdRoots, page, size);
-                return Ok(inspections);
-            }
-            catch (Exception ex)
-            {
-                return StatusCode(500, new ResponseModel { Status = "error", Message = "Internal Server Error" });
-            }
+            var inspections = await _patientService.GetInspectionsAsync(id, grouped, icdRoots, page, size);
 
+            return Ok(inspections);
         }
 
 
