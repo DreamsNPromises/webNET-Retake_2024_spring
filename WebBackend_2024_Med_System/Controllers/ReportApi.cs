@@ -55,31 +55,16 @@ namespace IO.Swagger.Controllers
         [ValidateModelState]
         [SwaggerOperation("ApiReportIcdrootsreportGet")]
         [SwaggerResponse(statusCode: 200, type: typeof(IcdRootsReportModel), description: "Report extracted successfully")]
-        public virtual async Task<IActionResult> ApiReportIcdrootsreportGet([FromQuery][Required()]DateTime start, [FromQuery][Required()]DateTime end, [FromQuery]List<int> icdRoots)
+        public virtual async Task<IActionResult> ApiReportIcdrootsreportGet([FromQuery][Required()] DateTime start, [FromQuery][Required()] DateTime end, [FromQuery] List<int> icdRoots)
         {
-            try
+            if (!ModelState.IsValid)
             {
-                var report = await _recordService.GetIcdRootsReport(start, end, icdRoots);
+                return BadRequest(ModelState);
+            }
 
-                return Ok(report);
-            }
-            catch (InvalidCredentialException e)
-            {
-                return BadRequest(new ResponseModel { Status = "Error", Message = e.Message });
-            }
-            catch (UnauthorizedAccessException e)
-            {
-                return Unauthorized(new ResponseModel { Status = "Error", Message = e.Message });
-            }
-            catch (KeyNotFoundException e)
-            {
-                return NotFound(new ResponseModel { Status = "Error", Message = e.Message });
-            }
-            catch (Exception e)
-            {
-                return StatusCode(StatusCodes.Status500InternalServerError,
-                    new ResponseModel { Status = "Error", Message = e.Message });
-            }
+            var report = await _recordService.GetIcdRootsReport(start, end, icdRoots);
+
+            return Ok(report);
         }
     }
 }

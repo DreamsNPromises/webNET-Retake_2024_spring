@@ -31,6 +31,10 @@ namespace WebBackend_2024_Med_System.Services
         public async Task<IcdRootsReportModel> GetIcdRootsReport(DateTime start, DateTime end, List<int> icdRoots)
         {
             //TODO Проверка даты тут
+            if (start > end) 
+            {
+                throw new Exception { Data = { [StatusCodes.Status400BadRequest.ToString()] = "Введены невалидные даты" } };
+            }
 
             List<string> icdRootMkbCodes;
 
@@ -46,8 +50,6 @@ namespace WebBackend_2024_Med_System.Services
                     .ToList();
             }
 
-            Console.WriteLine("ICD ROOT MKB CODES: " + icdRootMkbCodes.Count);
-
             /*            var inspections = _dbContext.Inspections
                             .Include(i => i.Diagnoses).ThenInclude(d => d.IcdDiagnosis)
                             .Where(i => i.Diagnoses.Any(d => icdRootMkbCodes.Contains(d.IcdDiagnosis.Id.ToString())) && i.Date >= start && i.Date <= end)
@@ -58,9 +60,6 @@ namespace WebBackend_2024_Med_System.Services
                 .Include(i => i.Diagnoses).ThenInclude(d => d.IcdDiagnosis)
                 .Where(i => i.Date >= start && i.Date <= end)
                 .ToList();
-
-            Console.WriteLine(inspections.Count);
-
             var records = new List<IcdRootsReportRecordModel>();
             var summaryByRoot = new Dictionary<string, int>();
 
