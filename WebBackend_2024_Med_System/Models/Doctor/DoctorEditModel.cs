@@ -26,6 +26,7 @@ namespace WebBackend_2024_Med_System.Models.Doctor
     {
 
         [Required]
+        [EmailAddress]
         [DataMember(Name = "email")]
         public string Email { get; set; }
 

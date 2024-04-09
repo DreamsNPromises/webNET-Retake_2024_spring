@@ -66,6 +66,8 @@ namespace WebBackend_2024_Med_System.Services
 
             var speciality = await _dbContext.Specialities.FindAsync(model.SpecialityId);
 
+            CheckBirthDate(model.Birthday);
+
             var doctor = _mapper.Map<Doctor>(model);
             doctor.CreateTime = DateTime.UtcNow;
             doctor.Speciality = speciality;
@@ -88,6 +90,8 @@ namespace WebBackend_2024_Med_System.Services
             {
                 throw new Exception { Data = { [StatusCodes.Status404NotFound.ToString()] = "Доктор не найден" } };
             }
+
+            CheckBirthDate(model.Birthday);
 
             doctor.Name = model.Name;
             doctor.Birthday = model.Birthday;
@@ -128,9 +132,17 @@ namespace WebBackend_2024_Med_System.Services
             }
         }
 
-            private bool isDoctorExist(string email)
+        private bool isDoctorExist(string email)
         {
             return _dbContext.Doctors.SingleOrDefault(u => u.Email == email) != null;
+        }
+
+        private static void CheckBirthDate(DateTime? birthDate)
+        {
+            if (birthDate == null || birthDate <= DateTime.Now) 
+                return;
+
+            throw new Exception { Data = { [StatusCodes.Status400BadRequest.ToString()] = "Дата рождения не может быть в будущем" } };
         }
     }
 }
